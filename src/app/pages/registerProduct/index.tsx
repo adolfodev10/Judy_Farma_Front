@@ -24,7 +24,7 @@ export const ProductRegisterPage = () => {
 
     const fetchProducts = async () => {
         try {
-            const response = await axios.get("http://localhost:5000/api/registerProduct");
+            const response = await axios.get("http://localhost:3300/product/getAll");
             setProduct(response.data);
             console.group(product)
         } catch (error) {
@@ -39,7 +39,7 @@ export const ProductRegisterPage = () => {
 
     const onSubmit = async (data: FormData) => {
         try {
-            await axios.post("http://localhost:5000/api/registerProduct",{
+            await axios.post("http://localhost:3300/product/create",{
                 ...data
             })
             alert("Produto cadastrado com sucesso!");

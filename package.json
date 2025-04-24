@@ -59,6 +59,7 @@
     "firebase-admin": "^12.4.0",
     "framer-motion": "^11.2.10",
     "input-otp": "^1.2.4",
+    "js-cookie": "^3.0.5",
     "jspdf": "^2.5.1",
     "jspdf-autotable": "^3.8.3",
     "lucide-react": "^0.374.0",
@@ -79,6 +80,7 @@
   },
   "devDependencies": {
     "@types/dotenv": "^8.2.0",
+    "@types/js-cookie": "^3.0.6",
     "@types/node": "^20.14.2",
     "@types/react": "^18.2.66",
     "@types/react-dom": "^18.2.22",
