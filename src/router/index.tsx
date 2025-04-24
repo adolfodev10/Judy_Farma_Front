@@ -6,42 +6,42 @@ import RouteWrapper from "./wrapper";
 import { IRouteProps } from "@/utils/types/router";
 
 const RouterWrapper = () => (
-
-    <BrowserRouter>
-        <Suspense fallback={<p>Carregando...</p>}>
-            <Routes>{paths().map((path) => build(path))}</Routes>
-        </Suspense>
-    </BrowserRouter>
-
+  <BrowserRouter
+    future={{
+      v7_relativeSplatPath: true,
+      v7_startTransition: true,
+    }}
+  >
+    <Suspense fallback={<p>Carregando...</p>}>
+      <Routes>{paths().map((path) => build(path))}</Routes>
+    </Suspense>
+  </BrowserRouter>
 );
 const build: FC<IRouteProps> = (router) => {
-    if (!router.children) {
-        return (
-            <Route
-                key={router.path}
-                path={router.path}
-                element={
-                    <RouteWrapper
-                        visibility={router.visibility}
-                        element={router.element}
-                    />
-                }
-            />
-        );
-    }
+  if (!router.children) {
     return (
-        <Route
-            key={router.path}
-            path={router.path}
-            element={
-                <RouteWrapper
-                    visibility={router.visibility}
-                    element={router.element}
-                />
-            }
-        >
-            {router.children?.map((outlet) => build(outlet))}
-        </Route>
+      <Route
+        key={router.path}
+        path={router.path}
+        element={
+          <RouteWrapper
+            visibility={router.visibility}
+            element={router.element}
+          />
+        }
+      />
     );
+  }
+  return (
+    <Route
+      key={router.path}
+      path={router.path}
+      element={
+        <RouteWrapper visibility={router.visibility} element={router.element} />
+      }
+    >
+      {router.children?.map((outlet) => build(outlet))}
+    </Route>
+  );
 };
 export default RouterWrapper;

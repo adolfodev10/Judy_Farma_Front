@@ -12,7 +12,6 @@ const SignIn = () => {
             src="/favicon.svg"
             width={60}
             height={60}
-            fetchPriority="auto"
             className="size-[55px] sm:w-[60px] sm:h-[60px] block lg:hidden"
           />
         </Link>

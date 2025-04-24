@@ -69,7 +69,7 @@ export function SignInForm() {
           },
           token
         );
-        return navigate("/home");
+        return navigate("/auth/venda");
       }
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
@@ -156,7 +156,7 @@ export function SignInForm() {
                     </p>
                   </Link>
                   <Link to="/auth/sign-up">
-                    <p className="text-sm font-medium text-[#5f168ce8] hover:text-[#8f1cd6e8] hover:underline cursor-pointer">
+                    <p className="text-sm font-medium text-[#096352] hover:text-[#40c59de8] hover:underline cursor-pointer">
                       Não possui uma conta?
                     </p>
                   </Link>
@@ -179,7 +179,7 @@ export function SignInForm() {
 
         <Button
           type="submit"
-          className="w-full bg-[#5F168C] hover:bg-[#5f168ce8] text-base dark:text-white"
+          className="w-full bg-[#096352] hover:bg-[#40c59de8] text-base dark:text-white"
           disabled={isLoading}
         >
           {isLoading ? "Entrando..." : "Entrar"}
