@@ -26,7 +26,7 @@ export const Landing = () => {
             <br />
             Comece usando o sistema com apenas um clique!
           </p>
-          <Link to={"/auth/login"}>
+          <Link to={"/auth/sign-in"}>
             <button className="m-7 p-2 hover:bg-green-800 w-32 md:w-40 transition-all bg-green-700 rounded-md text-white">
               Começar
             </button>

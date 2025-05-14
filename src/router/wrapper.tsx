@@ -1,17 +1,20 @@
 import { IRouteWrapperProps } from "@/utils/types/router";
+import Cookies from "js-cookie";
 import { Navigate, useLocation } from "react-router-dom";
 
 const RouteWrapper = ({ element: Element, visibility }: IRouteWrapperProps) => {
-  const token = false;
+  const token = Cookies.get("authJudy-token");
+  const user = Cookies.get("authJudy") || localStorage.getItem("authJudy");
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const location: any = useLocation();
 
   const from = location.state?.from?.pathname || "/";
 
-  if (!token && visibility === "private") {
-    return <Navigate to="/auth/login" state={{ from: location }} />;
+  if ((!token || !user) && visibility === "private") {
+    return <Navigate to="/auth/sign-in" state={{ from: location }} />;
   }
-  if (token && visibility === "auth") {
+  if (token && user && visibility === "auth") {
     return <Navigate to={from} replace />;
   }
   return <Element />;

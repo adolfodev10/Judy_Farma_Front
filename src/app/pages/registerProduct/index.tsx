@@ -1,97 +1,118 @@
-import axios from "axios";
 import { useForm } from "react-hook-form";
-import { BeginMenu } from "@/components/shadcn/platform/menu";
-import { useEffect, useState } from "react";
- 
-type Product = {
-    id:number;
-    nameProduct: string;
-    price: number;
-    description: string;
-};
+import { Input } from "@/components/shadcn/ui/input";
+import { Label } from "@/components/shadcn/ui/label";
+import { toast } from "sonner";
+import { Button } from "@/components/shadcn/ui/button";
 
-type FormData = {
-    productId:number;
-    nameProduct:string;
-    price:number;
-    description:string;
-    clientId:number;
+interface Props {
+  product?: IProduct | null;
+  onSave: (product: IProduct) => void;
+  isLoading?: boolean;
 }
 
-export const ProductRegisterPage = () => {
-    const { register, handleSubmit, reset } = useForm<FormData>();
-    const [product, setProduct] = useState<Product[]>([])
+export const ProductRegisterPage = ({ product, onSave, isLoading }: Props) => {
+  const { register, handleSubmit } = useForm<IProduct>({
+    defaultValues: {
+      name_product: "",
+      description: "",
+      price:"",
+      quantity:"",
+      validate_date:"",
+      user_id:""
+    },
+  });
 
-    const fetchProducts = async () => {
-        try {
-            const response = await axios.get("http://localhost:3300/product/getAll");
-            setProduct(response.data);
-            console.group(product)
-        } catch (error) {
-            console.error('Erro ao listar produtos',error)
-        }
+  const handleSave = (data: IProduct) => {
+    if (!data.name_product || !data.description) {
+      toast.error("Todos os campos são obrigatórios.");
+      return;
     }
+    const productData = {
+      ...data,
+      user_id: product?.user_id || "",
+    };
 
-    useEffect(() => {
-        fetchProducts()
-    },[])
- 
-
-    const onSubmit = async (data: FormData) => {
-        try {
-            await axios.post("http://localhost:3300/product/create",{
-                ...data
-            })
-            alert("Produto cadastrado com sucesso!");
-            reset()
-            await fetchProducts()
-        } catch (error) {
-            if (axios.isAxiosError(error)) {
-                alert(error.response?.data.message || 'Erro ao cadastrar produto');
-            } else {
-                console.error('Erro ao cadastrar produto', error);
-            }
+    if (product?.id_product) {
+      productData.id_product = product.id_product;
     }
-}
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    //@ts-ignore
+    onSave(productData);
+  };
 
-    return (
-        <>
-        <BeginMenu />
-            <h1 className="text-center text-xl items-center font-semibold mt-8" >Cadastrar Produto</h1>
-            <div className="flex m-auto px-10 py-2 max-w-3xl  bg-gray-50 items-center mt-4 justify-around gap-2">
-                <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6 md:gap-8 p-4 md:p-6">
-                    <div className="flex flex-col md:flex-row gap-4 md:gap-6">
-                        <input
-                            type="text"
-                            {...register('nameProduct', { required: "Nome do produto é obrigatório" })}
-                            className="block bg-gray-200 p-2 w-full md:w-1/2 box-border border-none rounded-md outline-none"
-                            placeholder="Nome do Produto"
-                        />
-                        <input
-                            type="number"
-                            step="0.01"
-                            {...register('price', { required: "Preço é obrigatório" })}
-                            className="block bg-gray-200 p-2 w-full md:w-1/2 box-border border-none rounded-md outline-none"
-                            placeholder="Preço"
-                        />
-                    </div>
+  return (
+    <>
+      <h1 className="text-center text-xl text-teal-700 items-center font-semibold mt-5">
+        Cadastrar Produto
+      </h1>
+      <div className="flex w-full  bg-gray-50 items-center justify-around gap-2">
+        <form
+          onSubmit={handleSubmit(handleSave)}
+          className="flex w-full m-auto flex-col gap-6 md:gap-4 p-4 md:p-6"
+        >
+          <div className="flex flex-col gap-3 md:gap-5 lg:w-1/3 w-full md:w-1/2 md:m-auto">
+            <Input
+              type="text"
+              disabled={isLoading}
+              {...register("name_product", {
+                required: "Nome do produto é obrigatório",
+              })}
+              className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+              placeholder="Nome do Produto"
+            />
+            <Label htmlFor="price" className="-mb-4 text-gray-500">
+              Preço
+            </Label>
+            <Input
+              type="text"
+              min={100}
+              {...register("price", { required: "Preço é obrigatório" })}
+              className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+              placeholder="Preço"
+            />
+            <Label htmlFor="quantity" className="-mb-4 text-gray-500">
+              Quantidade
+            </Label>
+            <Input
+              type="text"
+              step="0"
+              min={1}
+              {...register("quantity")}
+              className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+              placeholder="Quantidade"
+            />
 
-                    <div className="flex flex-col md:flex-row gap-4 md:gap-6">
-                        <input
-                            type="text"
-                            {...register('description', { required: "Descrição é obrigatória" })}
-                            className="block bg-gray-200 p-2 w-full md:w-1/2 box-border border-none rounded-md outline-none"
-                            placeholder="Descrição"
-                        />
-                          <button
-                        type="submit"
-                        className="w-full md:w-1/2 p-2 border-none hover:scale-105 transition-all rounded-md bg-green-700 text-white cursor-pointer"
-                    >
-                        Cadastrar Produto
-                    </button>
-                    </div>
-                </form>
-            </div>
-        </>
-    );
+            <Input
+              type="text"
+              {...register("description", {
+                required: "Descrição é obrigatória",
+              })}
+              className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+              placeholder="Descrição"
+            />
+            <Label htmlFor="date" className="-mb-4 text-gray-500">
+              Data de Validade
+            </Label>
+            <Input
+              type="date"
+              id="date"
+              step="0.01"
+              {...register("validate_date", {
+                required: "Data de Validade é Obrigatória",
+              })}
+              className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+              placeholder="Quantidade"
+            />
+            <Button
+              type="submit"
+              disabled={isLoading}
+              className="w-full  p-2 border-none hover:scale-105 transition-all rounded-md bg-teal-700 text-white cursor-pointer"
+            >
+              {isLoading ? "Cadastrando..." : "Cadastrar Produto"}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </>
+  );
 };

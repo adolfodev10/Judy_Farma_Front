@@ -1,14 +1,16 @@
-import { MainLayout } from "../../components/layout/MainLayout";
 import { Landing } from "../../pages/Landing";
 import { About } from "../../pages/about";
 import { List } from "../../pages/Auth/list";
 import { NotFound } from "../../pages/notFound";
 import { IRouteProps } from "../../utils/types/router";
 import { Admin } from "@/pages/admin";
+import { Vendas } from "@/app/pages/venda";
+import { Layout } from "@/pages/layout";
+import { BeginPage } from "@/pages/begin";
 
 export const MainRoutes: IRouteProps = {
   path: "/",
-  element: MainLayout,
+  element: Layout,
   visibility: "public",
   children: [
     {
@@ -29,6 +31,16 @@ export const MainRoutes: IRouteProps = {
     {
       path: "/admin",
       element: Admin,
+      visibility: "auth",
+    },
+    {
+      path: "/venda",
+      element: Vendas,
+      visibility: "auth",
+    },
+    {
+      path: "/begin",
+      element: BeginPage,
       visibility: "auth",
     },
     {

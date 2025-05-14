@@ -159,13 +159,13 @@ export function SignUpForm() {
                 //@ts-ignore
                 value={field.value !== undefined ? field.value : ""}
                 onChange={(e) => field.onChange(e.target.value || "")}
-                className="text-black  dark:text-white"
+                className="text-black border  dark:text-white"
               />
               {name === "password" && (
                 <Button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-4 top-[53px] transform text-gray-500 -translate-y-1/2"
+                  className="absolute right-4 top-[53px] bg-transparent hover:bg-transparent transform text-gray-500 -translate-y-1/2"
                 >
                   {showPassword ? (
                     <Eye className="w-5 h-5" />

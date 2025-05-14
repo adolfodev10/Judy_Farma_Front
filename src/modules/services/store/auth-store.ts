@@ -8,7 +8,7 @@ interface User {
   phone_number: string;
   avatar: string | null;
   born: string;
-  funcao_id: string;
+  id_funcao: string;
 }
 
 interface AuthState {
@@ -27,7 +27,7 @@ export const useAuthStore = create<AuthState>()(
     login: (user, token) => {
       // Salva o token e o usuário no cookie
       const expirationDate = new Date();
-      expirationDate.setHours(expirationDate.getHours() + 5);
+      expirationDate.setDate(expirationDate.getDate() + 1);
 
       Cookies.set("authJudy-token", token, { expires: expirationDate }); // Expira em 1 hora
       Cookies.set("authJudy-user", JSON.stringify(user), { expires: expirationDate },);

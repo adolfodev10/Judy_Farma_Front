@@ -49,30 +49,17 @@ export function SignInForm() {
     try {
       const response = await authRoute.login(values);
       const { user, token } = response;
-      const funcaoId = user.id_funcao;
-      if (funcaoId) {
-        await funcaoRoutes.getById(user.id_funcao);
-      } else {
-        setIsModalErrorOpen(true);
-        setErrorMessage("Função não encontrada.");
-        return;
-      }
+      const funcao = await funcaoRoutes.getById(user.id_funcao);
       const expirationDate = new Date();
       expirationDate.setHours(expirationDate.getHours() + 5);
-      if (user && token) {
-        Cookies.set("judy-role", JSON.stringify({ expires: expirationDate }));
+      if (user && token && funcao) {
+        Cookies.set("judy-role", funcao.name_funcao);
+        login(user, token);
+        navigate("/venda");
         setIsModalSuccessOpen(true);
-        login(
-          {
-            ...user,
-            funcao_id: user.id_funcao,
-          },
-          token
-        );
-        return navigate("/auth/venda");
       }
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (error) {
+    } catch (error: any) {
       setIsModalErrorOpen(true);
       setErrorMessage("Falha ao realizar login. Verifique suas credenciais.");
     } finally {
@@ -108,7 +95,7 @@ export function SignInForm() {
                     placeholder="Digite o seu email"
                     {...field}
                     aria-label="Email"
-                    className="text-black dark:text-white"
+                    className="text-black border dark:text-white"
                     autoComplete="off"
                     disabled={isLoading}
                   />
@@ -131,7 +118,7 @@ export function SignInForm() {
                       placeholder="Digite a sua senha"
                       {...field}
                       aria-label="Senha"
-                      className="text-black dark:text-white"
+                      className="text-black border dark:text-white"
                       autoComplete="off"
                       disabled={isLoading}
                     />

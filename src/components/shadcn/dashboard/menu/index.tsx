@@ -30,10 +30,8 @@ export const DashboardMenu = () => {
 
   return (
     <header className="bg-transparent h-20 relative px-5 font-sans flex items-center justify-between w-full">
-      {/* Menu de Hambúrguer para Mobile */}
       <div className="md:hidden">
         <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-green-800 focus:outline-none">
-          {/* Ícone de Menu de Hambúrguer */}
           <div className="space-y-1">
             <div className="w-6 h-0.5 bg-green-800"></div>
             <div className="w-6 h-0.5 bg-green-800"></div>
@@ -59,12 +57,12 @@ export const DashboardMenu = () => {
 
           {/* Botões de Ação */}
           <div className={`flex justify-between bg-white mb-6 items-center m-auto md:flex-row gap-2 mt-4 md:mt-0 ${isMenuOpen ? "m-auto": "left-[300px] relative"}`}>
-            <Link to={"/auth/signup"}>
+            <Link to={"/auth/sign-up"}>
               <button className="w-[108px] hover:bg-green-800 transition-all p-2 bg-green-700 rounded-md text-white">
                 Criar conta
               </button>
             </Link>
-            <Link to={"/auth/login"}>
+            <Link to={"/auth/sign-in"}>
               <button className="text-green-700 hover:bg-green-700 transition-all hover:text-white border border-green-700 p-2 rounded-md">
                 Entrar
               </button>

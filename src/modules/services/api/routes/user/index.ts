@@ -19,7 +19,7 @@ class UserRoutes {
     }
 
     async getAllUser() {
-        const { data } = await api.get<User>("/user");
+        const { data } = await api.get<User>("/user/getAll");
         return Array.isArray(data) ? data : [];
     }
 
@@ -39,8 +39,8 @@ class UserRoutes {
         return Array.isArray(data) ? data : [];
     }
 
-    async getAllAdmin(){
-        const {data} = await api.get<User[]>("/user/getAllAdmin");
+    async getAllAdmin() {
+        const { data } = await api.get<User[]>("/user/getAllAdmin");
         return Array.isArray(data) ? data : [];
     }
 }

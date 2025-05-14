@@ -32,4 +32,9 @@ export default defineConfig({
   define: {
     'process.env': {}, // evita erro de process.env
   },
+  server: {
+    proxy: {
+      '/api': 'http://localhost:3300'
+    }
+  }
 });
