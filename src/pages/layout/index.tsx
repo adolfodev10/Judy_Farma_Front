@@ -17,13 +17,15 @@ export const Layout = () => {
   });
 
   return (
-    <div className="flex gap-3 mr-4 h-full">
+    <>
+    <div className="flex flex-col m-auto justify-center h-full">
       <Toaster position="top-center" richColors />
-      <div className="flex flex-col w-full py-3 ml-16">
+      <div className="flex flex-col m-auto justify-center w-full py-3">
         <Picture name={getUserInfo.data?.name} />
-        <Divider />
-        <Outlet />
+        <Divider className="relative top-3" />
       </div>
     </div>
+        <Outlet />
+    </>
   );
 };

@@ -2,6 +2,11 @@ import { api } from "@/api/axios";
 
 class StockRoutes {
 
+    async createProduct(p: IProduct) {
+        const response = await api.post<IProduct>("/stock/create", p);
+        return response.data;
+    }
+
     async getAll() {
         const { data } = await api.get("/stock/getAll");
         return data;

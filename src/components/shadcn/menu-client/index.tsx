@@ -34,7 +34,7 @@ export const MenuClient = () => {
         <header className="bg-transparent h-20 relative px-5 font-sans flex items-center justify-between w-full">
             <h1>
             {userName && ( 
-                  '' ? <span className="text-green-700">{`Bem-vindo, ${userName}`}</span> : 'Vender Produto'
+                <span className="text-green-700">{`Bem-vindo, ${userName}`}</span> 
                 ) }
             </h1>
             <div className="flex gap-5 ml-[-300px]">

@@ -17,7 +17,7 @@ export const ProductRegisterPage = ({ product, onSave, isLoading }: Props) => {
       description: "",
       price:"",
       quantity:"",
-      validate_date:"",
+      date_validate:"",
       user_id:""
     },
   });
@@ -51,6 +51,9 @@ export const ProductRegisterPage = ({ product, onSave, isLoading }: Props) => {
           className="flex w-full m-auto flex-col gap-6 md:gap-4 p-4 md:p-6"
         >
           <div className="flex flex-col gap-3 md:gap-5 lg:w-1/3 w-full md:w-1/2 md:m-auto">
+            <Label htmlFor="name" className="text-gray-500">
+            Nome do Produto
+            </Label>
             <Input
               type="text"
               disabled={isLoading}
@@ -60,7 +63,7 @@ export const ProductRegisterPage = ({ product, onSave, isLoading }: Props) => {
               className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
               placeholder="Nome do Produto"
             />
-            <Label htmlFor="price" className="-mb-4 text-gray-500">
+            <Label htmlFor="price" className="text-gray-500">
               Preço
             </Label>
             <Input
@@ -70,7 +73,7 @@ export const ProductRegisterPage = ({ product, onSave, isLoading }: Props) => {
               className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
               placeholder="Preço"
             />
-            <Label htmlFor="quantity" className="-mb-4 text-gray-500">
+            <Label htmlFor="quantity" className="text-gray-500">
               Quantidade
             </Label>
             <Input
@@ -84,9 +87,7 @@ export const ProductRegisterPage = ({ product, onSave, isLoading }: Props) => {
 
             <Input
               type="text"
-              {...register("description", {
-                required: "Descrição é obrigatória",
-              })}
+              {...register("description", {required: "Descrição é obrigatória"})}
               className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
               placeholder="Descrição"
             />
@@ -97,7 +98,7 @@ export const ProductRegisterPage = ({ product, onSave, isLoading }: Props) => {
               type="date"
               id="date"
               step="0.01"
-              {...register("validate_date", {
+              {...register("date_validate", {
                 required: "Data de Validade é Obrigatória",
               })}
               className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"

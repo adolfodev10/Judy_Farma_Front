@@ -1,15 +1,15 @@
-
-
 interface User {
     id_user: string,
     name: string,
     email: string,
     phone_number: string,
-    password: string,
+    senha: string,
     avatar: string,
     born?: Date,
-    id_funcao: string,
     created_at: string,
+    id_funcao: string,
+    updated_at: string,
+    user_status: "ACTIVO" | "INACTIVO",
 }
 
 

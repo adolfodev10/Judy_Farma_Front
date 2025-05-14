@@ -1,7 +1,5 @@
 import { api } from "../../axios"
 
-
-
 class UserRoutes {
     async createUser(user: UserToCreate) {
         const response = await api.post<User>("/user/create", user);
@@ -19,7 +17,7 @@ class UserRoutes {
     }
 
     async getAllUser() {
-        const { data } = await api.get<User>("/user/getAll");
+        const { data } = await api.get<User>("/user");
         return Array.isArray(data) ? data : [];
     }
 
@@ -27,7 +25,6 @@ class UserRoutes {
         const { data } = await api.get<User>(`/user/${id}`);
         return data;
     }
-
 
     async editUser(userId: string, user: UserToEdit) {
         const { data } = await api.put<User>(`/user/edit/${userId}`, user);
