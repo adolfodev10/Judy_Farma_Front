@@ -4,13 +4,25 @@ import { useSessionStore } from "@/modules/services/store/session";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "../shadcn/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "../shadcn/ui/sheet";
 import { CardContent } from "../shadcn/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "../shadcn/ui/avatar";
 import { CameraIcon, Loader2 } from "lucide-react";
 import { AlertDialogFormProfile } from "../alert-dialog";
 import { Button } from "../shadcn/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../shadcn/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../shadcn/ui/dialog";
 import BoxReveal from "../shadcn/ui/box-reveal";
 
 export default function ProfileEditSheet({ open }: { open: boolean }) {
@@ -26,7 +38,6 @@ export default function ProfileEditSheet({ open }: { open: boolean }) {
   const setProfileSettingsOpen = useSessionStore(
     (state) => state.setProfileSettingsOpen
   );
-
 
   const getUserInfo = useQuery({
     queryKey: ["user"],
@@ -79,7 +90,7 @@ export default function ProfileEditSheet({ open }: { open: boolean }) {
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent className="w-full max-w-lg custom_scroll p-6 bg-white">
         <SheetHeader className="sticky top-0">
-          <SheetTitle className="text-2xl font-bold text-violet-900">
+          <SheetTitle className="text-2xl font-bold text-teal-900">
             Meu perfil
           </SheetTitle>
           <SheetDescription className="text-sm text-gray-600">
@@ -92,14 +103,14 @@ export default function ProfileEditSheet({ open }: { open: boolean }) {
             {getUserInfo.isLoading ? (
               <div className="flex flex-col md:flex-col gap-6">
                 <section className="flex flex-col justify-center md:justify-start">
-                  <div className="w-32 h-32 flex m-auto bg-violet-300 rounded-full animate-pulse"></div>
+                  <div className="w-32 h-32 flex m-auto bg-teal-300 rounded-full animate-pulse"></div>
                 </section>
 
                 <section className="flex sm:m-auto flex-col mb-5">
                   {[...Array(5)].map((_, index) => (
                     <div key={index} className="mb-4">
-                      <div className="h-6 bg-violet-300 flex m-auto rounded-md w-64 animate-pulse mb-4"></div>
-                      <div className="h-6 bg-violet-300 flex m-auto rounded-md w-64 animate-pulse"></div>
+                      <div className="h-6 bg-teal-300 flex m-auto rounded-md w-64 animate-pulse mb-4"></div>
+                      <div className="h-6 bg-teal-300 flex m-auto rounded-md w-64 animate-pulse"></div>
                     </div>
                   ))}
                 </section>
@@ -108,7 +119,7 @@ export default function ProfileEditSheet({ open }: { open: boolean }) {
               getUserInfo.data && (
                 <div className="flex flex-col m-auto justify-center mb-3 mt-5 md:flex-col gap-6">
                   <section className="ml-11 gap-2 items-center flex justify-center md:justify-start *:flex-col md:gap-0">
-                    <Avatar className="w-32 flex m-auto h-32 bg-[#491f78] border-[#3a0d6c] border-[1px]">
+                    <Avatar className="w-32 flex m-auto h-32 bg-[#1f7874] border-[#0d4e6c] border-[1px]">
                       <AvatarImage
                         src={
                           getUserInfo.data?.avatar
@@ -116,7 +127,7 @@ export default function ProfileEditSheet({ open }: { open: boolean }) {
                             : photo
                         }
                         alt={`Foto de ${getUserInfo.data?.name}`}
-                        className="object-cover bg-violet-500 w-full h-full flex m-auto"
+                        className="object-cover bg-teal-500 w-full h-full flex m-auto"
                       />
                       <AvatarFallback className="font-semibold flex m-auto text-black">
                         {getUserInfo.data.name
@@ -143,9 +154,7 @@ export default function ProfileEditSheet({ open }: { open: boolean }) {
                                 "image/svg+xml",
                               ].includes(file.type)
                             ) {
-                              return toast.error(
-                                "Formato de arquivo inválido"
-                              );
+                              return toast.error("Formato de arquivo inválido");
                             }
 
                             if (file.size > 5 * 1024 * 1024) {
@@ -169,13 +178,13 @@ export default function ProfileEditSheet({ open }: { open: boolean }) {
                     </div>
                   </section>
                   <section className="flex sm:m-auto flex-col mb-5">
-                    <p className="font-semibold text-[#491f78]">
+                    <p className="font-semibold text-[#0d4e6c]">
                       Nome Completo
                     </p>
                     <label>{getUserInfo.data?.name}</label>
-                    <p className="font-semibold mt-3 text-[#491f78]">E-mail</p>
+                    <p className="font-semibold mt-3 text-[#0d4e6c]">E-mail</p>
                     <label>{getUserInfo.data?.email}</label>
-                    <p className="font-semibold mt-3 text-[#491f78]">
+                    <p className="font-semibold mt-3 text-[#0d4e6c]">
                       Número de Telefone
                     </p>
                     <label>{getUserInfo.data?.phone_number}</label>
@@ -212,7 +221,7 @@ export default function ProfileEditSheet({ open }: { open: boolean }) {
               <DialogFooter>
                 <Button
                   variant={"outline"}
-                  className="bg-[#491f78] cursor-pointer text-white hover:bg-violet-800 transition-all"
+                  className="bg-[#0d4e6c] cursor-pointer text-white hover:bg-teal-800 transition-all"
                   onClick={handleEditPhoto}
                   disabled={changePhoto.isPending}
                 >

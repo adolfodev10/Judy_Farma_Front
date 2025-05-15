@@ -41,14 +41,14 @@ export const BeginPage = () => {
       return;
     }
     try {
-    const productData = {
-      ...data,
-      user_id: data.user_id || "",
-    };
+      const productData = {
+        ...data,
+        user_id: data.user_id || "",
+      };
 
-    if (data?.id_product) {
-      productData.id_product = data.id_product;
-    }
+      if (data?.id_product) {
+        productData.id_product = data.id_product;
+      }
       await stockRoutes.createProduct(productData);
       setIsModalOpen(false);
       toast.success("Produto adicionado ao estoque com sucesso!");
@@ -70,131 +70,98 @@ export const BeginPage = () => {
       await stockRoutes.deleteProduct(id_product);
       toast.success("Produto eliminado do estoque com sucesso!");
       queryClient.invalidateQueries();
-    } catch (error) {
-      if ((error as any)?.status === 400) {
-        return toast.error(
-          (error as any)?.response?.data?.error || "Erro desconhecido"
-        );
-      } else if ((error as any)?.response?.status === 404)
-        return toast.error(
-          (error as any)?.response.data.error || "Erro desconhecido"
-        );
-      else if ((error as any)?.response?.status === 500)
-        return toast.error(
-          (error as any)?.response.data.error || "Erro desconhecido"
-        );
-      else if ((error as any)?.response?.status === 401)
-        return toast.error(
-          (error as any)?.response.data.error || "Erro desconhecido"
-        );
-      else if ((error as any)?.response?.status === 403)
-        return toast.error(
-          (error as any)?.response.data.error || "Erro desconhecido"
-        );
-
-      toast.error("Erro ao apagar produto do estoque");
+    } catch (error: any) {
+      const message = error?.response?.data?.error || "Erro desconhecido";
+      toast.error(message);
       console.error("Erro ao apagar produto do estoque", error);
     }
   };
-  console.log(fetchProducts.data);
 
   if (fetchProducts.data?.length === 0)
     return (
-      <>
-        <div className="my-5">
-          <Button className="bg-teal-600">Adicionar Produtos</Button>
-        </div>
-        <div>
-          <p className="text-center mt-4">
-            Nenhum produto adicionado ao estoque
-          </p>
-        </div>
-      </>
+      <div className="p-4">
+        <Button
+          className="bg-teal-600 text-white w-full md:w-auto"
+          onClick={() => setIsModalOpen(true)}
+        >
+          Adicionar Produtos
+        </Button>
+        <p className="text-center mt-4 text-sm text-red-500">
+          Nenhum produto adicionado ao estoque
+        </p>
+      </div>
     );
 
   return (
     <>
-      <div className="bg-white w-full md:w-[95%] lg:w-full max-w-full p-4 rounded-lg shadow-lg mb-6">
-        <div className="md:flex md:m-auto justify-between items-center sm:flex-wrap lg:flex sm:flex">
-          <h2 className="lg:text-lg md:text-sm sm:text-xs text-xs font-medium mb-4 text-center">
+      <div className="bg-white w-full max-w-full p-4 rounded-lg shadow-lg mb-6">
+        <div className="flex flex-col md:flex-row  justify-between items-center gap-4 mb-4">
+          <h2 className="text-sm md:text-lg font-medium  text-center  md:text-left">
             Produtos Disponíveis no Estoque
           </h2>
-          <Button
-            onClick={() => setIsModalOpen(true)}
-            className="bg-teal-600 mb-4 text-xs lg:text-sm md:text-sm sm:text-xs"
-          >
-            Adicionar Produtos
-          </Button>
-          {fetchProducts.data?.length > 0 && (
-            <div className="md:flex  items-center sm:flex-wrap lg:flex sm:flex">
+          <div className="flex flex-wrap gap-2 justify-center md:justify-end">
+            <Button
+              onClick={() => setIsModalOpen(true)}
+              className="bg-teal-600 text-white text-xs md:text-sm"
+            >
+              Adicionar Produtos
+            </Button>
+            {fetchProducts.data?.length > 0 && (
               <Button
                 onClick={() => navigate("/venda")}
-                className="bg-teal-900 mb-4 text-xs lg:text-sm md:text-sm sm:text-xs"
+                className="bg-teal-900 text-white text-xs md:text-sm"
               >
                 Vender Produtos
               </Button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         <div className="overflow-x-auto">
-          <Table className="w-full divide-y divide-gray-200">
-            <thead className="bg-gray-100">
+          <Table className="min-w-full text-sm divide-y divide-gray-200">
+            <thead className="bg-gray-100 text-xs">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Nome
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Preço
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Descrição
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Quantidade
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Data Cadastrada
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Data de Expiração
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Ações
-                </th>
+                {[
+                  "Nome",
+                  "Preço",
+                  "Descrição",
+                  "Quantidade",
+                  "Data Cadastro",
+                  "Data de Expiração",
+                  "Ações",
+                ].map((title) => (
+                  <th
+                    key={title}
+                    className="px-4 py-2 text-left font-semibold text-gray-500 uppercase whitespace-nowrap"
+                  >
+                    {title}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {fetchProducts.data?.map((product: IProduct) => (
                 <tr key={product.id_product}>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                    {product.name_product}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {product.price}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-4 py-3">{product.name_product}</td>
+                  <td className="px-4 py-3">{product.price}</td>
+                  <td className="px-4 py-3">
                     {product.description || "Sem descrição"}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {product.quantity}
-                  </td>
-
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-4 py-3">{product.quantity}</td>
+                  <td className="px-4 py-3">
                     {format(new Date(product.created_at), "dd/MM/yyyy - H:m")}
                   </td>
-
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  <td className="px-4 py-3">
                     {format(new Date(product.date_validate), "dd/MM/yyyy")}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    <div className="flex space-x-2">
-                      <button className="bg-yellow-500 text-white p-1 rounded-md text-sm">
+                  <td className="px-4 py-3">
+                    <div className="flex gap-2">
+                      <button className="bg-yellow-500 text-white px-2 py-1 rounded-md text-xs">
                         Editar
                       </button>
                       <button
                         type="button"
-                        className="bg-red-500 text-white p-1 rounded-md text-sm"
+                        className="bg-red-500 text-white px-2 py-1 rounded-md text-xs"
                         onClick={() => handleDelete(product.id_product)}
                       >
                         Eliminar
@@ -209,92 +176,96 @@ export const BeginPage = () => {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-gray-500 bg-opacity-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-11/12 max-w-md">
-            <h1 className="text-lg font-semibold mb-4">
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 px-4">
+          <div className="bg-white w-full max-w-lg  p-6 rounded-lg shadow-xl">
+            <h1 className="text-lg font-semibold mb-4 text-center">
               Cadastrar Produto ao Estoque
             </h1>
-            <div className="flex w-full bg-gray-50 items-center justify-around gap-2">
-              <form
-                onSubmit={handleSubmit(handleSave)}
-                className="flex w-full m-auto flex-col gap-6 md:gap-4 p-4 md:p-6"
-              >
-                <div className="flex flex-col gap-3 md:gap-5 lg:w-1/3 w-full md:w-1/2 md:m-auto">
-                  <Label htmlFor="name" className="text-gray-500">
-                    Nome do Produto
-                  </Label>
-                  <Input
-                    type="text"
-                    id="name"
-                    {...register("name_product", {
-                      required: "Nome do produto é obrigatório",
-                    })}
-                    className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
-                    placeholder="Nome do Produto"
-                  />
-                  <Label htmlFor="price" className="text-gray-500">
-                    Preço
-                  </Label>
-                  <Input
-                    type="text"
-                    id="price"
-                    min={100}
-                    {...register("price", { required: "Preço é obrigatório" })}
-                    className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
-                    placeholder="Preço"
-                  />
-                  <Label htmlFor="quantity" className="text-gray-500">
-                    Quantidade
-                  </Label>
-                  <Input
-                    type="text"
-                    step="0"
-                    id="quantity"
-                    min={1}
-                    {...register("quantity")}
-                    className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
-                    placeholder="Quantidade"
-                  />
-                  <Label htmlFor="description" className="text-gray-500">
-                    Descrição
-                  </Label>
+            <form onSubmit={handleSubmit(handleSave)} className="space-y-4">
+              <div>
+                <Label htmlFor="name_product">
+                  Nome do Produto
+                </Label>
+                <Input
+                  id="name_product"
+                  {...register("name_product", {
+                    required: true,
+                  })}
+                  className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+                  placeholder="Nome do Produto"
+                />
+              </div>
+              <div>
+                <Label htmlFor="price">
+                  Preço
+                </Label>
+                <Input
+                  type="text"
+                  id="price"
+                  min={100}
+                  {...register("price", { required: "Preço é obrigatório" })}
+                  className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+                  placeholder="Preço"
+                />
+              </div>
+              <div>
+                <Label htmlFor="quantity">
+                  Quantidade
+                </Label>
+                <Input
+                  type="text"
+                  step="0"
+                  id="quantity"
+                  min={1}
+                  {...register("quantity")}
+                  className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+                  placeholder="Quantidade"
+                />
+              </div>
+              <div>
+                <Label htmlFor="description">
+                  Descrição
+                </Label>
 
-                  <Input
-                    id="description"
-                    type="text"
-                    {...register("description", {
-                      required: "Descrição é obrigatória",
-                    })}
-                    className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
-                    placeholder="Descrição"
-                  />
-                  <Label htmlFor="date" className="text-gray-500">
-                    Data de Validade
-                  </Label>
-                  <Input
-                    type="date"
-                    id="date"
-                    step="0.01"
-                    {...register("date_validate", {
-                      required: "Data de Validade é Obrigatória",
-                    })}
-                    className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
-                  />
-                  <Button
-                    onClick={() => setIsModalOpen(false)}
-                    className="w-full  p-2 border-none hover:scale-105 transition-all rounded-md bg-red-700 text-white cursor-pointer"
-                  >
-                    Cancelar
-                  </Button>
-                  <Button
-                    type="submit"
-                    className="w-full  p-2 border-none hover:scale-105 transition-all rounded-md bg-teal-700 text-white cursor-pointer"
-                  >
-                    Salvar
-                  </Button>
-                </div>
-              </form>
-            </div>
+                <Input
+                  id="description"
+                  type="text"
+                  {...register("description", {
+                    required: "Descrição é obrigatória",
+                  })}
+                  className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+                  placeholder="Descrição"
+                />
+              </div>
+              <div>
+                <Label htmlFor="date">
+                  Data de Validade
+                </Label>
+                <Input
+                  type="date"
+                  id="date"
+                  step="0.01"
+                  {...register("date_validate", {
+                    required: "Data de Validade é Obrigatória",
+                  })}
+                  className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+                />
+              </div>
+              <div className="flex justify-between gap-2 pt-4">
+                <Button
+                  onClick={() => setIsModalOpen(false)}
+                  className="hover:scale-105 transition-all w-full bg-red-600 text-white cursor-pointer"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="submit"
+                  className="w-full p-2 border-none hover:scale-105 transition-all rounded-md bg-teal-700 text-white cursor-pointer"
+                >
+                  Salvar
+                </Button>
+              </div>
+            </form>
           </div>
         </div>
       )}
