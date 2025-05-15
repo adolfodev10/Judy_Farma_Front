@@ -40,6 +40,7 @@ export const BeginPage = () => {
       toast.error("Todos os campos são obrigatórios.");
       return;
     }
+    try {
     const productData = {
       ...data,
       user_id: data.user_id || "",
@@ -48,8 +49,6 @@ export const BeginPage = () => {
     if (data?.id_product) {
       productData.id_product = data.id_product;
     }
-
-    try {
       await stockRoutes.createProduct(productData);
       setIsModalOpen(false);
       toast.success("Produto adicionado ao estoque com sucesso!");

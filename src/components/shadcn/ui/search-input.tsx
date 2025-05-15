@@ -25,7 +25,7 @@ const SearchInput = React.forwardRef<
       )}
     >
       <Search
-        className={`text-gray-500 size-[20px] 2xl:size-[25px] ${
+        className={`text-gray-500 size-[15px] 2xl:size-[20px] ${
           isFocused ? "text-black" : "text-gray-500"
         }`}
       />
@@ -38,7 +38,7 @@ const SearchInput = React.forwardRef<
         ref={ref}
         onChange={(e) => onTextChange?.(e.target.value)}
         className={clsx(
-          "min-w-min w-full h-[38px] 2xl:h-[42px] focus-visible:ring-0 text-black peer border-none text-base 2xl:text-xl",
+          "min-w-min w-full h-[38px] 2xl:h-[42px] focus-visible:ring-0 focus-visible:ring-offset-0 text-black peer border-none text-sm 2xl:text-lg",
           className
         )}
         placeholder="Pesquisar..."
