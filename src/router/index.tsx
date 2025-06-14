@@ -1,23 +1,24 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { FC, Suspense } from "react";
-
-import paths from "./groups";
-import RouteWrapper from "./wrapper";
+import React, { Fragment, Suspense } from "react";
 import { IRouteProps } from "@/utils/types/router";
+import { WrapperRouter } from "./wrapperRouter";
+import RouteWrapper from "./wrapper";
 
-const RouterWrapper = () => (
-  <BrowserRouter
-    future={{
-      v7_relativeSplatPath: true,
-      v7_startTransition: true,
-    }}
-  >
-    <Suspense fallback={<p>Carregando...</p>}>
-      <Routes>{paths().map((path) => build(path))}</Routes>
-    </Suspense>
-  </BrowserRouter>
-);
-const build: FC<IRouteProps> = (router) => {
+const Routing = () => {
+  const routes = WrapperRouter();
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<p>Carregando...</p>}>
+        <Routes>
+          {routes.map((path) => (
+            <Fragment key={path.path}>{build(path)}</Fragment>
+          ))}
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
+};
+const build = (router: IRouteProps): React.ReactNode => {
   if (!router.children) {
     return (
       <Route
@@ -44,4 +45,4 @@ const build: FC<IRouteProps> = (router) => {
     </Route>
   );
 };
-export default RouterWrapper;
+export default Routing;

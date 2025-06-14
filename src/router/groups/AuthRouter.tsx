@@ -4,7 +4,6 @@ import { Politic } from "../../pages/Auth/politic";
 import { Profile } from "../../pages/Auth/profile";
 import { RegisterClients } from "@/app/pages/registerClient";
 import { StockPage } from "@/pages/Auth/stock";
-// import { ProductRegisterPage } from "@/app/pages/registerProduct";
 import List from "@/pages/Auth/list";
 import SignUp from "@/app/auth/sign-up";
 import SignIn from "@/app/auth/sign-in";
@@ -44,11 +43,6 @@ export const AuthRoutes: IRouteProps = {
       element: StockPage,
       visibility: "auth",
     },
-    // {
-    //   path: "/auth/registerProduct",
-    //   element: ProductRegisterPage,
-    //   visibility: "auth",
-    // },
     {
       path: "/auth/list",
       element: List,

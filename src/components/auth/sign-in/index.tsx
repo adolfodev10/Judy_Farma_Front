@@ -23,13 +23,26 @@ import {
   AlertDialogSuccessMessage,
 } from "@/components/alert-dialog";
 import { Button } from "@/components/shadcn/ui/button";
+import { Skeleton } from "@/components/shadcn/ui/skeleton";
+
+const conteudos = [
+  {
+    logo: "/logo.png",
+    logoMobile: "/logoMobile.png",
+    citation: "O melhor sistema de controle de estoque para sua empresa",
+  },
+];
 
 export function SignInForm() {
   const [isLoading, setIsLoading] = useState(false);
+  const [isMobile] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isModalErrorOpen, setIsModalErrorOpen] = useState(false);
   const [isModalSuccessOpen, setIsModalSuccessOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  const login = useAuthStore((state) => state.login);
+  const navigate = useNavigate();
 
   const { logout, isAuthenticated } = useAuthStore();
   useEffect(() => {
@@ -37,9 +50,6 @@ export function SignInForm() {
       navigate("/venda");
     }
   }, [isAuthenticated, logout]);
-
-  const login = useAuthStore((state) => state.login);
-  const navigate = useNavigate();
 
   const form = useForm<SignInSchema>({
     resolver: zodResolver(formSchema),
@@ -65,8 +75,7 @@ export function SignInForm() {
       const response = await authRoute.login(values);
       const { user, token } = response;
       const funcao = await funcaoRoutes.getById(user.id_funcao);
-      const expirationDate = new Date();
-      expirationDate.setHours(expirationDate.getHours() + 5);
+
       if (user && token && funcao) {
         Cookies.set("judy-role", funcao.name_funcao);
         login(user, token);
@@ -92,101 +101,132 @@ export function SignInForm() {
   };
 
   return (
-    <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className="space-y-8 w-full max-w-md mx-auto py-5 px-6 text-black"
-      >
-        <div className="space-y-4">
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email</FormLabel>
-                <FormControl>
-                  <Input
-                    type="email"
-                    placeholder="Digite o seu email"
-                    {...field}
-                    aria-label="Email"
-                    className="text-black border dark:text-white"
-                    autoComplete="off"
-                    disabled={isLoading}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+    <section className="flex flex-col m-auto items-center justify-center min-h-screen w-full p-4 sm:p-6 md:p-8">
+      <div className="flex flex-col items-center  w-full max-w-md">
+        {conteudos.map((content) => (
+          <div
+            key={content.logo}
+            className="flex flex-col gap-3 m-auto w-full text-center"
+          >
+            {!isMobile ? (
+              <></>
+            ) : (
+              <img
+                className="m-auto w-1/2 sm:h-20"
+                src={content.logoMobile}
+                alt="Logotipo"
+                onDragStart={(event) => event.preventDefault()}
+                onContextMenu={(event) => event.preventDefault()}
+              />
             )}
-          />
-
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem className="relative">
-                <FormLabel>Senha</FormLabel>
-                <FormControl>
-                  <div>
+            {conteudos.length > 0 ? (
+              <p className="flex text-center font-semibold text-sm w-full m-auto sm:w-72 md:w-80 mb-4 sm:text-base">
+                {content.citation}
+              </p>
+            ) : (
+              <Skeleton className="h-4 mt-2 mb-3 bg-black w-24 mx-auto" />
+            )}
+          </div>
+        ))}
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="flex flex-col w-full max-w-md sm:max-w-md md:max-w-lg spae-y-3"
+          >
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
                     <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Digite a sua senha"
+                      type="email"
+                      placeholder="Digite o seu email"
                       {...field}
-                      aria-label="Senha"
+                      aria-label="Email"
                       className="text-black border dark:text-white"
                       autoComplete="off"
                       disabled={isLoading}
                     />
-                    <button
-                      type="button"
-                      className="absolute right-4 top-[53px] transform text-gray-500 -translate-y-1/2"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                    >
-                      {showPassword ? (
-                        <Eye className="w-5 h-5" />
-                      ) : (
-                        <EyeOff className="w-5 h-5" />
-                      )}
-                    </button>
-                  </div>
-                </FormControl>
-                <FormMessage />
-                <div className="flex justify-between pt-2">
-                  <Link to="/auth/forgot-password">
-                    <p className="text-sm font-medium text-gray-600 hover:text-gray-800 hover:underline cursor-pointer">
-                      Esqueceu a senha?
-                    </p>
-                  </Link>
-                  <Link to="/auth/sign-up">
-                    <p className="text-sm font-medium text-[#096352] hover:text-[#40c59de8] hover:underline cursor-pointer">
-                      Não possui uma conta?
-                    </p>
-                  </Link>
-                </div>
-              </FormItem>
-            )}
-          />
-        </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        <AlertDialogErrorMessage
-          isOpen={isModalErrorOpen}
-          message={errorMessage}
-          onClose={handleCloseErrorModal}
-        />
-        <AlertDialogSuccessMessage
-          isOpen={isModalSuccessOpen}
-          message="Login realizado com sucesso!"
-          onClose={handleCloseSuccessModal}
-        />
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem className="relative">
+                  <FormLabel>Senha</FormLabel>
+                  <FormControl>
+                    <div>
+                      <Input
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Digite a sua senha"
+                        {...field}
+                        aria-label="Senha"
+                        className="text-black border dark:text-white"
+                        autoComplete="off"
+                        disabled={isLoading}
+                      />
+                      <button
+                        type="button"
+                        className="absolute right-4 top-[53px] transform text-gray-500 -translate-y-1/2"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                      >
+                        {showPassword ? (
+                          <Eye className="w-5 h-5" />
+                        ) : (
+                          <EyeOff className="w-5 h-5" />
+                        )}
+                      </button>
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        <Button
-          type="submit"
-          className="w-full bg-[#096352] hover:bg-[#40c59de8] text-base dark:text-white"
-          disabled={isLoading}
-        >
-          {isLoading ? "Entrando..." : "Entrar"}
-        </Button>
-      </form>
-    </Form>
+            <Button
+              type="submit"
+              className="h-10 w-full mt-3 text-white transition-all cursor-pointer bg-black hover:bg-[#000000b5]"
+              disabled={isLoading}
+            >
+              {isLoading ? "Entrando..." : "Entrar"}
+            </Button>
+
+            <div className="flex justify-between py-4">
+              <Link
+                to="/auth/forgot-password"
+                className="text-right text-sm font-medium"
+              >
+                Esqueceu a senha?
+              </Link>
+
+              <Link
+                to="/auth/sign-up"
+                className="text-left text-sm font-medium"
+              >
+                Não possui uma conta?
+              </Link>
+            </div>
+          </form>
+        </Form>
+      </div>
+
+      <AlertDialogErrorMessage
+        isOpen={isModalErrorOpen}
+        message={errorMessage}
+        onClose={handleCloseErrorModal}
+      />
+      <AlertDialogSuccessMessage
+        isOpen={isModalSuccessOpen}
+        message="Login realizado com sucesso!"
+        onClose={handleCloseSuccessModal}
+      />
+    </section>
   );
 }

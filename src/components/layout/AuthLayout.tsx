@@ -1,23 +1,11 @@
-import { Outlet } from "react-router-dom"
-import { MenuHeader } from "../tools/menu-header"
-import { ScreenBackground } from "../tools/screen-background"
+import { Outlet } from "react-router-dom";
+import { Toaster } from "sonner";
 
-
-
-export const AuthLayout = () =>{
-    return(
-        <main className="relative">
-            <div>
-                <ScreenBackground />
-            </div>
-
-            <div className="relative z-10">
-                <MenuHeader />
-            </div>
-
-            <div>
-                <Outlet />
-            </div>
-        </main>
-    )
-}
+export const AuthLayout = () => {
+  return (
+    <div className="w-full flex m-auto justify-around">
+      <Toaster position="top-left" richColors />
+      <Outlet />
+    </div>
+  );
+};

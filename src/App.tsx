@@ -1,10 +1,11 @@
-import { Toaster } from 'sonner'
-import RouterWrapper from './router'
+import Routing from "./router";
 
 function App() {
-
-  return (<><RouterWrapper />
-    <Toaster richColors position='top-center' /></>);
+  return (
+    <>
+      <Routing />
+    </>
+  );
 }
 
-export default App
+export default App;
