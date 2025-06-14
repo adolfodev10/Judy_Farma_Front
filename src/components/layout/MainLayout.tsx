@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom"
 import { DashboardMenu } from "../shadcn/dashboard/menu"
-import Footer from "../shadcn/dashboard/Footer"
+// import Footer from "../shadcn/dashboard/Footer"
 
 
 export const MainLayout = () =>{
@@ -10,7 +10,7 @@ export const MainLayout = () =>{
             <section className="w-full font-sans">
               <Outlet />
             </section>
-            <Footer />
+            {/* <Footer /> */}
         </main>
     )
 }

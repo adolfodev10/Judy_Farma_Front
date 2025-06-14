@@ -1,4 +1,3 @@
-import { Landing } from "../../pages/Landing";
 import { About } from "../../pages/about";
 import { List } from "../../pages/Auth/list";
 import { NotFound } from "../../pages/notFound";
@@ -7,6 +6,7 @@ import { Admin } from "@/pages/admin";
 import { Vendas } from "@/app/pages/venda";
 import { Layout } from "@/pages/layout";
 import { BeginPage } from "@/pages/begin";
+import SignIn from "@/app/auth/sign-in";
 
 export const MainRoutes: IRouteProps = {
   path: "/",
@@ -15,7 +15,7 @@ export const MainRoutes: IRouteProps = {
   children: [
     {
       path: "/",
-      element: Landing,
+      element: SignIn,
       visibility: "public",
     },
     {

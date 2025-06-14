@@ -13,10 +13,11 @@ import { format } from "date-fns";
 
 export const BeginPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEditModalSelected, setIsEditModalSelected] = useState(false);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
-  const { register, handleSubmit } = useForm<IProduct>({
+  const { register, handleSubmit, reset } = useForm<IProduct>({
     defaultValues: {
       name_product: "",
       description: "",
@@ -34,6 +35,34 @@ export const BeginPage = () => {
       return response;
     },
   });
+
+  const handleEditProduct = async (data: IProduct) => {
+    if (!data.name_product || !data.description) {
+      toast.error("Todos os campos são obrigatórios.");
+      return;
+    }
+    try {
+      const productData = {
+        ...data,
+        user_id: data.user_id || "",
+      };
+
+      if (data?.id_product) {
+        productData.id_product = data.id_product;
+      }
+      await stockRoutes.updateProduct(productData.id_product, productData);
+      setIsEditModalSelected(false);
+      toast.success("Produto editado com sucesso!");
+      queryClient.invalidateQueries();
+    } catch (error: any) {
+      if (error.response.data.statusCode === 400) {
+        toast.error("Verifique se está tudo preenchido e tente novamente!");
+      } else {
+        toast.error("Erro ao atualizar produto");
+      }
+      console.error(error);
+    }
+  };
 
   const handleSave = async (data: IProduct) => {
     if (!data.name_product || !data.description) {
@@ -63,6 +92,25 @@ export const BeginPage = () => {
     }
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     //@ts-ignore
+  };
+
+  const handleEdit = (id_product: string) => {
+    const product = fetchProducts.data?.find(
+      (product: IProduct) => product.id_product === id_product
+    );
+    if (product) {
+      setIsEditModalSelected(true);
+      reset({
+        id_product: product.id_product,
+        name_product: product.name_product,
+        description: product.description,
+        price: product.price,
+        quantity: product.quantity,
+        date_validate: product.date_validate.split("T")[0],
+        user_id: product.user_id || "", // Garantir que user_id esteja definido
+      });
+      setIsEditModalSelected(true);
+    }
   };
 
   const handleDelete = async (id_product: string) => {
@@ -156,7 +204,10 @@ export const BeginPage = () => {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex gap-2">
-                      <button className="bg-yellow-500 text-white px-2 py-1 rounded-md text-xs">
+                      <button
+                        onClick={() => handleEdit(product.id_product)}
+                        className="bg-yellow-500 text-white px-2 py-1 rounded-md text-xs"
+                      >
                         Editar
                       </button>
                       <button
@@ -174,18 +225,18 @@ export const BeginPage = () => {
           </Table>
         </div>
       </div>
-
-      {isModalOpen && (
+      {isEditModalSelected && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 px-4">
           <div className="bg-white w-full max-w-lg  p-6 rounded-lg shadow-xl">
             <h1 className="text-lg font-semibold mb-4 text-center">
-              Cadastrar Produto ao Estoque
+              Editar Produto no Estoque
             </h1>
-            <form onSubmit={handleSubmit(handleSave)} className="space-y-4">
+            <form
+              onSubmit={handleSubmit(handleEditProduct)}
+              className="space-y-4"
+            >
               <div>
-                <Label htmlFor="name_product">
-                  Nome do Produto
-                </Label>
+                <Label htmlFor="name_product">Nome do Produto</Label>
                 <Input
                   id="name_product"
                   {...register("name_product", {
@@ -196,9 +247,7 @@ export const BeginPage = () => {
                 />
               </div>
               <div>
-                <Label htmlFor="price">
-                  Preço
-                </Label>
+                <Label htmlFor="price">Preço</Label>
                 <Input
                   type="text"
                   id="price"
@@ -209,9 +258,87 @@ export const BeginPage = () => {
                 />
               </div>
               <div>
-                <Label htmlFor="quantity">
-                  Quantidade
-                </Label>
+                <Label htmlFor="description">Descrição</Label>
+                <Input
+                  id="description"
+                  {...register("description")}
+                  className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+                  placeholder="Descrição"
+                />
+              </div>
+              <div>
+                <Label htmlFor="quantity">Quantidade</Label>
+                <Input
+                  type="number"
+                  id="quantity"
+                  {...register("quantity")}
+                  className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+                  placeholder="Quantidade"
+                />
+              </div>
+              <div>
+                <Label htmlFor="date_validate">Data de Expiração</Label>
+                <Input
+                  type="date"
+                  id="date_validate"
+                  {...register("date_validate")}
+                  className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+                  placeholder="Data de Expiração"
+                />
+              </div>
+              <div className="flex justify-end">
+                <Button
+                  type="submit"
+                  className="bg-teal-900 text-white text-xs md:text-sm"
+                >
+                  Editar
+                </Button>
+                <Button
+                  onClick={() => {
+                    setIsEditModalSelected(false);
+                    reset();
+                  }}
+                  className="bg-red-600 text-white text-xs md:text-sm ml-2"
+                >
+                  Cancelar
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {isModalOpen && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 px-4">
+          <div className="bg-white w-full max-w-lg  p-6 rounded-lg shadow-xl">
+            <h1 className="text-lg font-semibold mb-4 text-center">
+              Cadastrar Produto ao Estoque
+            </h1>
+            <form onSubmit={handleSubmit(handleSave)} className="space-y-4">
+              <div>
+                <Label htmlFor="name_product">Nome do Produto</Label>
+                <Input
+                  id="name_product"
+                  {...register("name_product", {
+                    required: true,
+                  })}
+                  className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+                  placeholder="Nome do Produto"
+                />
+              </div>
+              <div>
+                <Label htmlFor="price">Preço</Label>
+                <Input
+                  type="text"
+                  id="price"
+                  min={100}
+                  {...register("price", { required: "Preço é obrigatório" })}
+                  className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
+                  placeholder="Preço"
+                />
+              </div>
+              <div>
+                <Label htmlFor="quantity">Quantidade</Label>
                 <Input
                   type="text"
                   step="0"
@@ -223,9 +350,7 @@ export const BeginPage = () => {
                 />
               </div>
               <div>
-                <Label htmlFor="description">
-                  Descrição
-                </Label>
+                <Label htmlFor="description">Descrição</Label>
 
                 <Input
                   id="description"
@@ -238,9 +363,7 @@ export const BeginPage = () => {
                 />
               </div>
               <div>
-                <Label htmlFor="date">
-                  Data de Validade
-                </Label>
+                <Label htmlFor="date">Data de Validade</Label>
                 <Input
                   type="date"
                   id="date"

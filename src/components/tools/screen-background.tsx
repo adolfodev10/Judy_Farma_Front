@@ -1,7 +1,3 @@
-
-export const ScreenBackground = () =>{
-    return(
-        <>
-        </>
-    )
-}
+export const ScreenBackground = () => {
+  return <></>;
+};

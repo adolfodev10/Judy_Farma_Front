@@ -13,19 +13,19 @@ export const Layout = () => {
   const getUserInfo = useQuery({
     queryKey: ["user"],
     queryFn: async () => await userRoutes.getUserById(userId),
-    refetchInterval: 30000
+    refetchInterval: 30000,
   });
 
   return (
     <>
-    <div className="flex flex-col m-auto justify-center h-full">
-      <Toaster position="top-center" richColors />
-      <div className="flex flex-col m-auto justify-center w-full py-3">
-        <Picture name={getUserInfo.data?.name} />
-        <Divider className="relative top-3" />
+      <div className="flex flex-col h-full">
+        <Toaster position="top-center" richColors />
+        <div className="flex flex-col w-full py-3">
+          <Picture name={getUserInfo.data?.name} />
+          <Divider className="relative top-3" />
+        </div>
       </div>
-    </div>
-        <Outlet />
+      <Outlet />
     </>
   );
 };

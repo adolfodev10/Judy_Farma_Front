@@ -4,7 +4,6 @@ import SearchInput from "@/components/shadcn/ui/search-input";
 import { Table } from "@/components/shadcn/ui/table";
 import { cn } from "@/lib/utils";
 import { productRoutes } from "@/modules/services/api/routes/product";
-import { useAuthStore } from "@/modules/services/store/auth-store";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { Trash2Icon } from "lucide-react";
@@ -15,17 +14,17 @@ import { toast } from "sonner";
 export const Vendas = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-
-  const atualYear = new Date().getFullYear();
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedProductId, setSelectedProductId] = useState<IProduct | null>(
-    null
-  );
+  const [selectedProduct, setSelectedProduct] = useState<IProduct | null>(null);
+  const [isPrinting, setIsPrinting] = useState(false);
   const [saleQuantity, setSaleQuantity] = useState<number>(0);
+  const [pendingSale, setPendingSale] = useState<{
+    product: IProduct;
+    quantity: number;
+  } | null>(null);
 
-  const { user } = useAuthStore();
-  const username = user?.name ?? "";
+  const atualYear = new Date().getFullYear();
 
   const { data: products } = useQuery({
     queryKey: ["produtos-vendidos"],
@@ -36,27 +35,43 @@ export const Vendas = () => {
   });
 
   const deleteProduct = async (id: string) => {
-    await productRoutes.deleteProduct(id);
-    queryClient.invalidateQueries();
-    if (id) {
+    try {
+      await productRoutes.deleteProduct(id);
       toast.success("Produto excluído com sucesso!");
-    } else {
+      queryClient.invalidateQueries();
+    } catch {
       toast.error("Erro ao excluir produto!");
     }
   };
 
-  const handleSellProduct = async () => {
-    if (!selectedProductId) return;
-
+  const savePDF = () => {
     try {
-      const newQuantity = Number(selectedProductId.quantity) - saleQuantity;
-      await productRoutes.updateProduct(selectedProductId.id_product, {
-        ...selectedProductId,
+      const filename = `FATURA_DA_JUDY_FARMA_${format(
+        new Date(),
+        "dd-MM-YYYY_ HH-mm"
+      )}.pdf`;
+      const file = new File([], filename, { type: "application/pdf" });
+
+      console.log("Simulando criação de PDF...", file.name);
+    } catch {
+      toast.error("Erro ao gerar fatura!");
+    }
+  };
+
+  const handleSellProduct = async (product: IProduct, quantity: number) => {
+    const availableQty = Number(product.quantity);
+
+    if (quantity <= 0 || quantity > availableQty) {
+      toast.error("Quantidade inválida ou insuficiente!");
+      return;
+    }
+    try {
+      const newQuantity = availableQty - quantity;
+      await productRoutes.updateProduct(product.id_product, {
+        ...product,
         quantity: newQuantity.toString(),
       });
       toast.success("Produto vendido com sucesso!");
-      setIsModalOpen(false);
-      setSelectedProductId(null);
       queryClient.invalidateQueries();
     } catch (error) {
       toast.error("Erro ao vender produto!");
@@ -64,7 +79,7 @@ export const Vendas = () => {
     }
   };
 
-  if (products?.length === 0)
+  if (products?.length === 0) {
     return (
       <div className="p-4 w-full">
         <Button className="bg-teal-600 mb-4" onClick={() => navigate("/begin")}>
@@ -75,6 +90,10 @@ export const Vendas = () => {
         </p>
       </div>
     );
+  }
+  const filteredProducts = products?.filter((product: IProduct) =>
+    product.name_product.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="bg-white w-full max-w-screen overflow-x-auto p-4 rounded-lg shadow-lg mb-6">
@@ -107,67 +126,79 @@ export const Vendas = () => {
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {products?.map((e: IProduct) => (
-              <tr key={e.id_product} className="text-center text-xs sm:text-sm">
-                <td className="px-2 py-1">{e.name_product}</td>
-                <td>{e.price + " Kz"}</td>
-                <td>{e.quantity}</td>
-                <td>{e.description || "Sem Descrição"}</td>
-                <td>{format(new Date(e.created_at), "dd/MM/yyyy - H:m")}</td>
-                <td>{e.date_validate}</td>
-                <td>
-                  <span
-                    className={cn(
-                      "px-2 py-1 rounded-md text-xs",
-                      e.date_validate < atualYear.toString()
-                        ? "bg-red-200 text-red-600"
-                        : "bg-yellow-200 text-yellow-600"
+            {filteredProducts?.map((e: IProduct) => {
+              const date = new Date(e.date_validate);
+              const year = date.getFullYear();
+              console.log("Ano Extraído: ", year);
+
+              const isExpired = year < atualYear;
+              console.log(atualYear);
+              return (
+                <tr
+                  key={e.id_product}
+                  className="text-center text-xs sm:text-sm"
+                >
+                  <td className="px-2 py-1">{e.name_product}</td>
+                  <td>{e.price + " Kz"}</td>
+                  <td>{e.quantity}</td>
+                  <td>{e.description || "Sem Descrição"}</td>
+                  <td>{format(new Date(e.created_at), "dd/MM/yyyy - H:m")}</td>
+                  <td>{e.date_validate}</td>
+                  <td>
+                    <span
+                      className={cn(
+                        "px-2 py-1 rounded-md text-xs",
+                        isExpired
+                          ? "bg-red-200 text-red-600"
+                          : "bg-yellow-200 text-yellow-600"
+                      )}
+                    >
+                      {isExpired ? "Expirou" : "A Prazo"}
+                    </span>
+                  </td>
+                  <td className="flex justify-center items-center space-x-2 py-2">
+                    {isExpired ? (
+                      <button
+                        onClick={() => deleteProduct(e.id_product)}
+                        className="bg-red-100 p-2 rounded-md hover:bg-red-200"
+                      >
+                        <Trash2Icon className="text-red-900 size-4" />
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          setSelectedProduct(e);
+                          setSaleQuantity(1);
+                          setIsModalOpen(true);
+                        }}
+                        type="button"
+                        className="bg-green-500 text-white px-2 py-1 rounded-md text-xs"
+                      >
+                        Vender
+                      </button>
                     )}
-                  >
-                    {e.date_validate < atualYear.toString()
-                      ? "Expirou"
-                      : "A Prazo"}
-                  </span>
-                </td>
-                <td className="flex justify-center items-center space-x-2 py-2">
-                  {e.date_validate < atualYear.toString() ? (
-                    <button
-                      onClick={() => deleteProduct(e.id_product)}
-                      className="bg-red-100 p-2 rounded-md hover:bg-red-200"
-                    >
-                      <Trash2Icon className="text-red-900 size-4" />
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => {
-                        setSelectedProductId(e);
-                        setSaleQuantity(Number(e.quantity) || 0);
-                        setIsModalOpen(true);
-                      }}
-                      type="button"
-                      className="bg-green-500 text-white px-2 py-1 rounded-md text-xs"
-                    >
-                      Vender
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </Table>
       </div>
-      {isModalOpen && selectedProductId && (
+
+      {isModalOpen && selectedProduct && (
         <section className="fixed inset-0 z-50 bg-black/50 flex justify-center items-center p-4">
           <div className="bg-white w-full max-w-md rounded-lg p-4 space-y-3 shadow-lg">
-            <h2 className="text-center text-lg font-semibold">Vender Produto</h2>
-            <div key={selectedProductId.id_product} className="space-y-2">
+            <h2 className="text-center text-lg font-semibold">
+              Vender Produto
+            </h2>
+            <div key={selectedProduct.id_product} className="space-y-2">
               <label htmlFor="name" className="text-gray-800 text-sm">
                 Nome do Produto
               </label>
               <Input
                 className="border border-gray-500"
                 disabled
-                value={selectedProductId.name_product}
+                value={selectedProduct.name_product}
               />
               <label htmlFor="price" className="text-gray-800 text-sm">
                 Preço
@@ -175,39 +206,36 @@ export const Vendas = () => {
               <Input
                 className="border border-gray-500"
                 disabled
-                value={selectedProductId.price + " Kz"}
+                value={`${selectedProduct.price} Kz`}
               />
               <label htmlFor="quantity" className="text-gray-800 text-sm">
-                Quantidade
+                Quantidade a Vender
               </label>
               <Input
                 type="number"
-                className="border border-gray-500"
                 min={1}
-                max={selectedProductId.quantity}
+                max={selectedProduct.quantity}
                 value={saleQuantity}
-                onChange={(e) => {
-                  const value = Number(e.target.value);
-                  if (
-                    selectedProductId.quantity &&
-                    value <= Number(selectedProductId.quantity)
-                  ) {
-                    setSaleQuantity(value);
-                  }
-                }}
+                className="border border-gray-500"
+                onChange={(e) => setSaleQuantity(Number(e.target.value))}
               />
-              {saleQuantity < 1 && (
-                <p className="text-red-500 text-xs">
-                  Quantidade deve ser maior que 0
-                </p>
-              )}
+              <label htmlFor="quantity" className="text-gray-800 text-sm">
+                Quantidade Existente
+              </label>
+
+              <Input
+                type="number"
+                className="border border-gray-500"
+                disabled
+                value={selectedProduct.quantity}
+              />
               <label htmlFor="description" className="text-gray-800 text-sm">
                 Descrição
               </label>
               <Input
                 className="border border-gray-500"
                 disabled
-                value={selectedProductId.description}
+                value={selectedProduct.description}
               />
               <label htmlFor="date_validate" className="text-gray-800 text-sm">
                 Data de Validade
@@ -215,44 +243,74 @@ export const Vendas = () => {
               <Input
                 className="border border-gray-500"
                 disabled
-                value={selectedProductId.date_validate}
+                value={selectedProduct.date_validate}
               />
               <label htmlFor="user_id" className="text-gray-800 text-sm">
                 Vendedor
               </label>
-              <Input
-                className="border border-gray-500"
-                disabled
-                value={username}
-              />
             </div>
 
             <div className="flex gap-2 justify-end mt-4">
               <Button
-              variant={"secondary"}
+                variant={"secondary"}
                 onClick={() => setIsModalOpen(false)}
                 className="text-xs"
               >
-                Fechar
+                Cancelar
               </Button>
 
               <Button
+                className="bg-teal-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-2 py-1 rounded-md text-xs"
                 onClick={() => {
-                  handleSellProduct();
-                  setSaleQuantity(Number(selectedProductId.quantity) || 0);
+                  setPendingSale({
+                    product: selectedProduct,
+                    quantity: saleQuantity,
+                  });
+                  setIsPrinting(true);
                   setIsModalOpen(false);
                 }}
-                className="bg-teal-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-2 py-1 rounded-md text-xs"
                 disabled={
                   saleQuantity < 1 ||
-                  saleQuantity > Number(selectedProductId.quantity)
+                  saleQuantity > Number(selectedProduct.quantity)
                 }
               >
-                Vender
+                Confirmar
               </Button>
             </div>
           </div>
         </section>
+      )}
+
+      {isPrinting && pendingSale && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex justify-center items-center">
+          <div className="bg-white p-4 rounded-lg shadow-lg">
+            <h2 className="text-center text-sm">Imprimir Fatura</h2>
+            <p className="text-center text-sm">Deseja imprimir a fatura?</p>
+            <div className="mt-2 flex justify-center items-center space-x-2">
+              <button
+                onClick={async () => {
+                  savePDF();
+                  await handleSellProduct(
+                    pendingSale.product,
+                    pendingSale.quantity
+                  );
+                  setPendingSale(null);
+                  setIsPrinting(false);
+                }}
+                className="bg-teal-600 text-white px-4 py-2 rounded-md"
+              >
+                Imprimir
+              </button>
+
+              <button
+                onClick={() => setIsPrinting(false)}
+                className="bg-gray-300 text-gray-800 px-4 py-2 rounded-md"
+              >
+                Não
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

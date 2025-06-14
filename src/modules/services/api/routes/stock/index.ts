@@ -16,5 +16,10 @@ class StockRoutes {
         const { data } = await api.delete<IProduct>(`/stock/delete/${productId}`);
         return data;
     }
+
+    async updateProduct(productId: string, p: IProduct) {
+        const { data } = await api.put<IProduct>(`/stock/update/${productId}`, p);
+        return data;
+    }
 }
 export const stockRoutes = new StockRoutes();

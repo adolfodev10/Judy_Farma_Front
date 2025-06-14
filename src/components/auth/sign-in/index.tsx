@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
@@ -31,6 +31,13 @@ export function SignInForm() {
   const [isModalSuccessOpen, setIsModalSuccessOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const { logout, isAuthenticated } = useAuthStore();
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate("/venda");
+    }
+  }, [isAuthenticated, logout]);
+
   const login = useAuthStore((state) => state.login);
   const navigate = useNavigate();
 
@@ -41,6 +48,14 @@ export function SignInForm() {
       password: "",
     },
   });
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      logout();
+      navigate("/auth/sign-in");
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [logout, navigate]);
 
   const onSubmit = async (values: SignInSchema) => {
     setIsLoading(true);
