@@ -1,119 +1,177 @@
-import { useForm } from "react-hook-form";
-import { Input } from "@/components/shadcn/ui/input";
-import { Label } from "@/components/shadcn/ui/label";
-import { toast } from "sonner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shadcn/ui/table";
+import { useQuery } from "@tanstack/react-query";
+import { productRoutes } from "@/modules/services/api/routes/product";
+import { useRef, useState } from "react";
+import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/shadcn/ui/button";
-
-interface Props {
-  product?: IProduct | null;
-  onSave: (product: IProduct) => void;
-  isLoading?: boolean;
+import { Printer } from "lucide-react";
+interface Product {
+  id_product: string;
+  name_product: string;
+  description: string;
+  price: string;
+  quantity: string;
+  date_validate: string;
+  logo: string | null;
+  status: "VENDIDO" | "NAO_VENDIDO";
+  created_at: string;
+  updated_at: string;
 }
 
-export const ProductRegisterPage = ({ product, onSave, isLoading }: Props) => {
-  const { register, handleSubmit } = useForm<IProduct>({
-    defaultValues: {
-      name_product: "",
-      description: "",
-      price:"",
-      quantity:"",
-      date_validate:"",
-      user_id:""
+export const ProductRegisterPage = () => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
+  const printRef = useRef<HTMLDivElement>(null);
+
+  const { data: getAllProducts } = useQuery({
+    queryKey: ["getAllProducts"],
+    queryFn: async () => {
+      const response = await productRoutes.getAll();
+      return response;
     },
   });
 
-  const handleSave = (data: IProduct) => {
-    if (!data.name_product || !data.description) {
-      toast.error("Todos os campos são obrigatórios.");
-      return;
-    }
-    const productData = {
-      ...data,
-      user_id: product?.user_id || "",
-    };
+  const handlePrint = () => {
+    if (!getAllProducts || getAllProducts.length === 0) return;
 
-    if (product?.id_product) {
-      productData.id_product = product.id_product;
+    interface ProductTotal {
+      price: string;
+      quantity: string;
     }
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    //@ts-ignore
-    onSave(productData);
+
+    const total = getAllProducts.reduce(
+      (acc: number, product: ProductTotal) => {
+      const price: number = parseFloat(product.price) || 0;
+      const quantity: number = parseFloat(product.quantity) || 0;
+      return acc + price * quantity;
+      },
+      0
+    );
+    
+    const content = printRef.current?.innerHTML || "";
+    const printWindow = window.open("", "", "width=1000,height=700");
+    
+    if (printWindow) {
+      printWindow.document.write(`
+        <html>
+          <head>
+          <title>Lista de Produtos</title>
+          <style>
+            table {
+              width: 100%;
+              border-collapse: collapse;
+            }
+              th, td {
+              border: 1px solid black;
+              padding: 8px;
+              font-size: 12px;
+              }
+              th {
+              background-color: #f0f0f0;
+              }
+              .total-container {
+                margin-top: 20px;
+                font-size: 14px;
+                font-weight: bold;
+              }
+          </style>
+          </head>
+          <body>
+          <h2>Lista de Produtos</h2>
+            ${content}
+            <div class="total-container">
+             Total Geral (Preco x Quantidade): ${total.toLocaleString("pt-PT", { 
+              style: "currency", 
+              currency: "AOA"
+             })}
+            </div>
+          </body>
+        </html> 
+        `);
+      printWindow.document.close();
+      printWindow.focus();
+      printWindow.print();
+      printWindow.close();
+    }
   };
+
+  if (!getAllProducts || getAllProducts.length === 0)
+    return (
+      <div className="text-center py-5 items-center flex justify-center m-auto text-red-500">
+        Sem produtos cadastrados no momento!{" "}
+      </div>
+    );
 
   return (
     <>
-      <h1 className="text-center text-xl text-teal-700 items-center font-semibold mt-5">
-        Cadastrar Produto
-      </h1>
-      <div className="flex w-full  bg-gray-50 items-center justify-around gap-2">
-        <form
-          onSubmit={handleSubmit(handleSave)}
-          className="flex w-full m-auto flex-col gap-6 md:gap-4 p-4 md:p-6"
-        >
-          <div className="flex flex-col gap-3 md:gap-5 lg:w-1/3 w-full md:w-1/2 md:m-auto">
-            <Label htmlFor="name" className="text-gray-500">
-            Nome do Produto
-            </Label>
-            <Input
-              type="text"
-              disabled={isLoading}
-              {...register("name_product", {
-                required: "Nome do produto é obrigatório",
-              })}
-              className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
-              placeholder="Nome do Produto"
-            />
-            <Label htmlFor="price" className="text-gray-500">
-              Preço
-            </Label>
-            <Input
-              type="text"
-              min={100}
-              {...register("price", { required: "Preço é obrigatório" })}
-              className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
-              placeholder="Preço"
-            />
-            <Label htmlFor="quantity" className="text-gray-500">
-              Quantidade
-            </Label>
-            <Input
-              type="text"
-              step="0"
-              min={1}
-              {...register("quantity")}
-              className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
-              placeholder="Quantidade"
-            />
-
-            <Input
-              type="text"
-              {...register("description", {required: "Descrição é obrigatória"})}
-              className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
-              placeholder="Descrição"
-            />
-            <Label htmlFor="date" className="-mb-4 text-gray-500">
-              Data de Validade
-            </Label>
-            <Input
-              type="date"
-              id="date"
-              step="0.01"
-              {...register("date_validate", {
-                required: "Data de Validade é Obrigatória",
-              })}
-              className="block bg-gray-200 p-2 w-full box-border border-none rounded-md outline-none"
-              placeholder="Quantidade"
-            />
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="w-full  p-2 border-none hover:scale-105 transition-all rounded-md bg-teal-700 text-white cursor-pointer"
-            >
-              {isLoading ? "Cadastrando..." : "Cadastrar Produto"}
-            </Button>
-          </div>
-        </form>
+      <div className="flex gap-2 items-center justify-between">
+        <Button className="font-thin flex items-center justify-between" onClick={handlePrint}>
+          <Printer />
+          Imprimir
+        </Button>
       </div>
+      <div ref={printRef}>
+      <Table className="py-4 mt-6">
+        <TableHeader className="font-bold">
+          <TableRow className="font-bold">
+            <TableHead className="text-xs">Nº</TableHead>
+            <TableHead className="text-xs">Nome</TableHead>
+            <TableHead className="w-[100px] text-xs">Descrição</TableHead>
+            <TableHead className="w-[100px] text-xs">Preço</TableHead>
+            <TableHead className="w-[100px] text-xs">Quantidade</TableHead>
+            <TableHead className="w-[100px] text-xs">
+              Data de Validade
+            </TableHead>
+            <TableHead className="w-[100px] text-xs">Status</TableHead>
+            <TableHead className="w-[100px] text-xs">Data de Criação</TableHead>
+            <TableHead className="w-[100px] text-xs">
+              Data de Atualização
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody className="text-xs">
+          {getAllProducts.map((product: Product, index: number) => (
+            <TableRow key={product.id_product}>
+              <TableCell>
+                {(currentPage - 1) * itemsPerPage + index + 1}
+              </TableCell>
+              <TableCell>{product.name_product}</TableCell>
+              <TableCell>{product.description}</TableCell>
+              <TableCell>{product.price}</TableCell>
+              <TableCell>{product.quantity}</TableCell>
+              <TableCell>
+                {new Date(product.date_validate)
+                  .toLocaleString("pt-PT")
+                  ?.slice(0, 10)}
+              </TableCell>
+              <TableCell>{product.status}</TableCell>
+              <TableCell>
+                {new Date(product.created_at)
+                  .toLocaleString("pt-PT")
+                  ?.slice(0, 10)}
+              </TableCell>
+              <TableCell>
+                {new Date(product.updated_at)
+                  .toLocaleString("pt-PT")
+                  ?.slice(0, 10)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+          </div>
+      <Pagination
+        currentPage={currentPage}
+        totalPages={Math.ceil(getAllProducts.length / itemsPerPage)}
+        onPageChange={setCurrentPage}
+      />
     </>
   );
 };

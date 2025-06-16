@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { HelpCircle, Menu, X } from "lucide-react";
-import { Link, Outlet } from "react-router-dom";
+import { Menu, X } from "lucide-react";
+import { Outlet } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Picture } from "@/components/picture";
 import { Toaster } from "sonner";
@@ -58,16 +58,13 @@ export const HomeLayout = () => {
       <div className="flex flex-col flex-1 overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b">
           <button
-            className="lg:hidden cursor-pointer text-purple-700"
+            className="lg:hidden cursor-pointer text-teal-700"
             onClick={() => setSidebarOpen(true)}
           >
             <Menu size={28} />
           </button>
           <div className="flex items-center gap-3">
             <Picture name={getUserInfo.data?.name} />
-            <Link to="/info">
-              <HelpCircle className="cursor-pointer -mt-2 -ml-2 text-violet-700" />
-            </Link>
           </div>
         </div>
         <Divider />

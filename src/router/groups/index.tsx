@@ -1,6 +1,4 @@
-// import { AuthRoutes } from "./AuthRouter";
-// // import { MainRoutes } from "./MainRouter";
-
-// export default function Routes() {
-//     return [AuthRoutes];
-// }
+import { AuthRouter } from "./AuthRouter";
+export default function Routes() {
+    return [AuthRouter];
+}

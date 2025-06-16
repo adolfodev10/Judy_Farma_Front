@@ -1,8 +1,10 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import React, { Fragment, Suspense } from "react";
+import { Fragment, Suspense } from "react";
+
+
+import RouteWrapper from "../wrapper";
 import { IRouteProps } from "@/utils/types/router";
-import { WrapperRouter } from "./wrapperRouter";
-import RouteWrapper from "./wrapper";
+import { WrapperRouter } from "../wrapperRouter";
 
 const Routing = () => {
   const routes = WrapperRouter();
@@ -18,6 +20,7 @@ const Routing = () => {
     </BrowserRouter>
   );
 };
+
 const build = (router: IRouteProps): React.ReactNode => {
   if (!router.children) {
     return (

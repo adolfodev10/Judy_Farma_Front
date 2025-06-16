@@ -8,11 +8,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { Trash2Icon } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 export const Vendas = () => {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -23,6 +21,7 @@ export const Vendas = () => {
     product: IProduct;
     quantity: number;
   } | null>(null);
+  const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
 
   const atualYear = new Date().getFullYear();
 
@@ -45,13 +44,15 @@ export const Vendas = () => {
   };
 
   const savePDF = () => {
+    console.log("Blob", pdfBlob);
+    if (!pdfBlob) return;
     try {
       const filename = `FATURA_DA_JUDY_FARMA_${format(
         new Date(),
-        "dd-MM-YYYY_ HH-mm"
+        "dd-MM-yyyy_ HH-mm"
       )}.pdf`;
-      const file = new File([], filename, { type: "application/pdf" });
-
+      const file = new File([pdfBlob], filename, { type: "application/pdf" });
+      setPdfBlob(file);
       console.log("Simulando criação de PDF...", file.name);
     } catch {
       toast.error("Erro ao gerar fatura!");
@@ -79,14 +80,11 @@ export const Vendas = () => {
     }
   };
 
-  if (products?.length === 0) {
+  if (products?.length === 0 || products === undefined) {
     return (
       <div className="p-4 w-full">
-        <Button className="bg-teal-600 mb-4" onClick={() => navigate("/begin")}>
-          Cadastrar Produto
-        </Button>
         <p className="text-center text-sm text-red-500">
-          Nenhum produto vendido encontrado.
+          Nenhum produto encontrado.
         </p>
       </div>
     );
@@ -103,12 +101,6 @@ export const Vendas = () => {
           onChange={(e) => setSearchTerm(e.target.value)}
           placeholder="Pesquisar Produtos"
         />
-        <Button
-          className="bg-teal-600 text-xs sm:text-sm"
-          onClick={() => navigate("/begin")}
-        >
-          Cadastrar Produto
-        </Button>
       </div>
 
       <div className="overflow-x-auto">
@@ -129,10 +121,7 @@ export const Vendas = () => {
             {filteredProducts?.map((e: IProduct) => {
               const date = new Date(e.date_validate);
               const year = date.getFullYear();
-              console.log("Ano Extraído: ", year);
-
               const isExpired = year < atualYear;
-              console.log(atualYear);
               return (
                 <tr
                   key={e.id_product}
@@ -143,7 +132,7 @@ export const Vendas = () => {
                   <td>{e.quantity}</td>
                   <td>{e.description || "Sem Descrição"}</td>
                   <td>{format(new Date(e.created_at), "dd/MM/yyyy - H:m")}</td>
-                  <td>{e.date_validate}</td>
+                  <td>{format(new Date(e.date_validate), "dd/MM/yyyy")}</td>
                   <td>
                     <span
                       className={cn(
@@ -184,7 +173,9 @@ export const Vendas = () => {
           </tbody>
         </Table>
       </div>
-
+      <p className="text-sm text-gray-400">
+        * OBS.: O Medicamento só expira se passar do ano de validade!
+      </p>
       {isModalOpen && selectedProduct && (
         <section className="fixed inset-0 z-50 bg-black/50 flex justify-center items-center p-4">
           <div className="bg-white w-full max-w-md rounded-lg p-4 space-y-3 shadow-lg">
@@ -245,9 +236,9 @@ export const Vendas = () => {
                 disabled
                 value={selectedProduct.date_validate}
               />
-              <label htmlFor="user_id" className="text-gray-800 text-sm">
-                Vendedor
-              </label>
+              <p className="text-gray-400 text-xs">
+                * Toda venda que é feita, é retirada 14% de IVA!
+              </p>
             </div>
 
             <div className="flex gap-2 justify-end mt-4">
@@ -295,7 +286,7 @@ export const Vendas = () => {
                     pendingSale.quantity
                   );
                   setPendingSale(null);
-                  setIsPrinting(false);
+                  setIsPrinting(true);
                 }}
                 className="bg-teal-600 text-white px-4 py-2 rounded-md"
               >
@@ -303,7 +294,14 @@ export const Vendas = () => {
               </button>
 
               <button
-                onClick={() => setIsPrinting(false)}
+                onClick={async () => {
+                  await handleSellProduct(
+                    pendingSale.product,
+                    pendingSale.quantity
+                  );
+                  setPendingSale(null);
+                  setIsPrinting(false);
+                }}
                 className="bg-gray-300 text-gray-800 px-4 py-2 rounded-md"
               >
                 Não

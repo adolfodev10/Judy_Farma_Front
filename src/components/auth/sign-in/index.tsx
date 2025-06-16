@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
@@ -44,13 +44,6 @@ export function SignInForm() {
   const login = useAuthStore((state) => state.login);
   const navigate = useNavigate();
 
-  const { logout, isAuthenticated } = useAuthStore();
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate("/venda");
-    }
-  }, [isAuthenticated, logout]);
-
   const form = useForm<SignInSchema>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -58,14 +51,6 @@ export function SignInForm() {
       password: "",
     },
   });
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      logout();
-      navigate("/auth/sign-in");
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [logout, navigate]);
 
   const onSubmit = async (values: SignInSchema) => {
     setIsLoading(true);
@@ -76,10 +61,12 @@ export function SignInForm() {
       const { user, token } = response;
       const funcao = await funcaoRoutes.getById(user.id_funcao);
 
+      const expirationDate = new Date();
+      expirationDate.setHours(expirationDate.getHours() + 5);
       if (user && token && funcao) {
         Cookies.set("judy-role", funcao.name_funcao);
         login(user, token);
-        navigate("/venda");
+        navigate("/home");
         setIsModalSuccessOpen(true);
       }
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -138,7 +125,7 @@ export function SignInForm() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel className="text-black">Email</FormLabel>
                   <FormControl>
                     <Input
                       type="email"
@@ -160,7 +147,7 @@ export function SignInForm() {
               name="password"
               render={({ field }) => (
                 <FormItem className="relative">
-                  <FormLabel>Senha</FormLabel>
+                  <FormLabel className="text-black">Senha</FormLabel>
                   <FormControl>
                     <div>
                       <Input
@@ -190,6 +177,17 @@ export function SignInForm() {
               )}
             />
 
+            <AlertDialogErrorMessage
+              isOpen={isModalErrorOpen}
+              message={errorMessage}
+              onClose={handleCloseErrorModal}
+            />
+            <AlertDialogSuccessMessage
+              isOpen={isModalSuccessOpen}
+              message="Login realizado com sucesso!"
+              onClose={handleCloseSuccessModal}
+            />
+
             <Button
               type="submit"
               className="h-10 w-full mt-3 text-white transition-all cursor-pointer bg-black hover:bg-[#000000b5]"
@@ -216,17 +214,6 @@ export function SignInForm() {
           </form>
         </Form>
       </div>
-
-      <AlertDialogErrorMessage
-        isOpen={isModalErrorOpen}
-        message={errorMessage}
-        onClose={handleCloseErrorModal}
-      />
-      <AlertDialogSuccessMessage
-        isOpen={isModalSuccessOpen}
-        message="Login realizado com sucesso!"
-        onClose={handleCloseSuccessModal}
-      />
     </section>
   );
 }

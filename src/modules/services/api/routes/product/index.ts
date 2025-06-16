@@ -1,4 +1,4 @@
-import { api } from "@/api/axios";
+import { api } from "@/modules/axios";
 class ProductRoutes {
     async createProduct(p: IProduct) {
         const response = await api.post<IProduct>("/product/create", p);

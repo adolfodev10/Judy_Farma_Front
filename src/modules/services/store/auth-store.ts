@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import Cookies from "js-cookie"; // Biblioteca para manipular cookies
+import Cookies from "js-cookie";
 
 interface User {
   id_user: string;
@@ -25,7 +25,6 @@ export const useAuthStore = create<AuthState>()(
     token: Cookies.get("authJudy-token") || null,
     isAuthenticated: !!Cookies.get("authJudy-token"),
     login: (user, token) => {
-      // Salva o token e o usuário no cookie
       const expirationDate = new Date();
       expirationDate.setDate(expirationDate.getDate() + 1);
 
@@ -38,7 +37,6 @@ export const useAuthStore = create<AuthState>()(
       });
     },
     logout: () => {
-      // Remove o token e o usuário do cookie
       Cookies.remove("judy-role");
       Cookies.remove("authJudy-token");
       Cookies.remove("authJudy-user");

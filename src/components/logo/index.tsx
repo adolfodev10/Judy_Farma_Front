@@ -1,4 +1,4 @@
-import JudyFarmaIcon from "/favicon.svg";
+import JudyFarmaIcon from "/logo.svg";
 export const Logo = ({ className }: { className?: string }) => {
   return (
     <img

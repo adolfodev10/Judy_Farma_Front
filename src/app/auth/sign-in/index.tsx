@@ -13,7 +13,7 @@ const SignIn = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/venda");
+      navigate("/home");
     }
   }, [isAuthenticated, logout]);
 
@@ -28,7 +28,7 @@ const SignIn = () => {
       return;
     }
     login(user, token);
-    navigate("/venda");
+    navigate("/home");
   };
 
   useEffect(() => {

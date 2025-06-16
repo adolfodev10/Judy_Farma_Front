@@ -1,11 +1,9 @@
-import Routing from "./router";
+import Routing from "./router/routing";
 
-function App() {
+export const App = () => {
   return (
     <>
       <Routing />
     </>
   );
 }
-
-export default App;

@@ -1,0 +1,40 @@
+import { IRouteProps } from "../../utils/types/router";
+import { AuthLayout } from "../../components/layout/AuthLayout";
+import { Politic } from "../../pages/Auth/politic";
+import { RegisterClients } from "@/app/pages/registerClient";
+import List from "@/pages/Auth/list";
+import SignUp from "@/app/auth/sign-up";
+import SignIn from "@/app/auth/sign-in";
+
+export const AuthRoutes: IRouteProps = {
+  path: "/auth",
+  element: AuthLayout,
+  visibility: "auth",
+  children: [
+    {
+      path: "/auth/sign-in",
+      element: SignIn,
+      visibility: "auth",
+    },
+    {
+      path: "/auth/sign-up",
+      element: SignUp,
+      visibility: "auth",
+    },
+    {
+      path: "/auth/politic",
+      element: Politic,
+      visibility: "auth",
+    },
+    {
+      path: "/auth/registerClient",
+      element: RegisterClients,
+      visibility: "auth",
+    },
+    {
+      path: "/auth/list",
+      element: List,
+      visibility: "auth",
+    },
+  ],
+};
