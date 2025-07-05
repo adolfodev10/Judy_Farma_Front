@@ -93,14 +93,12 @@ export function SignUpForm() {
           funcao_id: values.funcao_id,
         };
 
-        console.log("Payload: ", payload);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         await userRoutes.createUser(payload as any);
         form.reset();
         setIsModalSuccessOpen(true);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (error: any) {
-        console.error("Erro ao cadastrar usuário: ", error);
         if (
           error.response?.status === 400 &&
           error.response?.data?.error ===

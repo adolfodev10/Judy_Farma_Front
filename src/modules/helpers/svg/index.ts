@@ -1,3 +1,5 @@
+// Add this line to silence TypeScript error about missing types
+// @ts-ignore
 import { Canvg } from "canvg";
 export const svgToDataUri = async (svgString: string) => {
     try {

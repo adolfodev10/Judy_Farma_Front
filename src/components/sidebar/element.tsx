@@ -1,4 +1,11 @@
-import { Home, LineChart, Package, ShoppingCart, Store, Users } from "lucide-react";
+import {
+  Home,
+  LineChart,
+  Package,
+  ShoppingCart,
+  Store,
+  Users,
+} from "lucide-react";
 
 export const element = [
   {
@@ -32,3 +39,26 @@ export const element = [
     path: "/relatorios",
   },
 ];
+
+export const elementAdmin = [
+   {
+    icon: <Home className="" />,
+    name: "Início",
+    path: "/home",
+  },
+  {
+    icon: <Store className="" />,
+    name: "Vender",
+    path: "/venda",
+  },
+  {
+    icon: <ShoppingCart className="" />,
+    name: "Produtos",
+    path: "/produtos",
+  },
+  {
+    icon: <Users className="" />,
+    name: "Clientes",
+    path: "/clientes",
+  },
+]

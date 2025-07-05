@@ -1,49 +1,113 @@
-import { useEffect } from 'react';
-import {useNavigate } from 'react-router-dom';
-import { useUser } from '../../context/UserContext';
+import { useState } from "react";
+import { Button } from "../ui/button";
+import { PlusCircle, X } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { clientRoutes } from "@/modules/services/api/routes/client";
+import { toast } from "sonner";
+
+interface ClientForm {
+  name: string;
+  telefone?: string;
+}
+
+interface IClient {
+  name: string;
+  telefone?: string;
+}
 
 export const MenuClient = () => {
-    const { userName } = useUser();
-    const navigate = useNavigate()
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const queryClient = useQueryClient();
 
-    useEffect(() => {
-        const handleScroll = (event: MouseEvent) => {
-            const target = event.target as HTMLElement;
-            const href = target.getAttribute("href");
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<ClientForm>();
 
-            if (href && (href === "#about" || href === "#contactos" || href === "#")) {
-                event.preventDefault();
-                const targetElement = document.querySelector(href);
-                if (targetElement) {
-                    const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset;
-                    window.scrollTo({
-                        top: targetPosition,
-                        behavior: "smooth",
-                    });
-                }
-            }
-        };
+  const mutation = useMutation({
+    mutationFn: async (data: ClientForm) => {
+      const clientPayload: IClient = {
+        name: data.name,
+        ...(data.telefone && { telefone: data.telefone }),
+      };
+      const response = await clientRoutes.createClient(clientPayload as any);
+      return response;
+    },
 
-        document.addEventListener("click", handleScroll);
-        return () => {
-            document.removeEventListener("click", handleScroll);
-        };
-    }, []);
+    onSuccess: () => {
+      toast.success("Cliente cadastrado com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ["clients"] });
+      reset();
+      setIsModalOpen(false);
+    },
+    onError: (error: any) => {
+      const errorMessage =
+        error?.response?.data?.error || "Erro ao cadastrar cliente";
+      toast.error(errorMessage);
+      console.error("Erro ao cadastrar cliente", error);
+    },
+  });
 
-    return (
-        <header className="bg-transparent h-20 relative px-5 font-sans flex items-center justify-between w-full">
-            <h1>
-            {userName && ( 
-                <span className="text-green-700">{`Bem-vindo, ${userName}`}</span> 
-                ) }
-            </h1>
-            <div className="flex gap-5 ml-[-300px]">
-                <button onClick={() => navigate('/auth/RegisterClient')} className='w-full text-center md:w-[200px] items-center justify-center flex hover:bg-violet-700 transition-all p-2 m-auto bg-violet-600 rounded-md text-white' >Todos Clientes</button>
-                <button onClick={() => navigate('/auth/registerProduct')} className='w-full md:w-[200px] text-center items-center justify-center flex hover:bg-cyan-700 transition-all p-2 m-auto bg-cyan-600 rounded-md text-white ' >Cadastrar produtos</button>
-                <button onClick={() => navigate('/auth/venda')} className='w-full text-center  md:w-[160px] items-center justify-center flex hover:bg-zinc-700 transition-all p-2 m-auto bg-zinc-600 rounded-md text-white'>Vendidos</button>
-                <button onClick={() => navigate('/auth/stock')} className='w-full text-center md:w-[160px] items-center justify-center flex hover:bg-cyan-700 transition-all p-2 m-auto bg-blue-600 rounded-md text-white' >Ver estoque</button>
-                <button onClick={() => navigate('/auth/begin')} className="w-1/5 hover:bg-green-800 transition-all p-2 m-auto bg-green-700 rounded-md text-white">Vender</button>
-            </div>
-        </header>
-    );
+  const onSubmit = async (data: ClientForm) => {
+    mutation.mutate(data);
+  };
+
+  return (
+    <>
+      <header className="bg-transparent  font-sans flex items-center justify-between w-full">
+        <Button
+          className="text-sm font-thin flex items-center gap-2"
+          onClick={() => setIsModalOpen(true)}
+        >
+          <PlusCircle className="size-4" />
+          Cadastrar
+        </Button>
+      </header>
+
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white w-full max-w-md rounded-lg shadow-xl relative px-6 py-8">
+            <button
+              onClick={() => setIsModalOpen(false)}
+              className="absolute top-3 right-3 text-gray-500 hover:text-black"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <h2 className="text-center text-lg font-semibold mb-6">
+              Cadastrar Cliente
+            </h2>
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="flex flex-col gap-4"
+            >
+              <input
+                {...register("name", { required: "Nome é obrigatório" })}
+                type="text"
+                placeholder="Nome"
+                className="p-2 border text-sm border-gray-300 rounded-md outline-none w-full"
+              />
+              {errors.name && (
+                <span className="text-red-500">{errors.name.message}</span>
+              )}
+              <input
+                {...register("telefone")}
+                type="tel"
+                placeholder="Telefone (Opcional)"
+                className="p-2 border text-sm border-gray-300 rounded-md outline-none w-full"
+              />
+              <Button
+                type="submit"
+                className="bg-teal-500 hover:bg-teal-700 transition-colors text-white py-2 rounded-md mt-2 cursor-pointer"
+              >
+                {mutation.isPending ? "Cadastrando..." : "Cadastrar"}
+              </Button>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
+  );
 };

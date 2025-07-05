@@ -8,27 +8,29 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 const SignIn = () => {
-  const { logout, isAuthenticated, login } = useAuthStore();
+  const { logout, login } = useAuthStore();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate("/home");
-    }
-  }, [isAuthenticated, logout]);
+  // useEffect(() => {
+  //   if (isAuthenticated) {
+  //     navigate("/home");
+  //   }
+  // }, [isAuthenticated, logout]);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const onLoad = async (values: SignInSchema) => {
     const response = await authRoute.login(values);
     const { user, token } = response;
     const entity = await funcaoRoutes.getById(user.id_funcao);
+    console.log("FUNÇÃO: ",entity.name_funcao);
 
     if (!user || (!token && !entity)) {
       toast.error("Credenciais invalidas.");
       return;
     }
+    const rota = entity.name_funcao === "ADMINISTRADOR" ? "/admin": "/home";
     login(user, token);
-    navigate("/home");
+    navigate(rota);
   };
 
   useEffect(() => {

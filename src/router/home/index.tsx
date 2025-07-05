@@ -1,5 +1,6 @@
 import { RegisterClients } from "@/app/pages/registerClient";
 import { Vendas } from "@/app/pages/venda";
+import { Admin } from "@/pages/admin";
 import { StockPage } from "@/pages/Auth/stock";
 import { Begin } from "@/pages/begin/addProdut";
 import { Landing } from "@/pages/Landing";
@@ -46,6 +47,11 @@ export const HomesRoutes: IRouteProps = {
       path: "/relatorios",
       element: Vendas,
       visibility: "private",
+    },
+    {
+      path:"/admin",
+      element:Admin,
+      visibility:"private",
     },
     {
       path: "*",

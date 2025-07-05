@@ -7,7 +7,7 @@ import { Toaster } from "sonner";
 import { useAuthStore } from "@/modules/services/store/auth-store";
 import { userRoutes } from "@/modules/services/api/routes/user";
 import { SideBar } from "@/components/sidebar";
-import { Divider } from "@mui/material";
+// import { Divider } from "@mui/material";
 
 export const HomeLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -67,7 +67,7 @@ export const HomeLayout = () => {
             <Picture name={getUserInfo.data?.name} />
           </div>
         </div>
-        <Divider />
+        {/* <Divider /> */}
         <main className="p-4">
           <Outlet />
         </main>

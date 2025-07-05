@@ -4,7 +4,7 @@ interface IProduct {
   id_product: string;
   name_product: string;
   logo: string | null;
-  user_id: string;
+  user_id?: string;
   created_at: string;
   updated_at: string;
   // id?: string | null;
@@ -12,18 +12,18 @@ interface IProduct {
   business_id: string;
   title: string;
   description: string;
-  status: "ACTIVE" | "INACTIVE";
+  status: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO";
   approval: "PENDING" | "APPROVED" | "REJECTED";
   deleted_at: string;
   category_id?: string
   category_name?: string
   subctegory_id?: string
   subcategory_name?: string
-  quantity?: string
+  quantity: string
   price?: string;
   is_listed?: boolean;
   image?: string;
-  date_validate:string;
+  date_validate: string;
 }
 
 interface IProductToCreate {

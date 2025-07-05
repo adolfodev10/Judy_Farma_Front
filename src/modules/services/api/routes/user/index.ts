@@ -26,6 +26,11 @@ class UserRoutes {
         return data;
     }
 
+    async getUserByFuncao(funcao: string) {
+        const { data } = await api.get<User>(`/user/funcao/${funcao}`);
+        return data;
+    }
+
     async editUser(userId: string, user: UserToEdit) {
         const { data } = await api.put<User>(`/user/edit/${userId}`, user);
         return Array.isArray(data) ? data : [];

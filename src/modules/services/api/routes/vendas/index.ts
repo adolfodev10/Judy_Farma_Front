@@ -34,6 +34,7 @@ class VendaRoutes {
         return data;
     }
 
+
     async updateVenda(vendaId: string, venda: Omit<IVenda, "id_venda" | "user_id" | "created_at" | "updated_at">) {
         const { data } = await api.put<IVenda>(`/venda/edit/${vendaId}`, venda);
         return data;

@@ -11,6 +11,10 @@ class ProductRoutes {
         return data;
     }
 
+    async getAllProductTheVenda() {
+        const { data } = await api.get<IProduct[]>("/product/getAllProductTheVenda");
+        return data;
+    }
     async getAllProduct(filters?: { category?: string; minPrice?: string; maxPrice?: string; name?: string }) {
         const params = new URLSearchParams(filters || {}).toString();
         const response = await api.get<IProduct[]>(`/product/getAll?${params}`);

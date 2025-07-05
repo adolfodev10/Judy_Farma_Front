@@ -60,15 +60,15 @@ export function SignInForm() {
       const response = await authRoute.login(values);
       const { user, token } = response;
       const funcao = await funcaoRoutes.getById(user.id_funcao);
-
+      console.log(funcao.name_funcao);
       const expirationDate = new Date();
       expirationDate.setHours(expirationDate.getHours() + 5);
-      if (user && token && funcao) {
-        Cookies.set("judy-role", funcao.name_funcao);
-        login(user, token);
-        navigate("/home");
-        setIsModalSuccessOpen(true);
-      }
+      Cookies.set("judy-role", funcao.name_funcao);
+      setIsModalSuccessOpen(true);
+      login(user, token);
+      const rota = funcao.name_funcao === "ADMINISTRADOR" ? "/admin" : "/home";
+      navigate(rota);
+
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error: any) {
       setIsModalErrorOpen(true);

@@ -11,7 +11,8 @@ import { productRoutes } from "@/modules/services/api/routes/product";
 import { useRef, useState } from "react";
 import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/shadcn/ui/button";
-import { Printer } from "lucide-react";
+import { Printer } from "lucide-react"; 
+import { ModalCreateProduct } from "@/components/modal-create-product";
 interface Product {
   id_product: string;
   name_product: string;
@@ -30,6 +31,8 @@ export const ProductRegisterPage = () => {
   const itemsPerPage = 5;
   const printRef = useRef<HTMLDivElement>(null);
 
+  const [isModalProductOpen, setIsModalProductOpen] = useState(false);
+
   const { data: getAllProducts } = useQuery({
     queryKey: ["getAllProducts"],
     queryFn: async () => {
@@ -37,6 +40,10 @@ export const ProductRegisterPage = () => {
       return response;
     },
   });
+
+  const handleRegisterProduct = () => {
+    setIsModalProductOpen(true);
+  };
 
   const handlePrint = () => {
     if (!getAllProducts || getAllProducts.length === 0) return;
@@ -48,16 +55,16 @@ export const ProductRegisterPage = () => {
 
     const total = getAllProducts.reduce(
       (acc: number, product: ProductTotal) => {
-      const price: number = parseFloat(product.price) || 0;
-      const quantity: number = parseFloat(product.quantity) || 0;
-      return acc + price * quantity;
+        const price: number = parseFloat(product.price) || 0;
+        const quantity: number = parseFloat(product.quantity) || 0;
+        return acc + price * quantity;
       },
       0
     );
-    
+
     const content = printRef.current?.innerHTML || "";
     const printWindow = window.open("", "", "width=1000,height=700");
-    
+
     if (printWindow) {
       printWindow.document.write(`
         <html>
@@ -87,9 +94,9 @@ export const ProductRegisterPage = () => {
           <h2>Lista de Produtos</h2>
             ${content}
             <div class="total-container">
-             Total Geral (Preco x Quantidade): ${total.toLocaleString("pt-PT", { 
-              style: "currency", 
-              currency: "AOA"
+             Total Geral (Preco x Quantidade): ${total.toLocaleString("pt-PT", {
+               style: "currency",
+               currency: "AOA",
              })}
             </div>
           </body>
@@ -112,66 +119,82 @@ export const ProductRegisterPage = () => {
   return (
     <>
       <div className="flex gap-2 items-center justify-between">
-        <Button className="font-thin flex items-center justify-between" onClick={handlePrint}>
+        <Button
+          className="font-thin bg-black text-white flex items-center justify-between"
+          onClick={handlePrint}
+        >
           <Printer />
           Imprimir
         </Button>
+
+        <Button
+          className="font-thin bg-black text-white flex items-center justify-between"
+          onClick={handleRegisterProduct}
+        >
+          {/* <Icon /> */}
+          Cadastrar
+        </Button>
       </div>
       <div ref={printRef}>
-      <Table className="py-4 mt-6">
-        <TableHeader className="font-bold">
-          <TableRow className="font-bold">
-            <TableHead className="text-xs">Nº</TableHead>
-            <TableHead className="text-xs">Nome</TableHead>
-            <TableHead className="w-[100px] text-xs">Descrição</TableHead>
-            <TableHead className="w-[100px] text-xs">Preço</TableHead>
-            <TableHead className="w-[100px] text-xs">Quantidade</TableHead>
-            <TableHead className="w-[100px] text-xs">
-              Data de Validade
-            </TableHead>
-            <TableHead className="w-[100px] text-xs">Status</TableHead>
-            <TableHead className="w-[100px] text-xs">Data de Criação</TableHead>
-            <TableHead className="w-[100px] text-xs">
-              Data de Atualização
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody className="text-xs">
-          {getAllProducts.map((product: Product, index: number) => (
-            <TableRow key={product.id_product}>
-              <TableCell>
-                {(currentPage - 1) * itemsPerPage + index + 1}
-              </TableCell>
-              <TableCell>{product.name_product}</TableCell>
-              <TableCell>{product.description}</TableCell>
-              <TableCell>{product.price}</TableCell>
-              <TableCell>{product.quantity}</TableCell>
-              <TableCell>
-                {new Date(product.date_validate)
-                  .toLocaleString("pt-PT")
-                  ?.slice(0, 10)}
-              </TableCell>
-              <TableCell>{product.status}</TableCell>
-              <TableCell>
-                {new Date(product.created_at)
-                  .toLocaleString("pt-PT")
-                  ?.slice(0, 10)}
-              </TableCell>
-              <TableCell>
-                {new Date(product.updated_at)
-                  .toLocaleString("pt-PT")
-                  ?.slice(0, 10)}
-              </TableCell>
+        <Table className="py-4 mt-6">
+          <TableHeader className="font-bold">
+            <TableRow className="font-bold">
+              <TableHead className="text-xs">Nº</TableHead>
+              <TableHead className="text-xs">Nome</TableHead>
+              <TableHead className="w-[100px] text-xs">Descrição</TableHead>
+              <TableHead className="w-[100px] text-xs">Preço</TableHead>
+              <TableHead className="w-[100px] text-xs">Quantidade</TableHead>
+              <TableHead className="w-[100px] text-xs">
+                Data de Validade
+              </TableHead>
+              <TableHead className="w-[100px] text-xs">Status</TableHead>
+              <TableHead className="w-[100px] text-xs">
+                Data de Criação
+              </TableHead>
+              <TableHead className="w-[100px] text-xs">
+                Data de Atualização
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-          </div>
+          </TableHeader>
+          <TableBody className="text-xs">
+            {getAllProducts.map((product: Product, index: number) => (
+              <TableRow key={product.id_product}>
+                <TableCell>
+                  {(currentPage - 1) * itemsPerPage + index + 1}
+                </TableCell>
+                <TableCell>{product.name_product}</TableCell>
+                <TableCell>{product.description}</TableCell>
+                <TableCell>{product.price}</TableCell>
+                <TableCell>{product.quantity}</TableCell>
+                <TableCell>
+                  {new Date(product.date_validate)
+                    .toLocaleString("pt-PT")
+                    ?.slice(0, 10)}
+                </TableCell>
+                <TableCell>{product.status}</TableCell>
+                <TableCell>
+                  {new Date(product.created_at)
+                    .toLocaleString("pt-PT")
+                    ?.slice(0, 10)}
+                </TableCell>
+                <TableCell>
+                  {new Date(product.updated_at)
+                    .toLocaleString("pt-PT")
+                    ?.slice(0, 10)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
       <Pagination
         currentPage={currentPage}
         totalPages={Math.ceil(getAllProducts.length / itemsPerPage)}
         onPageChange={setCurrentPage}
       />
+      {isModalProductOpen && (
+        <ModalCreateProduct open onClose={() => setIsModalProductOpen(false)} />
+      )}
     </>
   );
 };

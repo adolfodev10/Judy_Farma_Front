@@ -1,6 +1,12 @@
-import { BarChart, BarChart4, Grid, Radius, TrendingUp } from "lucide-react";
+import { TrendingUp } from "lucide-react";
+import {
+  Label,
+  PolarGrid,
+  PolarRadiusAxis,
+  RadialBar,
+  RadialBarChart,
+} from "recharts";
 
-import { useQuery } from "@tanstack/react-query";
 import {
   Card,
   CardContent,
@@ -8,37 +14,39 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/shadcn/ui/card";
-import { vendaRoutes } from "@/modules/services/api/routes/vendas";
-import { Label } from "@/components/shadcn/ui/label";
+import { ChartConfig, ChartContainer } from "@/components/ui/chart";
+import { useQuery } from "@tanstack/react-query";
+import { productRoutes } from "@/modules/services/api/routes/product";
 
-// const chartConfig = {
-//   financyes: {
-//     label: "financyes",
-//   },
-//   financy: {
-//     label: "financy",
-//     color: "#390d6c8d",
-//   },
-// } satisfies AbortController;
+
+const chartConfig = {
+  vendas: {
+    label: "vendas",
+  },
+  venda: {
+    label: "venda",
+    color: "#0f766e",
+  },
+} satisfies ChartConfig;
 
 export default function CardTotalVendas() {
-  const { isLoading } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["financing"],
     queryFn: async () => {
-      const response = await vendaRoutes.getAll();
+      const response = await productRoutes.getAllProductTheVenda();
       return response;
     },
   });
 
-    // const financyCount = data?.length || 0;
+  const vendaCount = data?.length || 0;
 
-  // const chartData = [
-  //   {
-  //     financiamentos: "financy",
-  //     //   financyes: financyCount,
-  //     fill: "#390d6c8d",
-  //   },
-  // ];
+  const chartData = [
+    {
+      vendas: "venda",
+      venda: vendaCount,
+      fill: "#0f766e",
+    },
+  ];
 
   return (
     <Card className="flex flex-col w-full rounded-lg border dark:bg-gray-800">
@@ -49,41 +57,80 @@ export default function CardTotalVendas() {
       <CardContent className="flex-1 flex items-center justify-center pb-0">
         {isLoading ? (
           <div className="flex justify-center items-center h-64">
-            {/* <SpinnerLoader /> */}
-            A Processar...
+            {/* <SpinnerLoader /> */}A Processar...
           </div>
         ) : (
-          <BarChart4
+          <ChartContainer
+            config={chartConfig}
             className="flex items-center justify-center mt-8 w-full max-w-[320px] aspect-square"
           >
-            <BarChart
-              // data={chartData}
-              // startAngle={0}
-              // endAngle={250}
-              // innerRadius={80}
-              // outerRadius={110}
+            <RadialBarChart
+              data={chartData}
+              startAngle={0}
+              endAngle={250}
+              innerRadius={80}
+              outerRadius={110}
               width={320}
               height={320}
             >
-              <Grid
-                // gridType="circle"
-                // radialLines={false}
-                // stroke="none"
-                // polarRadius={[86, 74]}
+              <PolarGrid
+                gridType="circle"
+                radialLines={false}
+                stroke="none"
+                polarRadius={[86, 74]}
               />
-              <BarChart />
-              <Radius>
-                <Label />
-              </Radius>
-            </BarChart>
-          </BarChart4>
+              <RadialBar 
+              dataKey="venda" 
+              background 
+              cornerRadius={10}  
+               />
+              <PolarRadiusAxis 
+              tick={false}
+               tickLine={false}
+               axisLine={false}
+               >
+              <Label
+                content={({ viewBox }) => {
+                  if (viewBox && "cx" in viewBox && "cy" in viewBox) {
+                    return (
+                      <text
+                        x={viewBox.cx}
+                        y={viewBox.cy}
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                      >
+                        <tspan
+                          x={viewBox.cx}
+                          y={viewBox.cy}
+                          className="fill-foreground text-3xl font-bold"
+                        >
+                          {vendaCount.toLocaleString()}
+                        </tspan>
+
+                        <tspan
+                          x={viewBox.cx}
+                          y={(viewBox.cy || 0) + 24}
+                          className="fill-muted-foreground"
+                        >
+                          {vendaCount === 1 ? "Produto a venda" : "Produtos a venda"}
+                        </tspan>
+                      </text>
+                    );
+                  }
+                  return null;
+                }}
+              />
+              </PolarRadiusAxis>
+            </RadialBarChart>
+          </ChartContainer>
         )}
       </CardContent>
 
       <CardFooter className="flex flex-col gap-2 text-sm text-muted-foreground px-4 py-3">
         <div className="flex items-center gap-2 text-center md:text-left leading-none">
-          Gráfico estatístico do total de produtos dentro da farmácia sem incluir o estoque
-          <TrendingUp className="h-4 w-4 text-[#9235e3]" />
+          Gráfico estatístico do total de produtos dentro da farmácia sem
+          incluir o estoque
+          <TrendingUp className="h-4 w-4 text-teal-400" />
         </div>
       </CardFooter>
     </Card>
