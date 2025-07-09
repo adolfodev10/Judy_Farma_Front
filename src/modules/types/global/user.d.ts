@@ -41,7 +41,9 @@ interface UserToEdit {
     email?: string,
     password?: string,
     phone_number?: string,
+    id_funcao?: string,
     avatar?: string,
+    user_status?: "ACTIVO" | "INACTIVO",
     born?: string,
 }
 

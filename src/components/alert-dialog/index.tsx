@@ -98,7 +98,7 @@ export const AlertDialogTermsAndPrivacy: React.FC<IAlertProps> = ({
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
       <AlertDialogContent className="w-[80%]">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-red-500">
+          <AlertDialogTitle>
             Termos e Políticas de Privacidade
           </AlertDialogTitle>
           <AlertDialogDescription>
@@ -128,7 +128,7 @@ export const AlertDialogTermsAndPrivacy: React.FC<IAlertProps> = ({
             </AlertDialogCancel>
 
             <AlertDialogAction
-              className="w-full sm:w-[150px] bg-[#5F168C] hover:bg-[#5f168ce8] text-md"
+              className="w-full sm:w-[150px] bg-teal-500 hover:bg-teal-600 text-white text-md"
               onClick={handleConfirm}
             >
               Aceito

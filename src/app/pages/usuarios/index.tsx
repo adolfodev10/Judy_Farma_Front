@@ -1,5 +1,22 @@
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/shadcn/ui/alert-dialog";
 import { Button } from "@/components/shadcn/ui/button";
+import { Input } from "@/components/shadcn/ui/input";
+import { Label } from "@/components/shadcn/ui/label";
 import SearchInput from "@/components/shadcn/ui/search-input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/shadcn/ui/select";
 import {
   Table,
   TableBody,
@@ -11,19 +28,93 @@ import {
 import { funcaoRoutes } from "@/modules/services/api/routes/funcao";
 import { userRoutes } from "@/modules/services/api/routes/user";
 import { useQuery } from "@tanstack/react-query";
-import { Eye, EyeOff, LoaderCircle, PlusCircleIcon } from "lucide-react";
-import { useState } from "react";
+import {
+  Eye,
+  EyeOff,
+  LoaderCircle,
+  PencilIcon,
+  PlusCircleIcon,
+  Trash2Icon,
+} from "lucide-react";
+import { useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
+
+interface IUser {
+  id: string;
+  name: string;
+  email: string;
+  born: string;
+  password?: string;
+  funcao: string;
+  telefone: string;
+  status: string;
+}
 
 export const Usuarios = () => {
+  const [isEditModalUserOpen, setIsEditModalUserOpen] = useState(false);
+  const [userToEdit, setUserToEdit] = useState<IUser | null>(null);
+  const [editedName, setEditedName] = useState("");
+  const [editedEmail, setEditedEmail] = useState("");
+  const [editedBorn, setEditedBorn] = useState("");
+  const [editedFuncao, setEditedFuncao] = useState("");
+  const [editedTelefone, setEditedTelefone] = useState("");
+  const [editedStatus, setEditedStatus] = useState("");
+  const funcaoMapRef = useRef<Map<string, string>>(new Map());
+
   const [visiblePasswords, setVisiblePasswords] = useState<
     Record<string, boolean>
   >({});
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const search = searchParams.get("search") || "";
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchParams(value ? { search: value } : {});
+  };
 
   const togglePasswordVisibility = (userId: string) => {
-    setVisiblePasswords((prevVisiblePasswords) => ({
-      ...prevVisiblePasswords,
-      [userId]: !prevVisiblePasswords[userId],
+    setVisiblePasswords((prev) => ({
+      ...prev,
+      [userId]: !prev[userId],
     }));
+  };
+
+  const handleEditUser = (user: IUser) => {
+    setUserToEdit(user);
+    setEditedName(user.name);
+    setEditedEmail(user.email);
+    setEditedBorn(user.born.split("T")[0]); // ISO to YYYY-MM-DD
+    setEditedFuncao(user.funcao);
+    setEditedTelefone(user.telefone);
+    setEditedStatus(user.status);
+    setIsEditModalUserOpen(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (userToEdit) {
+      const idFuncao = getFuncaoIdByName(editedFuncao);
+      if(!idFuncao){
+        toast.error("Funçãi inválida. Por favor selecione uma função válida");
+        return;
+      }
+      try {
+        await userRoutes.editUser(`${userToEdit.id}`, {
+          name: editedName,
+          email: editedEmail,
+          born: editedBorn,
+          id_funcao: idFuncao,
+          phone_number: editedTelefone,
+          user_status: editedStatus as "ACTIVO" | "INACTIVO",
+        });
+        toast.success("Usuário atualizado com sucesso!");
+        setIsEditModalUserOpen(false);
+      } catch (error) {
+        console.error(error);
+        toast.error("Erro ao editar usuário");
+      }
+    }
   };
 
   const { data: users } = useQuery({
@@ -39,14 +130,22 @@ export const Usuarios = () => {
         funcaoMap.set(String(f.id_funcao), f.name_funcao);
       });
 
-      const usersWithFuncoes = (users ?? []).map((user: any) => ({
+      funcaoMapRef.current = funcaoMap;
+
+      return (users ?? []).map((user: any) => ({
         ...user,
         nome_funcao:
           funcaoMap.get(String(user.funcao_id)) ?? "Função desconhecida",
       }));
-      return usersWithFuncoes;
     },
   });
+
+  const getFuncaoIdByName = (name: string) => {
+    for (const [id, nome] of funcaoMapRef.current.entries()) {
+      if (nome === name) return id;
+    }
+    return null;
+  };
 
   if (!users) {
     return (
@@ -54,79 +153,204 @@ export const Usuarios = () => {
     );
   }
 
-  return (
-    <div className="flex flex-col w-full">
-      <div className="items-center flex justify-between gap-3">
-        <SearchInput placeholder="Pesquisar Usuário" />
+  const filteredUsers = users.filter((user: any) =>
+    `${user.name} ${user.email} ${user.phone_number}`
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
 
-        <Button className="bg-black text-white text-sm font-thin">
-          <PlusCircleIcon />
-          Adicionar Usuário
-        </Button>
+  return (
+    <>
+      <div className="flex flex-col w-full">
+        <div className="items-center flex justify-between gap-3">
+          <SearchInput
+            placeholder="Pesquisar Usuário"
+            value={search}
+            onChange={handleSearchChange}
+          />
+
+          <Button className="bg-black text-white text-sm font-thin">
+            <PlusCircleIcon />
+            Adicionar Usuário
+          </Button>
+        </div>
+
+        <Table className="py-4 my-4 overflow-x-auto w-full">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Nome</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Telefone</TableHead>
+              <TableHead>Senha</TableHead>
+              <TableHead>Data de nascimento</TableHead>
+              <TableHead>Função</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead>Ações</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredUsers.map((user: any) => (
+              <TableRow key={user.id ?? user.id_user}>
+                <TableCell>{user.name}</TableCell>
+                <TableCell>{user.email}</TableCell>
+                <TableCell>{user.phone_number}</TableCell>
+                <TableCell className="flex items-center gap-2">
+                  <p className="truncate max-w-[100px]">
+                    {visiblePasswords[user.id || user.id_user]
+                      ? user.senha
+                      : "**********"}
+                  </p>
+                  <Button
+                    onClick={() =>
+                      togglePasswordVisibility(user.id || user.id_user)
+                    }
+                    className="w-6 h-6 p-0"
+                  >
+                    {visiblePasswords[user.id || user.id_user] ? (
+                      <Eye className="w-4 h-4 text-teal-700" />
+                    ) : (
+                      <EyeOff className="w-4 h-4 text-teal-700" />
+                    )}
+                  </Button>
+                </TableCell>
+                <TableCell>
+                  {user.born.split("T")[0].split("-").reverse().join("/")}
+                </TableCell>
+                <TableCell>{user.nome_funcao}</TableCell>
+                <TableCell>
+                  <span
+                    className={`text-white px-2 py-1 rounded ${
+                      user.user_status.toUpperCase() === "ACTIVO"
+                        ? "bg-green-500"
+                        : "bg-red-500"
+                    }`}
+                  >
+                    {user.user_status.toUpperCase() === "ACTIVO"
+                      ? "Activado"
+                      : "Desactivado"}
+                  </span>
+                </TableCell>
+                <TableCell className="flex gap-2 m-auto items-center">
+                  <Button
+                    onClick={() =>
+                      handleEditUser({
+                        id: user.id ?? user.id_user,
+                        name: user.name,
+                        email: user.email,
+                        born: user.born,
+                        telefone: user.phone_number,
+                        funcao: user.nome_funcao,
+                        status: user.user_status,
+                      })
+                    }
+                    className="items-center flex shadow-none"
+                    title="Editar"
+                  >
+                    <PencilIcon className="w-4 h-4 text-yellow-700" />
+                  </Button>
+                  <Button
+                    onClick={() => {}}
+                    className="w-6 h-6 p-0"
+                    title="Eliminar"
+                  >
+                    <Trash2Icon className="w-4 h-4 text-red-700" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </div>
 
-      <Table className="py-4 my-4 overflow-x-auto w-full">
-        <TableHeader className="font-bold">
-          <TableRow className="font-bold">
-            <TableHead className="text-xs">Nome</TableHead>
-            <TableHead className="text-xs">Email</TableHead>
-            <TableHead className="w-[100px] text-xs">Telefone</TableHead>
-            <TableHead className="w-[100px] text-xs">Senha</TableHead>
-            <TableHead className="w-[100px] text-xs">
-              Data de nascimento
-            </TableHead>
-            <TableHead className="w-[100px] text-xs">Função</TableHead>
-            <TableHead className="w-[100px] text-xs">Estado</TableHead>
-            <TableHead className="w-[100px] text-xs">Acções</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody className="text-xs">
-          {(users ?? []).map((user: any, idx: number) => (
-            <TableRow key={user.id ?? idx}>
-              <TableCell>{user.name}</TableCell>
-              <TableCell>{user.email}</TableCell>
-              <TableCell>{user.phone_number}</TableCell>
-              <TableCell className="flex gap-2 items-center">
-                <p className="truncate max-w-[100px]">
-                  {visiblePasswords[user.id || user.id_user]
-                    ? user.senha
-                    : "**********"}
-                </p>
-                <Button
-                  onClick={() =>
-                    togglePasswordVisibility(user.id || user.id_user)
-                  }
-                  className="w-6 h-6 shadow-none flex items-center justify-center"
-                >
-                  {visiblePasswords[user.id || user.id_user] ? (
-                    <Eye className="w-4 h-4 text-teal-700" />
-                  ) : (
-                    <EyeOff className="w-4 h-4 text-teal-700" />
-                  )}
-                </Button>
-              </TableCell>
-              <TableCell>
-                {user.born.split("T")[0].split("-").reverse().join("/")}
-              </TableCell>
-              <TableCell>{user.nome_funcao}</TableCell>
-              <TableCell className="text-white">
-                <p
-                  className={`${
-                    user.user_status.toString().toUpperCase() === "ACTIVO"
-                      ? "bg-green-500 rounded-md p-1"
-                      : "bg-red-500 rounded-md p-1"
-                  }`}
-                >
-                  {user.user_status.toString().toUpperCase() === "ACTIVO"
-                    ? "Activado"
-                    : "Desactivado"}
-                </p>
-              </TableCell>
-              <TableCell>{user.acao} ?? "-"</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+      {/* Modal de Edição */}
+      <AlertDialog
+        open={isEditModalUserOpen}
+        onOpenChange={setIsEditModalUserOpen}
+      >
+        <AlertDialogContent className="w-[80%]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-xl">
+              Editar Usuário
+            </AlertDialogTitle>
+          </AlertDialogHeader>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="name">Nome</Label>
+              <Input
+                id="name"
+                value={editedName}
+                onChange={(e) => setEditedName(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={editedEmail}
+                onChange={(e) => setEditedEmail(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="telefone">Telefone</Label>
+              <Input
+                id="telefone"
+                value={editedTelefone}
+                onChange={(e) => setEditedTelefone(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="born">Data de Nascimento</Label>
+              <Input
+                id="born"
+                type="date"
+                value={editedBorn}
+                onChange={(e) => setEditedBorn(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="funcao">Função</Label>
+              <Select value={editedFuncao} onValueChange={setEditedFuncao}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Selecione a função" />
+                </SelectTrigger>
+                <SelectContent>
+                  {[...funcaoMapRef.current.entries()].map(([id, nome]) => (
+                    <SelectItem key={id} value={nome}>
+                      {nome}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="status">Status</Label>
+              <Select value={editedStatus} onValueChange={setEditedStatus}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Selecione o status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ACTIVO">Activado</SelectItem>
+                  <SelectItem value="INACTIVO">Desactivado</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-black text-white" onClick={() => setIsEditModalUserOpen(false)}>
+              Cancelar
+            </AlertDialogCancel>
+            <Button
+              type="button"
+              onClick={handleSaveEdit}
+              className="inline-flex bg-teal-500 text-white justify-center py-2 px-4 border border-transparent"
+            >
+              Salvar
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 };

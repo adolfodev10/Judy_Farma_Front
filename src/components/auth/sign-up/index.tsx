@@ -162,7 +162,7 @@ export function SignUpForm() {
                 <Button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-4 top-[53px] bg-transparent hover:bg-transparent transform text-gray-500 -translate-y-1/2"
+                  className="absolute shadow-none right-4 top-[53px] bg-transparent hover:bg-transparent transform text-gray-500 -translate-y-1/2"
                 >
                   {showPassword ? (
                     <Eye className="w-5 h-5" />
@@ -204,7 +204,7 @@ export function SignUpForm() {
             <Button
               type="button"
               onClick={handleNextStep}
-              className="bg-[#096352] hover:bg-[#40c59de8] dark:text-white text-md"
+              className="bg-[#096352] text-white hover:bg-[#40c59de8] dark:text-white text-md"
             >
               Próximo
             </Button>
@@ -304,7 +304,7 @@ export function SignUpForm() {
             <AlertDialogTermsAndPrivacy onConfirm={handleConfirm}>
               <Button
                 type="button"
-                className="bg-[#074d39] hover:bg-[#10342de8] text-md dark:text-white"
+                className="bg-[#074d39] text-white hover:bg-[#10342de8] text-md dark:text-white"
               >
                 {isLoading ? "Cadastrando..." : "Cadastrar-se"}
               </Button>
