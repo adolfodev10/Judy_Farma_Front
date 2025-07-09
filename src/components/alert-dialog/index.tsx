@@ -480,7 +480,7 @@ export const AlertDialogErrorMessage = ({
         <AlertDialogFooter>
           <AlertDialogAction
             onClick={handleClose}
-            className="bg-red-500 hover:bg-red-600"
+            className="bg-red-500 text-white hover:bg-red-600"
           >
             Fechar
           </AlertDialogAction>

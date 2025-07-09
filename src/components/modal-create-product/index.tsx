@@ -81,8 +81,13 @@ export const ModalCreateProduct: FC<ModalCreateProductProps> = ({
       onClose();
     },
     onError: (error: any) => {
-      console.log(error?.response);
-      toast.error("Erro ao criar produto");
+      if(error?.response.data.error === "Product name already exists" || error?.response.status === 400){
+        toast.error("Produto Já Cadastrado")
+      }
+      else{
+        console.log(error?.response);
+        toast.error("Erro ao criar produto");
+      }
     },
   });
 

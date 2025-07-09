@@ -1,7 +1,9 @@
 import { useAuthStore } from "@/modules/services/store/auth-store";
 import { useLocation, useNavigate } from "react-router-dom";
-import { element } from "./element";
+import { element, elementAdmin } from "./element";
 import { LogOut } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { funcaoRoutes } from "@/api/routes/funcao";
 
 interface ElementSideBarProps {
   isHovered: boolean;
@@ -12,7 +14,22 @@ export const ElementSideBar: React.FC<ElementSideBarProps> = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { logout } = useAuthStore();
+  const { user, logout } = useAuthStore();
+
+  const { data: funcoes } = useQuery({
+    queryKey: ["funcoes"],
+    queryFn: () => funcaoRoutes.getAll(),
+  });
+
+  const funcaoDoUsuario =
+    funcoes && Array.isArray(funcoes)
+      ? funcoes.find((funcao) => funcao.id_funcao === user?.id_funcao)
+      : funcoes && funcoes.id_funcao === user?.id_funcao
+      ? funcoes
+      : undefined;
+
+  const role = funcaoDoUsuario?.name_funcao?.toUpperCase();
+  const menu = role === "ADMINISTRADOR" ? elementAdmin : element;
 
   const handleLogout = () => {
     logout();
@@ -22,7 +39,7 @@ export const ElementSideBar: React.FC<ElementSideBarProps> = ({
   return (
     <div className="flex flex-col gap-32 w-full max-h-max justify-between">
       <div className="flex flex-col gap-3 w-full text-white font-normal mt-16">
-        {element.map((e) => {
+        {menu.map((e) => {
           const isActive = location.pathname === e.path;
 
           return (

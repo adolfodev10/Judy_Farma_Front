@@ -22,7 +22,6 @@ const SignIn = () => {
     const response = await authRoute.login(values);
     const { user, token } = response;
     const entity = await funcaoRoutes.getById(user.id_funcao);
-    console.log("FUNÇÃO: ",entity.name_funcao);
 
     if (!user || (!token && !entity)) {
       toast.error("Credenciais invalidas.");

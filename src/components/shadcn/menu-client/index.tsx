@@ -59,7 +59,7 @@ export const MenuClient = () => {
     <>
       <header className="bg-transparent  font-sans flex items-center justify-between w-full">
         <Button
-          className="text-sm font-thin flex items-center gap-2"
+          className="bg-black text-white font-normal flex items-center gap-2"
           onClick={() => setIsModalOpen(true)}
         >
           <PlusCircle className="size-4" />

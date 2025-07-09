@@ -1,7 +1,7 @@
 interface IProduct {
   // eslint-disabled-next-line @typescript-eslint/no-explicity-any
-  products?: any[]
   id_product: string;
+  products?: any[]
   name_product: string;
   logo: string | null;
   user_id?: string;
@@ -12,7 +12,7 @@ interface IProduct {
   business_id: string;
   title: string;
   description: string;
-  status: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO";
+  status: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO" | "VENDENDO";
   approval: "PENDING" | "APPROVED" | "REJECTED";
   deleted_at: string;
   category_id?: string

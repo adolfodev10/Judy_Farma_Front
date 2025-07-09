@@ -1,7 +1,13 @@
 import {
+  BarChart3,
+  ClipboardList,
+  Database,
+  FileText,
   Home,
   LineChart,
   Package,
+  Settings,
+  ShieldCheck,
   ShoppingCart,
   Store,
   Users,
@@ -43,22 +49,42 @@ export const element = [
 export const elementAdmin = [
    {
     icon: <Home className="" />,
-    name: "Início",
+    name: "Painel",
     path: "/home",
   },
   {
-    icon: <Store className="" />,
-    name: "Vender",
-    path: "/venda",
-  },
-  {
-    icon: <ShoppingCart className="" />,
-    name: "Produtos",
-    path: "/produtos",
-  },
-  {
     icon: <Users className="" />,
-    name: "Clientes",
-    path: "/clientes",
+    name: "Usuários",
+    path: "/usuarios",
+  },
+  {
+    icon: <BarChart3 className="" />,
+    name: "Relatórios",
+    path: "/relatorios",
+  },
+  {
+    icon: <ClipboardList className="" />,
+    name: "Auditoria",
+    path: "/auditoria",
+  },
+  {
+    icon: <FileText className="" />,
+    name: "Logs do Sistema",
+    path: "/logs",
+  },
+  {
+    icon: <Database className="" />,
+    name: "Backups",
+    path: "/backups",
+  },
+  {
+    icon: <ShieldCheck className="" />,
+    name: "Permissões",
+    path: "/permissoes",
+  },
+  {
+    icon: <Settings className="" />,
+    name: "Configurações",
+    path: "/configuracoes",
   },
 ]

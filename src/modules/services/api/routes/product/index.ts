@@ -1,4 +1,13 @@
 import { api } from "@/modules/axios";
+
+interface IProducts {
+    id_product: string;
+    name_product: string;
+    price: string;
+    quantity: string;
+    description: string;
+    date_validate: string;
+}
 class ProductRoutes {
     async createProduct(p: IProduct) {
         const response = await api.post<IProduct>("/product/create", p);
@@ -36,7 +45,7 @@ class ProductRoutes {
         return data;
     }
 
-    async updateProduct(productId: string, product: Omit<IProduct, "id_product" | "user_id" | "created_at" | "updated_at">) {
+    async updateProduct(productId: string, product: IProducts) {
         const { data } = await api.put<IProduct>(`/product/edit/${productId}`, product);
         return data;
     }
@@ -99,6 +108,11 @@ class ProductRoutes {
     async getProductsApprovedOrPendingByBusiness(businessId: string) {
         const response = await api.get<IProduct[]>(`/product/aprovedd-or-pending-by-business-id/${businessId}`);
         return response.data;
+    }
+
+    async getProfitByMonth() {
+        const { data } = await api.get(`/product/getProfitByMonth`);
+        return data;
     }
 }
 

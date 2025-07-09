@@ -34,7 +34,13 @@ export default function CardTotalVendas() {
     queryKey: ["financing"],
     queryFn: async () => {
       const response = await productRoutes.getAllProductTheVenda();
-      return response;
+      const today = new Date();
+
+      const filtered = response.filter((product:any) => {
+        const validade = new Date(product.date_validate);
+        return validade >= today;
+      })
+      return filtered;
     },
   });
 

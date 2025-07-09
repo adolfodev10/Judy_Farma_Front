@@ -6,13 +6,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/shadcn/ui/table";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { productRoutes } from "@/modules/services/api/routes/product";
 import { useRef, useState } from "react";
 import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/shadcn/ui/button";
-import { Printer } from "lucide-react"; 
+import { Eye, PencilIcon, PlusCircle, Printer, Trash2 } from "lucide-react";
 import { ModalCreateProduct } from "@/components/modal-create-product";
+import { toast } from "sonner";
+import { Card } from "@/components/shadcn/ui/card";
+import { Select, SelectItem } from "@/components/shadcn/ui/select";
+import { Label } from "@/components/shadcn/ui/label";
+import { Input } from "@/components/shadcn/ui/input";
 interface Product {
   id_product: string;
   name_product: string;
@@ -26,12 +31,30 @@ interface Product {
   updated_at: string;
 }
 
-export const ProductRegisterPage = () => {
+type ListProductProps = {
+  produtos: Product[];
+  onUpdate: () => void;
+};
+
+export const ProductRegisterPage = ({
+  // produtos,
+  onUpdate,
+}: ListProductProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
   const printRef = useRef<HTMLDivElement>(null);
 
   const [isModalProductOpen, setIsModalProductOpen] = useState(false);
+  const [productToEdit, setProductToEdit] = useState<Product | null>(null);
+  const [isProductModalOpen,] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [products,] = useState<Product[]>([]);
+  const [editedId] = useState("");
+  const [editedName, setEditedName] = useState("");
+  const [editedDescription, setEditedDescription] = useState("");
+  const [editedDateValidate, setEditedDateValidate] = useState("");
+  const [editedPrice, setEditedPrice] = useState<string | null>(null);
+  const [editedQuantity, setEditedQuantity] = useState<string | null>(null);
 
   const { data: getAllProducts } = useQuery({
     queryKey: ["getAllProducts"],
@@ -44,6 +67,26 @@ export const ProductRegisterPage = () => {
   const handleRegisterProduct = () => {
     setIsModalProductOpen(true);
   };
+
+
+  const handleDelete = async (productId: string) => {
+    const deleteProduct = useMutation({
+      mutationKey: ["deleteProduct"],
+      mutationFn:  async () => {
+        const response = await productRoutes.deleteProduct(productId);
+        return response;
+      },
+       onError: () => {
+      console.log("Erro: ", productToEdit?.id_product);
+      toast.error("Erro ao eliminar produtos");
+    },
+    onSuccess: async () => {
+      toast.success("Produto eliminado com sucesso!");
+    },
+  })
+  console.log(deleteProduct);
+  };
+
 
   const handlePrint = () => {
     if (!getAllProducts || getAllProducts.length === 0) return;
@@ -80,6 +123,9 @@ export const ProductRegisterPage = () => {
               padding: 8px;
               font-size: 12px;
               }
+              #acao{
+              display:none;
+              }
               th {
               background-color: #f0f0f0;
               }
@@ -109,6 +155,36 @@ export const ProductRegisterPage = () => {
     }
   };
 
+  const handleEdit = (products: Product) => {
+    setProductToEdit(products);
+    setEditedName(products.name_product);
+    setEditedPrice(products.price);
+    setEditedQuantity(products.quantity);
+    setEditedDescription(products.description);
+    setEditedDateValidate(products.date_validate);
+    setIsEditModalOpen(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (productToEdit) {
+      try {
+        await productRoutes.updateProduct(`${productToEdit.id_product}`, {
+          id_product: editedId,
+          name_product: editedName,
+          price: String(editedPrice),
+          quantity: String(editedQuantity),
+          description: editedDescription ?? "",
+          date_validate: editedDateValidate,
+        });
+        onUpdate();
+        setIsEditModalOpen(false);
+      } catch (error) {
+        console.log(error);
+        toast.error("Erro ao editar produto!");
+      }
+    }
+  };
+
   if (!getAllProducts || getAllProducts.length === 0)
     return (
       <div className="text-center py-5 items-center flex justify-center m-auto text-red-500">
@@ -131,12 +207,12 @@ export const ProductRegisterPage = () => {
           className="font-thin bg-black text-white flex items-center justify-between"
           onClick={handleRegisterProduct}
         >
-          {/* <Icon /> */}
+          <PlusCircle />
           Cadastrar
         </Button>
       </div>
       <div ref={printRef}>
-        <Table className="py-4 mt-6">
+        <Table className="py-4 my-4 overflow-x-auto w-full">
           <TableHeader className="font-bold">
             <TableRow className="font-bold">
               <TableHead className="text-xs">Nº</TableHead>
@@ -153,6 +229,9 @@ export const ProductRegisterPage = () => {
               </TableHead>
               <TableHead className="w-[100px] text-xs">
                 Data de Atualização
+              </TableHead>
+              <TableHead id="acao" className="w-[100px] text-xs">
+                Acções
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -182,6 +261,31 @@ export const ProductRegisterPage = () => {
                     .toLocaleString("pt-PT")
                     ?.slice(0, 10)}
                 </TableCell>
+                <TableCell id="acao" className="flex gap-3">
+                  <Button
+                    onClick={() => handleEdit(product)}
+                    title={`Editar ${product.name_product}`}
+                    className="bg-yellow-500 text-white p-1 rounded-md text-sm"
+                  >
+                    <PencilIcon className="size-5" />
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      console.log("ID: ", product.id_product);
+                      handleDelete(product.id_product)
+                    }}
+                    title={`Eliminar ${product.name_product}`}
+                    className="bg-red-500 text-white p-1 rounded-md text-sm"
+                  >
+                    <Trash2 className="size-5" />
+                  </Button>
+                  <Button
+                    title={`Ver detalhe do ${product.name_product}`}
+                    className="text-white bg-blue-500 p-1 rounded-md text-sm"
+                  >
+                    <Eye className="size-5" />
+                  </Button>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -194,6 +298,129 @@ export const ProductRegisterPage = () => {
       />
       {isModalProductOpen && (
         <ModalCreateProduct open onClose={() => setIsModalProductOpen(false)} />
+      )}
+
+      {isProductModalOpen && (
+        <Card>
+          <div>
+            <h2>Selecionar Produto</h2>
+            <div>
+              <label htmlFor="">Selecione um Produto</label>
+              <Select>
+                <SelectItem value="" disabled>
+                  <option value="">Escolha um produto</option>
+                  {products.map((p) => (
+                    <option key={p.id_product} value={p.id_product}>
+                      {p.name_product}
+                    </option>
+                  ))}
+                </SelectItem>
+              </Select>
+            </div>
+            <div>
+              <Button>Fechar</Button>
+              <Button>Selecionar</Button>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      {isEditModalOpen && (
+        <Card className="fixed inset-0 flex items-center justify-center bg-gray-500 bg-opacity-50">
+          <div className="bg-white p-6 rounded-lg shadow-lg w-11/12 max-w-md">
+            <h2 className="text-lg font-semibold mb-4">Editar Produto</h2>
+            <div className="mb-4">
+              <Label 
+              htmlFor="editName"
+              className="block text-sm font-medium text-gray-700"
+              >
+                Nome
+                </Label>
+              <Input 
+              id="editName"
+              value={editedName}
+              onChange={(e)=> setEditedName(e.target.value)}
+              className=""
+              />
+            </div>
+            <div className="mb-4">
+              <Label 
+              htmlFor="editPrice"
+              className="block text-sm font-medium text-gray-700"
+              >
+                Preço
+                </Label>
+              <Input
+              id="editPrice"
+              type="number"
+              value={editedPrice ?? ""}
+              onChange={(e)=> setEditedPrice(e.target.value)}
+              className=""              
+              />
+            </div>
+            <div className="mb-4">
+              <Label 
+              htmlFor="editQuantity"
+              >
+                Quantidade
+                </Label>
+              <Input 
+              id="editQuantity"
+              type="number"
+              value={editedQuantity ?? ""}
+              onChange={(e)=> setEditedQuantity(e.target.value)}
+              className=""
+               />
+            </div>
+            <div className="mb-4">
+              <Label 
+              htmlFor=""
+              className=""
+              >
+                Descrição
+                </Label>
+              <Input 
+              id="editDescription"
+              type="text"
+              value={editedDescription ?? ""}
+              onChange={(e)=> e.target.value}
+              className=""
+               />
+            </div>
+            <div>
+              <Label 
+              htmlFor="editDateValidade"
+              className=""
+              >
+                Data de Expiração
+                </Label>
+              <Input 
+              id="editDateValidate"
+              type="date"
+              value={editedDateValidate ?? ""}
+              onChange={(e)=>e.target.value}
+              className=""
+              />
+              
+            </div>
+            <div className="flex justify-end py-3 space-x-2">
+              <Button
+                type="button"
+                onClick={() => setIsEditModalOpen(false)}
+                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-gray-500 hover:bg-gray-600"
+              >
+                Cancelar
+              </Button>
+              <Button 
+              type="button" 
+              onClick={handleSaveEdit} 
+              className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-teal-500 hover:bg-teal-600"
+              >
+                Salvar
+              </Button>
+            </div>
+          </div>
+        </Card>
       )}
     </>
   );

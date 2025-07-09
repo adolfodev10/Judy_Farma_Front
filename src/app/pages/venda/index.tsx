@@ -30,7 +30,7 @@ interface IProduct {
   business_id: string;
   title: string;
   description: string;
-  status: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO";
+  status: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO" | "VENDENDO";
   approval: "PENDING" | "APPROVED" | "REJECTED";
   deleted_at: string;
   category_id?: string;
@@ -51,15 +51,11 @@ interface IClient {
 }
 
 export const Vendas = () => {
-  // const [checkedSwitches] = useState<Record<string, boolean>>({});
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [, setSelectedClient] = useState<IClient | null>(null);
-  // const [selectedProduct] = useState<IProduct | null>(null);
+  const [selectedClient, setSelectedClient] = useState<IClient | null>(null);
   const [isPrinting, setIsPrinting] = useState(false);
-  const [clienteSelecionado] = useState<IClient | null>(null);
-  // const [saleQuantity, setSaleQuantity] = useState<number>(0);
   const [selectedProducts, setSelectedProducts] = useState<IProduct[]>([]);
   const [saleQuantities, setSaleQuantities] = useState<Record<string, number>>(
     {}
@@ -69,8 +65,6 @@ export const Vendas = () => {
     quantity: number;
     cliente: IClient;
   } | null>(null);
-
-  const atualYear = new Date().getFullYear();
 
   const { data: clients } = useQuery({
     queryKey: ["clients"],
@@ -133,13 +127,19 @@ export const Vendas = () => {
       if (qty < 1 || qty > available)
         return toast.error("Quantidade inválida ou insuficiente!");
     }
-
-    printInvoiceAll();
-
     for (let p of selectedProducts) {
       const qty = saleQuantities[p.id_product] || 0;
       const newQ = (Number(p.quantity) - qty).toString();
-      await productRoutes.updateProduct(p.id_product, { ...p, quantity: newQ });
+      await productRoutes.updateProduct(p.id_product, {
+        ...p,
+        quantity: newQ,
+        status:
+          newQ === "0"
+            ? "VENDIDO"
+            : Number(p.quantity) === Number(newQ)
+            ? p.status
+            : "VENDENDO",
+      });
     }
     queryClient.invalidateQueries();
     setIsPrinting(false);
@@ -150,7 +150,7 @@ export const Vendas = () => {
 
   const isAnySwitchChecked = selectedProducts.length > 0;
   const filteredProducts = products?.filter((product: IProduct) =>
-    product.name_product.toLowerCase().includes(searchTerm.toLowerCase())
+    product.name_product?.toLowerCase().includes(searchTerm?.toLowerCase())
   );
   const handleSellProduct = async (
     product: IProduct,
@@ -168,6 +168,12 @@ export const Vendas = () => {
       await productRoutes.updateProduct(product.id_product, {
         ...product,
         quantity: newQuantity.toString(),
+        status:
+          newQuantity === 0
+            ? "VENDIDO"
+            : Number(product.quantity) === newQuantity
+            ? product.status
+            : "VENDENDO",
       });
       setSelectedClient(cliente);
       toast.success("Produto vendido com sucesso!");
@@ -201,7 +207,7 @@ export const Vendas = () => {
     const iva = subtotal * 0.14;
     const total = subtotal + iva;
 
-    const cliente: IClient = { id: "", name: "", telefone: "" };
+    const clientName = selectedClient?.name ?? "Desconhecido";
 
     const html = `
     <html>
@@ -232,7 +238,7 @@ export const Vendas = () => {
         </head>
         <body>
         <h1>Fatura Nº ${inv}</h1>
-        <p>Cliente : ${cliente.name ?? "Desconhecido"}</p>
+        <p>Cliente : ${clientName}</p>
         <table class="table" border="1">
         <tr>
         <th>Produtos</th>
@@ -397,9 +403,9 @@ export const Vendas = () => {
               const checked = selectedProducts.some(
                 (x) => x.id_product === e.id_product
               );
-              const date = new Date(e.date_validate);
-              const year = date.getFullYear();
-              const isExpired = year < atualYear;
+              const validateDate = new Date(e.date_validate);
+              const today = new Date();
+              const isExpired = validateDate < today;
               return (
                 <tr
                   key={e.id_product}
@@ -526,7 +532,20 @@ export const Vendas = () => {
 
               <Button
                 className="bg-teal-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-2 py-1 rounded-md text-xs"
-                onClick={handleSell}
+                onClick={() => {
+                  const invalid = selectedProducts.some((p) => {
+                    const qty = saleQuantities[p.id_product] || 0;
+                    const available = Number(p.quantity);
+                    return qty < 1 || qty > available;
+                  });
+
+                  if (invalid) {
+                    toast.error("Quantidade inválida ou insuficiente!");
+                    return;
+                  }
+                  printInvoiceAll();
+                  handleSell();
+                }}
               >
                 Confirmar
               </Button>
@@ -613,7 +632,25 @@ export const Vendas = () => {
               <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
                 Cancelar
               </Button>
-              <Button onClick={handleSell}>Confirmar</Button>
+              <Button
+                onClick={() => {
+                  const invalid = selectedProducts.some((p) => {
+                    const qty = saleQuantities[p.id_product] || 0;
+                    const available = Number(p.quantity);
+                    return qty < 1 || qty > available;
+                  });
+
+                  if (invalid) {
+                    toast.error("Quantidade inválida ou insuficiente!");
+                    return;
+                  }
+
+                  printInvoiceAll();
+                  handleSell();
+                }}
+              >
+                Confirmar
+              </Button>
             </div>
           </div>
         </div>
