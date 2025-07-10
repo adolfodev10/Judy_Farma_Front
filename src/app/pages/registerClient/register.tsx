@@ -1,12 +1,20 @@
 import { clientRoutes } from "@/modules/services/api/routes/client";
-import { useMutation } from "@tanstack/react-query";
-// import "jspdf-autotable";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EyeIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { z } from "zod";
+
+const schema = z.object({
+  id_client: z.string().uuid(),
+  name: z.string(),
+  telefone: z.coerce.number().optional(),
+});
 
 type Client = {
-  id: string;
+  id_client: string;
   name: string;
   telefone: string;
 };
@@ -16,48 +24,45 @@ type ListClientProps = {
   onUpdate: () => void;
 };
 
-export const Register = ({ clientes, onUpdate }: ListClientProps) => {
-  const [localClients, setLocalClients] = useState<Client[]>(clientes);
+export const Register = ({ onUpdate }: ListClientProps) => {
+  const queryClient = useQueryClient();
   const [isClientModalOpen, setIsClientModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [clients, setClients] = useState<Client[]>([]);
+  const [clients] = useState<Client[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
   const [clientToEdit, setClientToEdit] = useState<Client | null>(null);
   const [editedName, setEditedName] = useState("");
-  const [editedId] = useState("");
   const [editedTelefone, setEditedTelefone] = useState<string | null>(null);
 
-  const fetchClients = async () => {
-    try {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    setValue,
+    reset,
+  } = useForm<Client>({
+    resolver: zodResolver(schema),
+  });
+  const { data: localClients } = useQuery({
+    queryKey: ["localClients"],
+    queryFn: async () => {
       const response = await clientRoutes.getAll();
-      setClients(response);
-      setLocalClients(response);
-    } catch (error) {
-      console.error("Erro ao buscar clientes: ", error);
-    }
-  };
-
-  fetchClients();
-
-  const deleteMutation = useMutation({
-    mutationFn: async (clientId: string) => {
-      await clientRoutes.deleteClient(clientId);
-    },
-    onError: () => {
-      toast.error("Erro ao Eliminar Cliente");
-    },
-    onSuccess: async () => {
-      toast.success("Cliente eliminado com sucesso");
+      return response;
     },
   });
-
-  const handleDelete = async () => {
-    await deleteMutation.mutate(clientToEdit?.id ?? "");
+  const handleDelete = async (id: string) => {
+    try {
+      await clientRoutes.deleteClient(id);
+      toast.success("Cliente eliminado com sucesso!");
+      queryClient.invalidateQueries();
+    } catch {
+      toast.error("Erro ao eliminar cliente!");
+    }
   };
 
   const handleSelectClient = () => {
     const selectedClient = clients.find(
-      (client) => client.id === selectedClientId
+      (client) => client.id_client === selectedClientId
     );
     if (selectedClient) {
       setIsClientModalOpen(false);
@@ -73,20 +78,25 @@ export const Register = ({ clientes, onUpdate }: ListClientProps) => {
     setIsEditModalOpen(true);
   };
 
-  const handleSaveEdit = async () => {
-    if (clientToEdit) {
-      try {
-        await clientRoutes.updateClient(`${clientToEdit.id}`, {
-          id: editedId,
-          name: editedName,
-          telefone: editedTelefone ?? "",
-        });
-        onUpdate();
-        setIsEditModalOpen(false);
-      } catch (error) {
-        console.error(error);
-      }
-    }
+  const handleSaveEdit = useMutation({
+    mutationFn: async (client: Client) => {
+      console.error("Data: ",client);
+
+      // @ts-ignore
+      return await clientRoutes.updateClient(clientToEdit?.id_client, client);
+    },
+    onSuccess: async () => {
+      toast.success("Produto editado com sucesso!");
+      await queryClient.invalidateQueries();
+    },
+    onError: (error) => {
+      console.error("Erro: ",error);
+      toast.error("Erro ao editar Clientes");
+    },
+  });
+
+  const onSubmit = async (client: Client) => {
+    await handleSaveEdit.mutate(client);
   };
 
   return (
@@ -109,9 +119,9 @@ export const Register = ({ clientes, onUpdate }: ListClientProps) => {
             </tr>
           </thead>
           <tbody className="bg-white divide-y items-center text-center divide-gray-200">
-            {localClients?.map((client, index) => {
+            {localClients?.map((client: Client, index: any) => {
               return (
-                <tr key={client.id || index}>
+                <tr key={client.id_client || index}>
                   <td className="px-3  whitespace-nowrap text-sm font-medium text-gray-900">
                     {client.name}
                   </td>
@@ -129,10 +139,7 @@ export const Register = ({ clientes, onUpdate }: ListClientProps) => {
                     <button
                       type="button"
                       className="bg-red-500 text-white p-1 rounded-md text-sm"
-                      onClick={() => {
-                        console.log("ID passado ao eliminar:", client.id);
-                        handleDelete();
-                      }}
+                      onClick={() => handleDelete(client.id_client)}
                       title="Eliminar"
                     >
                       <Trash2Icon className="size-5" />
@@ -175,7 +182,7 @@ export const Register = ({ clientes, onUpdate }: ListClientProps) => {
                   Escolha um cliente
                 </option>
                 {clients.map((client) => (
-                  <option key={client.id} value={client.id}>
+                  <option key={client.id_client} value={client.id_client}>
                     {client.name}
                   </option>
                 ))}
@@ -206,51 +213,62 @@ export const Register = ({ clientes, onUpdate }: ListClientProps) => {
         <div className="fixed inset-0 flex items-center justify-center bg-gray-500 bg-opacity-50">
           <div className="bg-white p-6 rounded-lg shadow-lg w-11/12 max-w-md">
             <h2 className="text-lg font-semibold mb-4">Editar Cliente</h2>
-            <div className="mb-4">
-              <label
-                htmlFor="editName"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Nome
-              </label>
-              <input
-                id="editName"
-                value={editedName}
-                onChange={(e) => setEditedName(e.target.value)}
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-              />
-            </div>
-            <div className="mb-4">
-              <label
-                htmlFor="editTelefone"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Telefone
-              </label>
-              <input
-                id="editTelefone"
-                type="number"
-                value={editedTelefone || ""}
-                onChange={(e) => setEditedTelefone(e.target.value)}
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-              />
-            </div>
-            <div className="flex justify-end space-x-2">
-              <button
-                type="button"
-                onClick={() => setIsEditModalOpen(false)}
-                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-gray-500 hover:bg-gray-600"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveEdit}
-                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-500 hover:bg-blue-600"
-              >
-                Salvar
-              </button>
-            </div>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <div className="mb-4">
+                <label
+                  htmlFor="editName"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Nome
+                </label>
+                <input
+                  id="editName"
+                  value={editedName}
+                  {...register('name')}
+                  onChange={(e) => setEditedName(e.target.value)}
+                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                />
+                {errors.name && (
+                  <p className="text-red-500 text-sm">{errors.name.message}</p>
+                )}
+              </div>
+              <div className="mb-4">
+                <label
+                  htmlFor="editTelefone"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Telefone
+                </label>
+                <input
+                  id="editTelefone"
+                  type="number"
+                  value={editedTelefone || ""}
+                  {...register('telefone')}
+                  onChange={(e) => setEditedTelefone(e.target.value)}
+                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                />
+                {errors.telefone && (
+                  <p className="text-red-500 text-sm">
+                    {errors.telefone.message}
+                  </p>
+                )}
+              </div>
+              <div className="flex justify-end space-x-2">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-gray-500 hover:bg-gray-600"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-500 hover:bg-blue-600"
+                >
+                  {handleSaveEdit.isPending ? "Salvando..." : "Salvar"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

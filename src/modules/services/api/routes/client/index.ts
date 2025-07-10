@@ -1,9 +1,9 @@
 import { api } from "@/modules/axios";
 
 interface IClient {
-    id: string
-    name: string
-    telefone: string
+    id?: string;
+    name?: string;
+    telefone?: string;
 }
 
 class ClientRoutes {
@@ -16,8 +16,9 @@ class ClientRoutes {
         return data;
     }
 
-    async updateClient(id: string, c: IClient) {
-        const { data } = await api.put<IClient>(`/client/update/${id}`, c);
+    async updateClient(idClient: string, c: IClient) {
+        const { data } = await api.put<IClient>(`/client/update/${idClient}`, c);
+        console.log("Data: ",c);
         return data;
     }
 

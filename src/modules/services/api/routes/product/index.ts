@@ -3,10 +3,11 @@ import { api } from "@/modules/axios";
 interface IProducts {
     id_product: string;
     name_product: string;
-    price: string;
+    price?: string;
     quantity: string;
     description: string;
     date_validate: string;
+    status?: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO" | "VENDENDO"
 }
 class ProductRoutes {
     async createProduct(p: IProduct) {

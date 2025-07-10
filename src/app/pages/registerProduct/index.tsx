@@ -6,7 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/shadcn/ui/table";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { productRoutes } from "@/modules/services/api/routes/product";
 import { useRef, useState } from "react";
 import { Pagination } from "@/components/pagination";
@@ -40,15 +40,16 @@ export const ProductRegisterPage = ({
   // produtos,
   onUpdate,
 }: ListProductProps) => {
+  const queryClient = useQueryClient();
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
   const printRef = useRef<HTMLDivElement>(null);
 
   const [isModalProductOpen, setIsModalProductOpen] = useState(false);
   const [productToEdit, setProductToEdit] = useState<Product | null>(null);
-  const [isProductModalOpen,] = useState(false);
+  const [isProductModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [products,] = useState<Product[]>([]);
+  const [products] = useState<Product[]>([]);
   const [editedId] = useState("");
   const [editedName, setEditedName] = useState("");
   const [editedDescription, setEditedDescription] = useState("");
@@ -68,25 +69,15 @@ export const ProductRegisterPage = ({
     setIsModalProductOpen(true);
   };
 
-
   const handleDelete = async (productId: string) => {
-    const deleteProduct = useMutation({
-      mutationKey: ["deleteProduct"],
-      mutationFn:  async () => {
-        const response = await productRoutes.deleteProduct(productId);
-        return response;
-      },
-       onError: () => {
-      console.log("Erro: ", productToEdit?.id_product);
-      toast.error("Erro ao eliminar produtos");
-    },
-    onSuccess: async () => {
+    try {
+      await productRoutes.deleteProduct(productId);
       toast.success("Produto eliminado com sucesso!");
-    },
-  })
-  console.log(deleteProduct);
+      queryClient.invalidateQueries();
+    } catch {
+      toast.error("Erro ao eliminar produtos");
+    }
   };
-
 
   const handlePrint = () => {
     if (!getAllProducts || getAllProducts.length === 0) return;
@@ -270,10 +261,7 @@ export const ProductRegisterPage = ({
                     <PencilIcon className="size-5" />
                   </Button>
                   <Button
-                    onClick={() => {
-                      console.log("ID: ", product.id_product);
-                      handleDelete(product.id_product)
-                    }}
+                    onClick={() => handleDelete(product.id_product)}
                     title={`Eliminar ${product.name_product}`}
                     className="bg-red-500 text-white p-1 rounded-md text-sm"
                   >
@@ -330,78 +318,67 @@ export const ProductRegisterPage = ({
           <div className="bg-white p-6 rounded-lg shadow-lg w-11/12 max-w-md">
             <h2 className="text-lg font-semibold mb-4">Editar Produto</h2>
             <div className="mb-4">
-              <Label 
-              htmlFor="editName"
-              className="block text-sm font-medium text-gray-700"
+              <Label
+                htmlFor="editName"
+                className="block text-sm font-medium text-gray-700"
               >
                 Nome
-                </Label>
-              <Input 
-              id="editName"
-              value={editedName}
-              onChange={(e)=> setEditedName(e.target.value)}
-              className=""
+              </Label>
+              <Input
+                id="editName"
+                value={editedName}
+                onChange={(e) => setEditedName(e.target.value)}
+                className=""
               />
             </div>
             <div className="mb-4">
-              <Label 
-              htmlFor="editPrice"
-              className="block text-sm font-medium text-gray-700"
+              <Label
+                htmlFor="editPrice"
+                className="block text-sm font-medium text-gray-700"
               >
                 Preço
-                </Label>
+              </Label>
               <Input
-              id="editPrice"
-              type="number"
-              value={editedPrice ?? ""}
-              onChange={(e)=> setEditedPrice(e.target.value)}
-              className=""              
+                id="editPrice"
+                type="number"
+                value={editedPrice ?? ""}
+                onChange={(e) => setEditedPrice(e.target.value)}
+                className=""
               />
             </div>
             <div className="mb-4">
-              <Label 
-              htmlFor="editQuantity"
-              >
-                Quantidade
-                </Label>
-              <Input 
-              id="editQuantity"
-              type="number"
-              value={editedQuantity ?? ""}
-              onChange={(e)=> setEditedQuantity(e.target.value)}
-              className=""
-               />
+              <Label htmlFor="editQuantity">Quantidade</Label>
+              <Input
+                id="editQuantity"
+                type="number"
+                value={editedQuantity ?? ""}
+                onChange={(e) => setEditedQuantity(e.target.value)}
+                className=""
+              />
             </div>
             <div className="mb-4">
-              <Label 
-              htmlFor=""
-              className=""
-              >
+              <Label htmlFor="" className="">
                 Descrição
-                </Label>
-              <Input 
-              id="editDescription"
-              type="text"
-              value={editedDescription ?? ""}
-              onChange={(e)=> e.target.value}
-              className=""
-               />
+              </Label>
+              <Input
+                id="editDescription"
+                type="text"
+                value={editedDescription ?? ""}
+                onChange={(e) => e.target.value}
+                className=""
+              />
             </div>
             <div>
-              <Label 
-              htmlFor="editDateValidade"
-              className=""
-              >
+              <Label htmlFor="editDateValidade" className="">
                 Data de Expiração
-                </Label>
-              <Input 
-              id="editDateValidate"
-              type="date"
-              value={editedDateValidate ?? ""}
-              onChange={(e)=>e.target.value}
-              className=""
+              </Label>
+              <Input
+                id="editDateValidate"
+                type="date"
+                value={editedDateValidate ?? ""}
+                onChange={(e) => e.target.value}
+                className=""
               />
-              
             </div>
             <div className="flex justify-end py-3 space-x-2">
               <Button
@@ -411,10 +388,10 @@ export const ProductRegisterPage = ({
               >
                 Cancelar
               </Button>
-              <Button 
-              type="button" 
-              onClick={handleSaveEdit} 
-              className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-teal-500 hover:bg-teal-600"
+              <Button
+                type="button"
+                onClick={handleSaveEdit}
+                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-teal-500 hover:bg-teal-600"
               >
                 Salvar
               </Button>
