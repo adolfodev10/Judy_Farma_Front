@@ -1,7 +1,7 @@
 import { Button } from "@/components/shadcn/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/shadcn/ui/card";
 import { Switch } from "@/components/shadcn/ui/switch";
-import { productRoutes } from "@/modules/services/api/routes/product";
+import { vendaRoutes } from "@/modules/services/api/routes/vendas";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import jsPDF from "jspdf";
@@ -36,12 +36,13 @@ export const Relatorios = () => {
 
   const { data: products } = useQuery({
     queryKey: ["produtos"],
-    queryFn: productRoutes.getAll,
+    queryFn: vendaRoutes.getAll,
   });
+
+  console.log("VEndas :", products);
 
   const isAnySwitchChecked = selectedProducts.length > 0;
 
-  // Função para gerar o código personalizado do cartão
   const generateCardCode = (product: IProduct): string => {
     const prefix = product.name_product;
     const number = `${product.price || "0"}`;
@@ -105,6 +106,16 @@ export const Relatorios = () => {
   };
 
   const grouped = products ? groupProductsByDate(products) : {};
+
+  if (!products) {
+    return (
+      <>
+      <div className="flex items-center justify-center m-auto">
+      <p className="text-center my-4 text-md text-red-400">Nenhum Produto Encontrado</p>
+      </div>
+      </>
+    );
+  }
 
   return (
     <div className="p-4 space-y-4">

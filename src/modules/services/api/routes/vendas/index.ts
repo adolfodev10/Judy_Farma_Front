@@ -1,32 +1,18 @@
 import { api } from "../../axios";
 
 interface IVendaToCreate {
+    id_venda: string;
     description: string;
     product_id: string;
-    user_id: string;
-    cliente_id: string;
-    usersId_user: string;
     created_at: string;
+    updated_at: string;
 }
 
 
 class VendaRoutes {
     async createVenda(p: IVendaToCreate) {
-        const formData = new FormData();
-
-        formData.append("description", p.description)
-        formData.append("product_id", p.product_id)
-        formData.append("user_id", p.user_id)
-        formData.append("cliente_id", p.cliente_id)
-        formData.append("usersId_user", p.usersId_user);
-        formData.append("created_at", p.created_at);
-
-        const response = await api.post("/venda/create", formData, {
-            headers: {
-                "Content-Type": "multipart/form-data",
-            }
-        })
-        return response.data;
+        const { data } = await api.post("/venda/create", p);
+        return data;
     }
 
     async getAll() {

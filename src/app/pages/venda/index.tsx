@@ -13,6 +13,7 @@ import { Table } from "@/components/shadcn/ui/table";
 import { cn } from "@/lib/utils";
 import { clientRoutes } from "@/modules/services/api/routes/client";
 import { productRoutes } from "@/modules/services/api/routes/product";
+import { vendaRoutes } from "@/modules/services/api/routes/vendas";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { Trash2Icon } from "lucide-react";
@@ -42,6 +43,7 @@ interface IProduct {
   is_listed?: boolean;
   image?: string;
   date_validate: string;
+  id_venda?: string;
 }
 
 interface IClient {
@@ -130,6 +132,11 @@ export const Vendas = () => {
     for (let p of selectedProducts) {
       const qty = saleQuantities[p.id_product] || 0;
       const newQ = (Number(p.quantity) - qty).toString();
+      // const price = parseFloat(p.price || "0");
+      // const subtotal = price * qty;
+      // const iva = subtotal * 0.14;
+      // const total = subtotal + iva;
+
       await productRoutes.updateProduct(p.id_product, {
         ...p,
         quantity: newQ,
@@ -139,6 +146,14 @@ export const Vendas = () => {
             : Number(p.quantity) === Number(newQ)
             ? p.status
             : "VENDENDO",
+      });
+
+      await vendaRoutes.createVenda({
+        id_venda: p.id_venda ?? "",
+        description: p.description ?? "Sem Descrição",
+        product_id: p.id_product,
+        created_at: new Date().toISOString(),
+        updated_at: p.updated_at,
       });
     }
     queryClient.invalidateQueries();
