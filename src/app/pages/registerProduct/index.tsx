@@ -176,13 +176,6 @@ export const ProductRegisterPage = ({
     }
   };
 
-  if (!getAllProducts || getAllProducts.length === 0)
-    return (
-      <div className="text-center py-5 items-center flex justify-center m-auto text-red-500">
-        Sem produtos cadastrados no momento!{" "}
-      </div>
-    );
-
   return (
     <>
       <div className="flex gap-2 items-center justify-between">
@@ -204,6 +197,12 @@ export const ProductRegisterPage = ({
       </div>
       <div ref={printRef}>
         <Table className="py-4 my-4 overflow-x-auto w-full">
+        {!getAllProducts && getAllProducts?.length === 0 ? (
+      <div className="text-center py-5 items-center flex justify-center m-auto text-red-500">
+        Sem produtos cadastrados no momento!{" "}
+      </div>
+        ) : (
+          <>
           <TableHeader className="font-bold">
             <TableRow className="font-bold">
               <TableHead className="text-xs">Nº</TableHead>
@@ -226,8 +225,9 @@ export const ProductRegisterPage = ({
               </TableHead>
             </TableRow>
           </TableHeader>
+
           <TableBody className="text-xs">
-            {getAllProducts.map((product: Product, index: number) => (
+            {getAllProducts?.map((product: Product, index: number) => (
               <TableRow key={product.id_product}>
                 <TableCell>
                   {(currentPage - 1) * itemsPerPage + index + 1}
@@ -257,31 +257,33 @@ export const ProductRegisterPage = ({
                     onClick={() => handleEdit(product)}
                     title={`Editar ${product.name_product}`}
                     className="bg-yellow-500 text-white p-1 rounded-md text-sm"
-                  >
+                    >
                     <PencilIcon className="size-5" />
                   </Button>
                   <Button
                     onClick={() => handleDelete(product.id_product)}
                     title={`Eliminar ${product.name_product}`}
                     className="bg-red-500 text-white p-1 rounded-md text-sm"
-                  >
+                    >
                     <Trash2 className="size-5" />
                   </Button>
                   <Button
                     title={`Ver detalhe do ${product.name_product}`}
                     className="text-white bg-blue-500 p-1 rounded-md text-sm"
-                  >
+                    >
                     <Eye className="size-5" />
                   </Button>
                 </TableCell>
               </TableRow>
             ))}
-          </TableBody>
+        </TableBody>
+            </>
+      )} 
         </Table>
       </div>
       <Pagination
         currentPage={currentPage}
-        totalPages={Math.ceil(getAllProducts.length / itemsPerPage)}
+        totalPages={Math.ceil(getAllProducts?.length / itemsPerPage)}
         onPageChange={setCurrentPage}
       />
       {isModalProductOpen && (
