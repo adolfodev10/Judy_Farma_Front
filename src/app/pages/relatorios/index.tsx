@@ -45,7 +45,7 @@ export const Relatorios = () => {
 
   const generateCardCode = (product: IProduct): string => {
     const prefix = product.description;
-    const number = `${product.product_id ?? "0"}`;
+    const number = `${product.id_product ?? "0"}`;
     const tipo = product.name_product ?? "";
     const date = format(new Date(product.created_at), "dd/MM/yyyy");
     return `${prefix}_${number}_${tipo}_${date}`;
