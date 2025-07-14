@@ -10,6 +10,12 @@ class FuncaoRoutes {
         const { data } = await api.get<FuncaoToGetAll>("/funcao/getAll");
         return data.funcoes
     }
+
+    async getAllNotAdmin() {
+        const { data } = await api.get<FuncaoToGetAll>("/funcao/getAllNotAdmin");
+        return data.funcoes;
+    }
+    
     async getById(id: string) {
         const { data } = await api.get<FuncaoById>(`/funcao/${id}`);
         // return Array.isArray(data.funcao) ? data.funcao : []

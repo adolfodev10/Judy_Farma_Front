@@ -8,30 +8,35 @@ function isValidUUID(uuid: string) {
 
 
 class FuncaoRoutes {
-    async create(funcao: FuncaoToCreate){
-        const {data} = await api.post<Funcao>("/funcao/create", funcao);
-        return Array.isArray(data.funcao) ? data.funcao : []
+  async create(funcao: FuncaoToCreate) {
+    const { data } = await api.post<Funcao>("/funcao/create", funcao);
+    return Array.isArray(data.funcao) ? data.funcao : []
+  }
+
+  async getAll() {
+    const { data } = await api.get<FuncaoToGetAll>("/funcao/getAll");
+    return data.funcoes
+  }
+
+  async getAllNotAdmin() {
+    const { data } = await api.get<FuncaoToGetAll>("/funcao/getAllNotAdmin");
+    return data.funcoes;
+  }
+
+  async getById(id: string) {
+    if (!id || !isValidUUID(id)) {
+      throw new Error("ID inválido. O ID precisa ser um UUID.");
     }
+    const { data } = await api.get<FuncaoById>(`/funcao/${id}`);
+    // return Array.isArray(data.entity) ? data.entity : []
+    return data.funcao
+  }
 
-    async getAll(){
-        const {data} = await api.get<FuncaoToGetAll>("/funcao/getAll");
-        return data.funcoes
-    }
+  async getFuncaoByName(name: string) {
+    const { data } = await api.get(`/funcao/getByname/${name}`);
+    return data;
+  }
 
-    async getById(id: string) {
-      if (!id || !isValidUUID(id)) {
-        throw new Error("ID inválido. O ID precisa ser um UUID.");
-      }
-        const { data } = await api.get<FuncaoById>(`/funcao/${id}`);
-        // return Array.isArray(data.entity) ? data.entity : []
-        return data.funcao
-      }
-
-      async getFuncaoByName(name:string){
-        const {data} = await api.get(`/funcao/getByname/${name}`);
-        return data;
-      }
-    
 }
 
 export const funcaoRoutes = new FuncaoRoutes();

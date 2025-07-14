@@ -21,13 +21,13 @@ const SignIn = () => {
   const onLoad = async (values: SignInSchema) => {
     const response = await authRoute.login(values);
     const { user, token } = response;
-    const entity = await funcaoRoutes.getById(user.id_funcao);
 
+    const entity = await funcaoRoutes.getById(user.id_funcao);
     if (!user || (!token && !entity)) {
       toast.error("Credenciais invalidas.");
       return;
     }
-    const rota = entity.name_funcao === "ADMINISTRADOR" ? "/admin": "/home";
+    const rota = entity.name_funcao === "ADMINISTRADOR" ? "/admin" : "/home";
     login(user, token);
     navigate(rota);
   };

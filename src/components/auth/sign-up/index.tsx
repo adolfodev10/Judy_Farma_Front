@@ -197,7 +197,7 @@ export function SignUpForm() {
           {renderFormField("born", "Data de nascimento", "date", "", "bday")}
           <div className="flex justify-between items-center">
             <Link to="/auth/sign-in">
-              <Button className="w-full text-md sm:w-[150px]">
+              <Button className="w-full shadow-none text-sm hover:underline sm:w-[150px]">
                 Já tenho uma conta
               </Button>
             </Link>

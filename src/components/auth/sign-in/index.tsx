@@ -60,7 +60,6 @@ export function SignInForm() {
       const response = await authRoute.login(values);
       const { user, token } = response;
       const funcao = await funcaoRoutes.getById(user.id_funcao);
-      console.log(funcao.name_funcao);
       const expirationDate = new Date();
       expirationDate.setHours(expirationDate.getHours() + 5);
       Cookies.set("judy-role", funcao.name_funcao);

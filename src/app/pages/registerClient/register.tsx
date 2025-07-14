@@ -1,3 +1,5 @@
+import { Button } from "@/components/shadcn/ui/button";
+import { Input } from "@/components/shadcn/ui/input";
 import { clientRoutes } from "@/modules/services/api/routes/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +10,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 const schema = z.object({
-  id_client: z.string().uuid(),
+  id_client: z.string().uuid().optional(),
   name: z.string(),
   telefone: z.coerce.number().optional(),
 });
@@ -19,27 +21,19 @@ type Client = {
   telefone: string;
 };
 
-type ListClientProps = {
-  clientes: Client[];
-  onUpdate: () => void;
-};
-
-export const Register = ({ onUpdate }: ListClientProps) => {
+export const Register = () => {
   const queryClient = useQueryClient();
   const [isClientModalOpen, setIsClientModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [clients] = useState<Client[]>([]);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
-  const [clientToEdit, setClientToEdit] = useState<Client | null>(null);
-  const [editedName, setEditedName] = useState("");
-  const [editedTelefone, setEditedTelefone] = useState<string | null>(null);
+  const [, setClientToEdit] = useState<Client | null>(null);
 
   const {
     register,
     handleSubmit,
     formState: { errors },
     setValue,
-    reset,
   } = useForm<Client>({
     resolver: zodResolver(schema),
   });
@@ -49,6 +43,7 @@ export const Register = ({ onUpdate }: ListClientProps) => {
       const response = await clientRoutes.getAll();
       return response;
     },
+    refetchInterval: 3000
   });
   const handleDelete = async (id: string) => {
     try {
@@ -73,30 +68,34 @@ export const Register = ({ onUpdate }: ListClientProps) => {
 
   const handleEdit = (client: Client) => {
     setClientToEdit(client);
-    setEditedName(client.name);
-    setEditedTelefone(client.telefone);
+    setValue("id_client", client.id_client);
+    setValue("name", client.name);
+    setValue("telefone", String(client.telefone));
     setIsEditModalOpen(true);
   };
 
   const handleSaveEdit = useMutation({
     mutationFn: async (client: Client) => {
-      console.error("Data: ",client);
-
-      // @ts-ignore
-      return await clientRoutes.updateClient(clientToEdit?.id_client, client);
+      const { id_client, ...data } = client;
+      return await clientRoutes.updateClient(id_client, data);
     },
     onSuccess: async () => {
       toast.success("Produto editado com sucesso!");
       await queryClient.invalidateQueries();
+      setIsEditModalOpen(false);
     },
     onError: (error) => {
-      console.error("Erro: ",error);
+      console.error("Erro: ", error);
       toast.error("Erro ao editar Clientes");
     },
   });
 
   const onSubmit = async (client: Client) => {
-    await handleSaveEdit.mutate(client);
+    handleSaveEdit.mutate({
+      id_client: client.id_client,
+      name: client.name,
+      telefone: String(client.telefone),
+    });
   };
 
   return (
@@ -126,7 +125,9 @@ export const Register = ({ onUpdate }: ListClientProps) => {
                     {client.name}
                   </td>
                   <td className="px-3 whitespace-nowrap text-sm text-gray-500">
-                    {client.telefone || "Não tem telefone"}
+                    {client.telefone !== "0" && client.telefone !== ""
+                      ? client.telefone
+                      : "Não tem telefone"}
                   </td>
                   <td className="flex m-auto py-2 text-center justify-center items-center space-x-2">
                     <button
@@ -221,11 +222,9 @@ export const Register = ({ onUpdate }: ListClientProps) => {
                 >
                   Nome
                 </label>
-                <input
+                <Input
                   id="editName"
-                  value={editedName}
-                  {...register('name')}
-                  onChange={(e) => setEditedName(e.target.value)}
+                  {...register("name")}
                   className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
                 {errors.name && (
@@ -239,12 +238,10 @@ export const Register = ({ onUpdate }: ListClientProps) => {
                 >
                   Telefone
                 </label>
-                <input
+                <Input
                   id="editTelefone"
-                  type="number"
-                  value={editedTelefone || ""}
-                  {...register('telefone')}
-                  onChange={(e) => setEditedTelefone(e.target.value)}
+                  type="text"
+                  {...register("telefone")}
                   className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
                 {errors.telefone && (
@@ -254,19 +251,19 @@ export const Register = ({ onUpdate }: ListClientProps) => {
                 )}
               </div>
               <div className="flex justify-end space-x-2">
-                <button
+                <Button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
                   className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-gray-500 hover:bg-gray-600"
                 >
                   Cancelar
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
                   className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-500 hover:bg-blue-600"
                 >
                   {handleSaveEdit.isPending ? "Salvando..." : "Salvar"}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

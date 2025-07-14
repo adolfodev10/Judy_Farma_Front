@@ -27,7 +27,7 @@ export const ElementSideBar: React.FC<ElementSideBarProps> = ({
       : funcoes && funcoes.id_funcao === user?.id_funcao
       ? funcoes
       : undefined;
-
+      
   const role = funcaoDoUsuario?.name_funcao?.toUpperCase();
   const menu = role === "ADMINISTRADOR" ? elementAdmin : element;
 

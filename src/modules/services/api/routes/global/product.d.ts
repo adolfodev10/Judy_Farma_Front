@@ -20,7 +20,7 @@ interface IProduct {
   subctegory_id?: string
   subcategory_name?: string
   quantity: string
-  price?: string;
+  price: number;
   is_listed?: boolean;
   image?: string;
   date_validate: string;
@@ -32,9 +32,9 @@ interface IProductToCreate {
   subctegory_id: string
   name: string
   description: string
-  quantity: number
+  quantity: string
   image: string
-  price: number
+  price: string
   business_id?: string
   is_listed?: boolean
 

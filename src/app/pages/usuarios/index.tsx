@@ -1,3 +1,4 @@
+import { fetchAccountTypes } from "@/components/auth/sign-up/combox-account-type";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -7,6 +8,14 @@ import {
   AlertDialogTitle,
 } from "@/components/shadcn/ui/alert-dialog";
 import { Button } from "@/components/shadcn/ui/button";
+import { Card } from "@/components/shadcn/ui/card";
+// import {
+//   FormControl,
+//   FormField,
+//   FormItem,
+//   FormLabel,
+//   FormMessage,
+// } from "@/components/shadcn/ui/form";
 import { Input } from "@/components/shadcn/ui/input";
 import { Label } from "@/components/shadcn/ui/label";
 import SearchInput from "@/components/shadcn/ui/search-input";
@@ -27,7 +36,9 @@ import {
 } from "@/components/shadcn/ui/table";
 import { funcaoRoutes } from "@/modules/services/api/routes/funcao";
 import { userRoutes } from "@/modules/services/api/routes/user";
-import { useQuery } from "@tanstack/react-query";
+// import { formSignInSchema, SignUpSchema } from "@/modules/validation/signup";
+// import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Eye,
   EyeOff,
@@ -36,7 +47,8 @@ import {
   PlusCircleIcon,
   Trash2Icon,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+// import { useForm } from "react-hook-form";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -46,7 +58,7 @@ interface IUser {
   email: string;
   born: string;
   password?: string;
-  funcao: string;
+  funcao_id: string;
   telefone: string;
   status: string;
 }
@@ -60,6 +72,11 @@ export const Usuarios = () => {
   const [editedFuncao, setEditedFuncao] = useState("");
   const [editedTelefone, setEditedTelefone] = useState("");
   const [editedStatus, setEditedStatus] = useState("");
+  const [isAddUserOpen, setIsModalAddUserOpen] = useState(false);
+  // const [step, setStep] = useState(1);
+  const queryClient = useQueryClient();
+  const [, setAccountTypes] = useState<{ label: string; value: string }[]>([]);
+  // const [showPassword, setShowPassword] = useState(false);
   const funcaoMapRef = useRef<Map<string, string>>(new Map());
 
   const [visiblePasswords, setVisiblePasswords] = useState<
@@ -81,12 +98,23 @@ export const Usuarios = () => {
     }));
   };
 
+  const handleDelete = async (userId: string) => {
+    try {
+      await userRoutes.deleteUser(userId);
+      toast.success("Usuário Eliminado com sucesso!");
+      queryClient.invalidateQueries();
+    } catch (error) {
+      console.log(error);
+      toast.error("Erro ao apagar usuário");
+    }
+  };
+
   const handleEditUser = (user: IUser) => {
     setUserToEdit(user);
     setEditedName(user.name);
     setEditedEmail(user.email);
     setEditedBorn(user.born.split("T")[0]); // ISO to YYYY-MM-DD
-    setEditedFuncao(user.funcao);
+    setEditedFuncao(user.funcao_id);
     setEditedTelefone(user.telefone);
     setEditedStatus(user.status);
     setIsEditModalUserOpen(true);
@@ -95,8 +123,8 @@ export const Usuarios = () => {
   const handleSaveEdit = async () => {
     if (userToEdit) {
       const idFuncao = getFuncaoIdByName(editedFuncao);
-      if(!idFuncao){
-        toast.error("Funçãi inválida. Por favor selecione uma função válida");
+      if (!idFuncao) {
+        toast.error("Função inválida. Por favor selecione uma função válida");
         return;
       }
       try {
@@ -104,7 +132,7 @@ export const Usuarios = () => {
           name: editedName,
           email: editedEmail,
           born: editedBorn,
-          id_funcao: idFuncao,
+          funcao_id: idFuncao,
           phone_number: editedTelefone,
           user_status: editedStatus as "ACTIVO" | "INACTIVO",
         });
@@ -115,6 +143,10 @@ export const Usuarios = () => {
         toast.error("Erro ao editar usuário");
       }
     }
+  };
+
+  const handleAddUser = () => {
+    setIsModalAddUserOpen(true);
   };
 
   const { data: users } = useQuery({
@@ -139,6 +171,80 @@ export const Usuarios = () => {
       }));
     },
   });
+
+  const { data: fetchedAccountTypes, isSuccess } = useQuery({
+    queryKey: ["account-types"],
+    queryFn: fetchAccountTypes,
+    staleTime: 30000,
+  });
+
+  useEffect(() => {
+    if (isSuccess && fetchedAccountTypes) {
+      setAccountTypes(fetchedAccountTypes);
+    }
+  }, [isSuccess, fetchedAccountTypes]);
+
+  // const form = useForm<SignUpSchema>({
+  //   resolver: zodResolver(formSignInSchema),
+  //   defaultValues: {
+  //     name: "",
+  //     email: "",
+  //     phone_number: "",
+  //     password: "",
+  //     funcao_id: "",
+  //     born: undefined,
+  //   },
+  // });
+
+  // const formRef = useRef<HTMLFormElement>(null);
+
+  // const handleConfirm = () => {
+  //   formRef.current?.requestSubmit();
+  // };
+
+  // const onSubmit = async (values: SignUpSchema) => {
+  //   const isValid = await form.trigger();
+
+  //   if (isValid) {
+  //     try {
+  //       const payload = {
+  //         name: values.name?.trim() || "",
+  //         email: values.email?.trim() || "",
+  //         phone_number: values.phone_number?.trim() || "",
+  //         senha: values.password,
+  //         avatar: "",
+  //         born: values.born ? new Date(values.born).toISOString() : undefined,
+  //         funcao_id: values.funcao_id,
+  //       };
+  //       // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  //       await userRoutes.createUser(payload as any);
+  //       form.reset();
+  //       toast.success("Usuário Adicionado com sucesso!");
+  //     } catch (error: any) {
+  //       if (
+  //         error.response?.status === 400 &&
+  //         error.response?.data?.error ===
+  //           "Email or phone number already registered"
+  //       ) {
+  //         toast.error(
+  //           "Email ou número de telefone já cadastrado. Tente novamente."
+  //         );
+  //       } else {
+  //         toast.error("Erro ao cadastrar usuário. Tente novamente.");
+  //       }
+  //       console.error("Erro ao cadastrar usuário: ", error);
+  //     }
+  //   } else {
+  //     toast.error("Erro na validação dos campos obrigatórios.");
+  //   }
+  // };
+
+  // const handleNextStep = async () => {
+  //   const isValid = await form.trigger(["name", "born"]);
+  //   if (isValid) setStep(2);
+  // };
+
+  // const handlePreviousStep = () => setStep(1);
 
   const getFuncaoIdByName = (name: string) => {
     for (const [id, nome] of funcaoMapRef.current.entries()) {
@@ -169,7 +275,10 @@ export const Usuarios = () => {
             onChange={handleSearchChange}
           />
 
-          <Button className="bg-black text-white text-sm font-thin">
+          <Button
+            onClick={handleAddUser}
+            className="bg-black text-white text-sm font-thin"
+          >
             <PlusCircleIcon />
             Adicionar Usuário
           </Button>
@@ -239,7 +348,7 @@ export const Usuarios = () => {
                         email: user.email,
                         born: user.born,
                         telefone: user.phone_number,
-                        funcao: user.nome_funcao,
+                        funcao_id: user.nome_funcao,
                         status: user.user_status,
                       })
                     }
@@ -249,7 +358,7 @@ export const Usuarios = () => {
                     <PencilIcon className="w-4 h-4 text-yellow-700" />
                   </Button>
                   <Button
-                    onClick={() => {}}
+                    onClick={() => handleDelete(user.id ?? user.id_user)}
                     className="w-6 h-6 p-0"
                     title="Eliminar"
                   >
@@ -338,7 +447,10 @@ export const Usuarios = () => {
           </div>
 
           <AlertDialogFooter>
-            <AlertDialogCancel className="bg-black text-white" onClick={() => setIsEditModalUserOpen(false)}>
+            <AlertDialogCancel
+              className="bg-black text-white"
+              onClick={() => setIsEditModalUserOpen(false)}
+            >
               Cancelar
             </AlertDialogCancel>
             <Button
@@ -351,6 +463,67 @@ export const Usuarios = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {isAddUserOpen && (
+        <Card className="fixed inset-0 flex items-center justify-center bg-gray-900 bg-opacity-50">
+          <div className="bg-white p-6 rounded-lg w-11/12 max-w-md">
+            <h2 className="text-lg font-semibold mb-4">Adicionar Usuário</h2>
+            {/* {const renderFormField = (
+  name:  keyof SignUpSchema,
+   label: string,
+   type = "text",
+   placeholder = "",
+   autoComplete?: string
+) => (
+
+  <FormField
+  control={form.control}
+  name={name}
+  render={({field})=> (
+    <FormItem className={name == "password" ? "relative" : ""}>
+      <FormLabel className="dark:text-white">
+        {label}
+        <span className="text-red-700 font-bold ml-0.5">*</span>
+      </FormLabel>
+      <FormControl>
+        <div>
+          <Input
+          type={name === "password" && showPassword ? "text": type}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          {...field}
+          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+                //@ts-ignore
+                value={field.value !== undefined ? field.value : ""}
+                onChange={(e) => field.onChange(e.target.value || "")}
+                className="text-black border  dark:text-white"
+          />
+           {name === "password" && (
+                <Button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute shadow-none right-4 top-[53px] bg-transparent hover:bg-transparent transform text-gray-500 -translate-y-1/2"
+                >
+                  {showPassword ? (
+                    <Eye className="w-5 h-5" />
+                  ) : (
+                    <EyeOff className="w-5 h-5" />
+                  )}
+                </Button>
+              )}
+        </div>
+      </FormControl>
+          <FormMessage />
+    </FormItem>
+  )}
+  
+  />
+)
+
+} */}
+          </div>
+        </Card>
+      )}
     </>
   );
 };

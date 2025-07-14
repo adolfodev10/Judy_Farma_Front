@@ -7,7 +7,7 @@ interface User {
     avatar: string,
     born?: Date,
     created_at: string,
-    id_funcao: string,
+    funcao_id: string,
     updated_at: string,
     user_status: "ACTIVO" | "INACTIVO",
 }
@@ -41,7 +41,7 @@ interface UserToEdit {
     email?: string,
     password?: string,
     phone_number?: string,
-    id_funcao?: string,
+    funcao_id?: string,
     avatar?: string,
     user_status?: "ACTIVO" | "INACTIVO",
     born?: string,
