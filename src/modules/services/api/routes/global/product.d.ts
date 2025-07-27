@@ -1,42 +1,33 @@
 interface IProduct {
   // eslint-disabled-next-line @typescript-eslint/no-explicity-any
   id_product: string;
-  products?: any[]
   name_product: string;
-  logo: string | null;
-  user_id?: string;
+  description?: string;
+  user_id: string;
+  logo?: string | null;
   created_at: string;
   updated_at: string;
-  // id?: string | null;
-
-  business_id: string;
-  title: string;
-  description: string;
-  status: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO" | "VENDENDO";
-  approval: "PENDING" | "APPROVED" | "REJECTED";
-  deleted_at: string;
-  category_id?: string
-  category_name?: string
-  subctegory_id?: string
-  subcategory_name?: string
+  date_validate: Date;
+  date_venda?: Date;
+  price: string;
   quantity: string
-  price: number;
-  is_listed?: boolean;
-  image?: string;
-  date_validate: string;
+  status: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO" | "VENDENDO";
 }
 
 interface IProductToCreate {
   user_id?: string
   category_id: string
   subctegory_id: string
-  name: string
+  name_product: string
   description: string
   quantity: string
   image: string
   price: string
   business_id?: string
   is_listed?: boolean
+  date_validate: string;
+  date_venda?: Date;
+
 
 }
 

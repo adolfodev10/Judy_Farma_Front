@@ -1,9 +1,16 @@
 import { Button } from "@/components/shadcn/ui/button";
 import { Input } from "@/components/shadcn/ui/input";
 import { clientRoutes } from "@/modules/services/api/routes/client";
+import { invoiceRoutes } from "@/modules/services/api/routes/invoices";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { EyeIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import {
+  Coins,
+  EyeIcon,
+  PencilIcon,
+  PlusCircleIcon,
+  Trash2Icon,
+} from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -21,12 +28,21 @@ type Client = {
   telefone: string;
 };
 
+interface Invoice {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  invoices?: any[];
+  id_invoice: string;
+  client_id: string;
+  product_id: string;
+  price: string;
+  date: string;
+  approval: "PAGAS" | "NAO_PAGAS";
+}
+
 export const Register = () => {
   const queryClient = useQueryClient();
   const [isClientModalOpen, setIsClientModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [clients] = useState<Client[]>([]);
-  const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
   const [, setClientToEdit] = useState<Client | null>(null);
 
   const {
@@ -43,8 +59,18 @@ export const Register = () => {
       const response = await clientRoutes.getAll();
       return response;
     },
-    refetchInterval: 3000
+    refetchInterval: 3000,
   });
+
+  const { data: invoices } = useQuery({
+    queryKey: ["invoices"],
+    queryFn: async () => {
+      const response = await invoiceRoutes.getAll();
+      return response;
+    },
+    refetchInterval: 3000,
+  });
+
   const handleDelete = async (id: string) => {
     try {
       await clientRoutes.deleteClient(id);
@@ -52,17 +78,6 @@ export const Register = () => {
       queryClient.invalidateQueries();
     } catch {
       toast.error("Erro ao eliminar cliente!");
-    }
-  };
-
-  const handleSelectClient = () => {
-    const selectedClient = clients.find(
-      (client) => client.id_client === selectedClientId
-    );
-    if (selectedClient) {
-      setIsClientModalOpen(false);
-    } else {
-      toast.error("Selecione um cliente válido.");
     }
   };
 
@@ -113,6 +128,9 @@ export const Register = () => {
                 Telefone
               </th>
               <th className="text-center py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Dívida
+              </th>
+              <th className="text-center py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Ações
               </th>
             </tr>
@@ -129,6 +147,11 @@ export const Register = () => {
                       ? client.telefone
                       : "Não tem telefone"}
                   </td>
+                  {invoices?.invoices?.map((c: Invoice) => (
+                    <td className="px-3 whitespace-nowrap text-sm text-gray-500">
+                      {c.price ? c.price : "Não tem dívida"}
+                    </td>
+                  ))}
                   <td className="flex m-auto py-2 text-center justify-center items-center space-x-2">
                     <button
                       className="bg-yellow-500 text-white p-1 rounded-md text-sm"
@@ -165,29 +188,47 @@ export const Register = () => {
       {isClientModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-gray-500 bg-opacity-50">
           <div className="bg-white p-6 rounded-lg shadow-lg w-11/12 max-w-md">
-            <h2 className="text-lg font-semibold mb-4">Selecionar Cliente</h2>
+            <h2 className="text-lg font-semibold mb-4">Dados do Cliente</h2>
             <div className="mb-4">
-              <label
-                htmlFor="clientSelect"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Selecione um Cliente
-              </label>
-              <select
-                id="clientSelect"
-                value={selectedClientId || ""}
-                onChange={(e) => setSelectedClientId(e.target.value)}
-                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-              >
-                <option value="" disabled>
-                  Escolha um cliente
-                </option>
-                {clients.map((client) => (
-                  <option key={client.id_client} value={client.id_client}>
-                    {client.name}
-                  </option>
-                ))}
-              </select>
+              {localClients.map((data: Client) => (
+                <div className="flex flex-col gap-2">
+                  <label
+                    key={data.id_client}
+                    htmlFor="id"
+                    className="text-sm font-medium text-gray-700"
+                  >
+                    ID - <span className="font-bold">{data.id_client}</span>
+                  </label>
+
+                  <label
+                    htmlFor="nome"
+                    className="text-sm font-medium text-gray-700"
+                  >
+                    Nome - <span className="font-bold">{data.name}</span>
+                  </label>
+
+                  <label
+                    htmlFor="telefone"
+                    className="text-sm font-medium text-gray-700"
+                  >
+                    Telefone -{" "}
+                    <span className="font-bold">{data.telefone}</span>
+                  </label>
+
+                  {invoices?.invoices.map((data: Invoice) => (
+                    <>
+                      <label
+                        htmlFor="telefone"
+                        className="text-sm font-medium text-gray-700"
+                      >
+                        Kilape de -{" "}
+                        <span className="font-bold">{data.price}</span>
+                      </label>
+                      ;
+                    </>
+                  ))}
+                </div>
+              ))}
             </div>
             <div className="flex justify-end space-x-2">
               <button
@@ -199,10 +240,17 @@ export const Register = () => {
               </button>
               <button
                 type="button"
-                onClick={handleSelectClient}
-                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-500 hover:bg-blue-600"
+                className="inline-flex gap-2 items-center justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-500 hover:bg-blue-600"
               >
-                Selecionar
+                <PlusCircleIcon className="size-4 gap-2 " />
+                Kilape
+              </button>
+              <button
+                type="button"
+                className="inline-flex gap-2 items-center justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-teal-500 hover:bg-teal-600"
+              >
+                <Coins className="size-4 gap-2" />
+                Pagar
               </button>
             </div>
           </div>

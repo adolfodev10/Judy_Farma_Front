@@ -1,9 +1,16 @@
 import { api } from "../../axios";
 
 interface IVendaToCreate {
-    id_venda: string;
-    description: string;
+    id: string;
+    name_product: string;
+    description?: string;
     product_id: string;
+    product?:any[];
+    methodPayment?:string;
+    date_validate: Date;
+    price: string;
+    quantity: string;
+    status:"VENDIDO" | "VENDENDO" | "NAO_VENDIDO" | "EXPIRADO";
     created_at: string;
     updated_at: string;
 }

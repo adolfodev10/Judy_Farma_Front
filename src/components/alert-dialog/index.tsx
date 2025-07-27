@@ -98,9 +98,7 @@ export const AlertDialogTermsAndPrivacy: React.FC<IAlertProps> = ({
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
       <AlertDialogContent className="w-[80%]">
         <AlertDialogHeader>
-          <AlertDialogTitle>
-            Termos e Políticas de Privacidade
-          </AlertDialogTitle>
+          <AlertDialogTitle>Termos e Políticas de Privacidade</AlertDialogTitle>
           <AlertDialogDescription>
             Ao clicar em <span className="text-red-500">Aceito</span> concorda
             com os nossos{" "}
@@ -437,14 +435,14 @@ export const AlertDialogSuccessMessage = ({
       <AlertDialogContent className="w-[80%] max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-green-500">
-            Sucesso
+            Usuário Logado!
           </AlertDialogTitle>
           <AlertDialogDescription>{message}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogAction
             onClick={handleClose}
-            className="bg-green-500 hover:bg-green-600"
+            className="bg-green-500 text-white hover:bg-green-600"
           >
             Fechar
           </AlertDialogAction>

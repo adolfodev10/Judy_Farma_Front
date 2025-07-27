@@ -1,6 +1,5 @@
 import {
   BarChart3,
-  ClipboardList,
   Database,
   FileText,
   Home,
@@ -25,14 +24,14 @@ export const element = [
     path: "/venda",
   },
   {
-    icon: <ShoppingCart className="" />,
-    name: "Produtos",
-    path: "/produtos",
-  },
-  {
     icon: <Users className="" />,
     name: "Clientes",
     path: "/clientes",
+  },
+  {
+    icon: <ShoppingCart className="" />,
+    name: "Produtos",
+    path: "/produtos",
   },
   {
     icon: <Package className="" />,
@@ -47,7 +46,7 @@ export const element = [
 ];
 
 export const elementAdmin = [
-   {
+  {
     icon: <Home className="" />,
     name: "Painel",
     path: "/home",
@@ -58,14 +57,19 @@ export const elementAdmin = [
     path: "/usuarios",
   },
   {
+    icon: <ShoppingCart className="" />,
+    name: "Produtos",
+    path: "/produtos",
+  },
+  {
+    icon: <Package className="" />,
+    name: "Estoque",
+    path: "/estoque",
+  },
+  {
     icon: <BarChart3 className="" />,
     name: "Relatórios",
     path: "/relatorios",
-  },
-  {
-    icon: <ClipboardList className="" />,
-    name: "Auditoria",
-    path: "/auditoria",
   },
   {
     icon: <FileText className="" />,
@@ -87,4 +91,4 @@ export const elementAdmin = [
     name: "Configurações",
     path: "/configuracoes",
   },
-]
+];

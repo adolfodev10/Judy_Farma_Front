@@ -1,13 +1,17 @@
 import { api } from "@/modules/axios";
 
 interface IProducts {
-    id_product: string;
     name_product: string;
-    price?: string;
-    quantity: string;
     description: string;
-    date_validate: string;
-    status?: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO" | "VENDENDO"
+    price: string;
+    quantity: string;
+    date_validate: Date;
+    date_venda?: Date;
+    logo: string | null;
+    status: "VENDIDO" | "NAO_VENDIDO";
+    created_at: string;
+    updated_at: string;
+
 }
 class ProductRoutes {
     async createProduct(p: IProduct) {

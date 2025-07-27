@@ -13,9 +13,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { productRoutes } from "@/modules/services/api/routes/product";
 import { toast } from "sonner";
 import { useAuthStore } from "@/modules/services/store/auth-store";
+import { stockRoutes } from "@/modules/services/api/routes/stock";
 
 const schema = z.object({
   user_id: z.string().uuid().optional(),
@@ -70,7 +70,7 @@ export const ModalCreateProduct: FC<ModalCreateProductProps> = ({
         quantity: String(data.quantity) || "",
         ...(data.date_validade && { date_validate: data.date_validade }),
       };
-      const response = await productRoutes.createProduct(productPayload as any);
+      const response = await stockRoutes.createProduct(productPayload as any);
       return response;
     },
 

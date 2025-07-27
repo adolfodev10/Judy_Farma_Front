@@ -14,16 +14,19 @@ import {
   CartesianGrid,
   LabelList,
   ResponsiveContainer,
-  XAxis,
   Tooltip as RechartsTooltip,
+  XAxis,
 } from "recharts";
+
 import {
   ChartConfig,
   ChartContainer,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+
 import { useMemo } from "react";
-const meses = {
+
+const monthNamesPT = {
   "01": "Janeiro",
   "02": "Fevereiro",
   "03": "Março",
@@ -41,19 +44,18 @@ const meses = {
 const chartConfig = {
   desktop: {
     label: "Desktop",
-    color: "#390d6c8d",
+    color: "#14b8a6",
   },
 } satisfies ChartConfig;
 
 export default function CardTotalLucroByMonth() {
-  const lucroPorMes = useQuery({
+  const  lucroPorMes = useQuery({
     queryKey: ["lucro-por-mes"],
     queryFn: async () => {
       const response = await productRoutes.getProfitByMonth();
       return response;
     },
   });
-
   const lastFiveMonths = useMemo(() => {
     const months: string[] = [];
     const today = new Date();
@@ -72,9 +74,10 @@ export default function CardTotalLucroByMonth() {
       const [, month] = monthKey?.split("-");
 
       const monthlyTotal = lucroPorMes.data
-        ?.filter((item: any) => item.mes === monthKey)
+        ?.filter((item: any) => item.month === monthKey)
         ?.reduce((acc: number, item: any) => {
           const raw = item.totalLucro;
+
           const amount = Number(
             typeof raw === "string" ? raw.replace(",", ".") : raw
           );
@@ -82,11 +85,12 @@ export default function CardTotalLucroByMonth() {
         }, 0);
 
       return {
-        month: meses[month as keyof typeof meses] || month,
-        "Lucro Por Mês ": monthlyTotal || 0,
+        mes: monthNamesPT[month as keyof typeof monthNamesPT] || month,
+        "Lucro Por Mês": monthlyTotal || 0,
       };
     });
   }, [lastFiveMonths, lucroPorMes.data]);
+
 
   return (
     <Card className="flex flex-col h-auto mb-2 max-w-full w-full sm:w-[500px] m-auto md:w-full lg:w-full xl:w-full 2xl:w-full">
@@ -108,7 +112,7 @@ export default function CardTotalLucroByMonth() {
             >
               <CartesianGrid vertical={false} strokeDasharray="3 3" />
               <XAxis
-                dataKey="month"
+                dataKey="mes"
                 tickLine={false}
                 tickMargin={20}
                 axisLine={false}
@@ -137,8 +141,8 @@ export default function CardTotalLucroByMonth() {
       </CardContent>
       <CardFooter className="flex-col gap-2 text-sm">
         <div className="flex items-center pt-5 gap-2 font-medium leading-none">
-          Gráfico estatístico do total de lucros na Judy Farma
-          <TrendingUp className="h-4 w-4" />
+          Gráfico estatístico do total de lucros por mês
+          <TrendingUp className="h-4 w-4 text-teal-500" />
         </div>
       </CardFooter>
     </Card>

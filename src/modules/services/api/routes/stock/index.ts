@@ -2,8 +2,8 @@ import { api } from "@/modules/axios";
 
 class StockRoutes {
 
-    async createProduct(p: IProduct) {
-        const response = await api.post<IProduct>("/stock/create", p);
+    async createProduct(p: IStock) {
+        const response = await api.post<IStock>("/stock/create", p);
         return response.data;
     }
 
@@ -13,12 +13,12 @@ class StockRoutes {
     }
 
     async deleteProduct(productId: string) {
-        const { data } = await api.delete<IProduct>(`/stock/delete/${productId}`);
+        const { data } = await api.delete<IStock>(`/stock/delete/${productId}`);
         return data;
     }
 
-    async updateProduct(productId: string, p: IProduct) {
-        const { data } = await api.put<IProduct>(`/stock/update/${productId}`, p);
+    async updateProduct(productId: string, p: IStock) {
+        const { data } = await api.put<IStock>(`/stock/update/${productId}`, p);
         return data;
     }
 }

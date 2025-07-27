@@ -13,7 +13,6 @@ import { Table } from "@/components/shadcn/ui/table";
 import { cn } from "@/lib/utils";
 import { clientRoutes } from "@/modules/services/api/routes/client";
 import { productRoutes } from "@/modules/services/api/routes/product";
-import { vendaRoutes } from "@/modules/services/api/routes/vendas";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { Trash2Icon } from "lucide-react";
@@ -21,29 +20,19 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 interface IProduct {
-  products?: any[];
   id_product: string;
   name_product: string;
-  logo: string | null;
+  description?: string;
   user_id: string;
-  created_at: string;
-  updated_at: string;
-  business_id: string;
-  title: string;
-  description: string;
-  status: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO" | "VENDENDO";
-  approval: "PENDING" | "APPROVED" | "REJECTED";
-  deleted_at: string;
-  category_id?: string;
-  category_name?: string;
-  subctegory_id?: string;
-  subcategory_name?: string;
+  logo: string | null;
+  created_at: Date;
+  updated_at?: string;
+  date_validate: Date;
+  date_venda?: Date;
+  price: string;
   quantity: string;
-  price?: string;
-  is_listed?: boolean;
-  image?: string;
-  date_validate: string;
-  id_venda?: string;
+  methodPayment: "MULTICAIXA_EXPRESS" | "CACHE" | "TPA";
+  status: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO" | "VENDENDO";
 }
 
 interface IClient {
@@ -57,6 +46,7 @@ export const Vendas = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState<IClient | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<IProduct | null>(null);
   const [isPrinting, setIsPrinting] = useState(false);
   const [selectedProducts, setSelectedProducts] = useState<IProduct[]>([]);
   const [saleQuantities, setSaleQuantities] = useState<Record<string, number>>(
@@ -72,6 +62,14 @@ export const Vendas = () => {
     queryKey: ["clients"],
     queryFn: async () => {
       const response = await clientRoutes.getAll();
+      return response;
+    },
+  });
+
+  const { data: methodPayment } = useQuery({
+    queryKey: ["methodPayment"],
+    queryFn: async () => {
+      const response = await productRoutes.getAll();
       return response;
     },
   });
@@ -122,7 +120,7 @@ export const Vendas = () => {
     return String(next).padStart(3, "0");
   };
 
-  const handleSell = async () => {
+  const handleSell = async (v: IProduct) => {
     for (let p of selectedProducts) {
       const qty = saleQuantities[p.id_product] || 0;
       const available = Number(p.quantity);
@@ -132,10 +130,6 @@ export const Vendas = () => {
     for (let p of selectedProducts) {
       const qty = saleQuantities[p.id_product] || 0;
       const newQ = (Number(p.quantity) - qty).toString();
-      // const price = parseFloat(p.price || "0");
-      // const subtotal = price * qty;
-      // const iva = subtotal * 0.14;
-      // const total = subtotal + iva;
 
       await productRoutes.updateProduct(p.id_product, {
         ...p,
@@ -148,19 +142,25 @@ export const Vendas = () => {
             : "VENDENDO",
       });
 
-      await vendaRoutes.createVenda({
-        id_venda: p.id_venda ?? "",
-        description: p.description ?? "Sem Descrição",
-        product_id: p.id_product,
+      await productRoutes.createProduct({
+        id_product: v.id_product ?? "",
+        name_product: v.name_product,
+        date_validate: v.date_validate,
+        price: v.price,
+        description: v.description ?? "Sem Descrição",
+        user_id: v.user_id,
+        quantity: v.quantity,
+        status: v.status,
+        date_venda: v.date_venda ?? new Date() ?? undefined,
         created_at: new Date().toISOString(),
-        updated_at: p.updated_at,
+        updated_at: new Date().toISOString(),
       });
     }
     queryClient.invalidateQueries();
-    setIsPrinting(false);
     setIsModalOpen(false);
-    setSelectedProducts([]);
     toast.success("Fatura gerada com sucesso e estoque atualizado!");
+    setIsPrinting(false);
+    setSelectedProducts([]);
   };
 
   const isAnySwitchChecked = selectedProducts.length > 0;
@@ -191,6 +191,7 @@ export const Vendas = () => {
             : "VENDENDO",
       });
       setSelectedClient(cliente);
+      setSelectedProduct(product);
       toast.success("Produto vendido com sucesso!");
       queryClient.invalidateQueries();
     } catch (error) {
@@ -223,6 +224,7 @@ export const Vendas = () => {
     const total = subtotal + iva;
 
     const clientName = selectedClient?.name ?? "Desconhecido";
+    const paymentMethod = selectedProduct?.methodPayment ?? "CACHE";
 
     const html = `
     <html>
@@ -244,16 +246,29 @@ export const Vendas = () => {
             }
             .table {
               width: 100%;
-              border-colapse:colapsed;
+              border-collapse: collapse;
             }
+              th, td{
+              border:1px solid black;
+              padding: 8px;
+              font-size: 12px;
+              }
             .table td {
               padding: 2px 0;
             }
+              h1{
+              text-align:left;
+              font-size:30px;
+              }
+              p{
+              text-align:left;
+              }
           </style>
         </head>
         <body>
         <h1>Fatura Nº ${inv}</h1>
         <p>Cliente : ${clientName}</p>
+        <p>Forma de pagamento : ${paymentMethod}</p>
         <table class="table" border="1">
         <tr>
         <th>Produtos</th>
@@ -270,7 +285,13 @@ export const Vendas = () => {
         <td colspan="3">Total</td>
         <td>${total.toFixed(2)}</td>
         </tr>
+      
         </table>
+        <br /><br />
+            <div class="center">
+            Obrigado pela preferência!<br/>
+            Volte sempre!
+          </div>
         </body>
     </html>`;
 
@@ -381,7 +402,7 @@ export const Vendas = () => {
   }
 
   return (
-    <div className="bg-white w-full max-w-screen overflow-x-auto p-4 rounded-lg shadow-lg mb-6">
+    <div className="bg-white w-full max-w-screen overflow-x-auto p-4 rounded-lg mb-6">
       <div className="flex   md:flex-row md:justify-between md:items-center gap-4 mb-4">
         <SearchInput
           value={searchTerm}
@@ -430,7 +451,10 @@ export const Vendas = () => {
                   <td>{e.price + " Kz"}</td>
                   <td>{e.quantity}</td>
                   <td>{e.description || "Sem Descrição"}</td>
-                  <td>{format(new Date(e.created_at), "dd/MM/yyyy - H:m")}</td>
+                  <td>
+                    {format(new Date(e.created_at), "dd/MM/yyyy - H:m") ??
+                      undefined}
+                  </td>
                   <td>{format(new Date(e.date_validate), "dd/MM/yyyy")}</td>
                   <td>
                     <span
@@ -469,9 +493,6 @@ export const Vendas = () => {
           </tbody>
         </Table>
       </div>
-      <p className="text-sm text-gray-400">
-        * OBS.: O Medicamento só expira se passar do ano de validade!
-      </p>
 
       {isModalOpen && (
         <section className="fixed inset-0 z-50 bg-black/50 flex justify-center items-center p-4">
@@ -484,11 +505,34 @@ export const Vendas = () => {
             </label>
             <Select
               onValueChange={(value) => {
+                const product = methodPayment.find(
+                  (p: IProduct) => p.name_product === value
+                );
+                if (product) setSelectedProduct(product);
+              }}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Selecione um método de pagamento" />
+              </SelectTrigger>
+              {methodPayment.map((p: IProduct) => (
+                <SelectContent>
+                  <SelectItem key={p.id_product} value={p.name_product}>
+                    {p.methodPayment}
+                  </SelectItem>
+                </SelectContent>
+              ))}
+            </Select>
+
+            <label htmlFor="method" className="text-gray-800 text-sm">
+              Cliente
+            </label>
+            <Select
+              onValueChange={(value) => {
                 const client = clients.find((c: IClient) => c.name === value);
                 if (client) setSelectedClient(client);
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger id="method">
                 <SelectValue placeholder="Selecione um Cliente" />
               </SelectTrigger>
               <SelectContent>
@@ -559,7 +603,7 @@ export const Vendas = () => {
                     return;
                   }
                   printInvoiceAll();
-                  handleSell();
+                  handleSell(selectedProducts[0]);
                 }}
               >
                 Confirmar
@@ -661,7 +705,7 @@ export const Vendas = () => {
                   }
 
                   printInvoiceAll();
-                  handleSell();
+                  handleSell(selectedProducts[0]);
                 }}
               >
                 Confirmar

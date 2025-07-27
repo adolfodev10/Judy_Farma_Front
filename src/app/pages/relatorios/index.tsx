@@ -1,7 +1,8 @@
 import { Button } from "@/components/shadcn/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/shadcn/ui/card";
 import { Switch } from "@/components/shadcn/ui/switch";
-import { vendaRoutes } from "@/modules/services/api/routes/vendas";
+import { productRoutes } from "@/modules/services/api/routes/product";
+import { useAuthStore } from "@/modules/services/store/auth-store";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import jsPDF from "jspdf";
@@ -9,18 +10,8 @@ import autoTable from "jspdf-autotable";
 import { Printer, View } from "lucide-react";
 import { useState } from "react";
 
-interface IProduct {
-  id_product: string;
-  name_product: string;
-  price: number;
-  quantity: number;
-  description?: string;
-  created_at: string;
-  date_validate: string;
-  user_name?: string;
-}
-
 export const Relatorios = () => {
+  const { user } = useAuthStore();
   const [selectedProducts, setSelectedProducts] = useState<IProduct[]>([]);
 
   const groupProductsByDate = (products: IProduct[]) => {
@@ -36,16 +27,15 @@ export const Relatorios = () => {
 
   const { data: products } = useQuery({
     queryKey: ["produtos"],
-    queryFn: vendaRoutes.getAll,
+    queryFn: productRoutes.getAll,
   });
 
-  console.log("VEndas :", products);
 
   const isAnySwitchChecked = selectedProducts.length > 0;
 
   const generateCardCode = (product: IProduct): string => {
     const prefix = product.description;
-    const number = `${product.id_product ?? "0"}`;
+    const number = `${product.price ?? ""}`;
     const tipo = product.name_product ?? "";
     const date = format(new Date(product.created_at), "dd/MM/yyyy");
     return `${prefix}_${number}_${tipo}_${date}`;
@@ -96,13 +86,13 @@ export const Relatorios = () => {
         product.name_product,
         `${product.price} Kz`,
         product.quantity,
-        product.user_name || "Desconhecido",
+        user?.name || "Desconhecido",
         product.description || "Sem Descricao",
-        format(new Date(product.created_at), "dd/MM/yyyy"),
+        format(new Date(product.date_venda ?? ""), "dd/MM/yyyy"),
         format(new Date(product.date_validate), "dd/MM/yyyy"),
       ]),
     });
-    doc.save("relatorio-anual.pdf");
+    doc.save("relatorio-mensal.pdf");
   };
 
   const grouped = products ? groupProductsByDate(products) : {};
@@ -110,9 +100,11 @@ export const Relatorios = () => {
   if (!products) {
     return (
       <>
-      <div className="flex items-center justify-center m-auto">
-      <p className="text-center my-4 text-md text-red-400">Nenhum Produto Encontrado</p>
-      </div>
+        <div className="flex items-center justify-center m-auto">
+          <p className="text-center my-4 text-md text-red-400">
+            Nenhum Produto Encontrado
+          </p>
+        </div>
       </>
     );
   }
@@ -144,7 +136,7 @@ export const Relatorios = () => {
                 />
               </CardHeader>
 
-              <CardContent className="space-y-2">
+              <CardContent key={date} className="space-y-2">
                 {group.map((product) => (
                   <div
                     key={product.id_product}
