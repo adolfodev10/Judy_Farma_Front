@@ -59,10 +59,6 @@ export const ProductRegisterPage = () => {
   const [isProductModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [products] = useState<Product[]>([]);
-  const [editedDescription] = useState("");
-  const [editedDateValidate] = useState("");
-  const [editedPrice, setEditedPrice] = useState<string | null>(null);
-  const [editedQuantity, setEditedQuantity] = useState<string | null>(null);
   const { user } = useAuthStore();
 
   const {

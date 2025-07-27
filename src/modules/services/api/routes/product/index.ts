@@ -8,7 +8,7 @@ interface IProducts {
     date_validate: Date;
     date_venda?: Date;
     logo: string | null;
-    status: "VENDIDO" | "NAO_VENDIDO";
+     status: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO" | "VENDENDO";
     created_at: string;
     updated_at: string;
 

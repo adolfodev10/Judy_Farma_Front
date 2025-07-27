@@ -215,7 +215,7 @@ export const Register = () => {
                     <span className="font-bold">{data.telefone}</span>
                   </label>
 
-                  {invoices?.invoices.map((data: Invoice) => (
+                  {invoices?.invoices?.map((data: Invoice) => (
                     <>
                       <label
                         htmlFor="telefone"

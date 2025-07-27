@@ -140,6 +140,9 @@ export const Vendas = () => {
             : Number(p.quantity) === Number(newQ)
             ? p.status
             : "VENDENDO",
+        description: p.description ?? "Sem Descrição",
+        created_at: p.created_at instanceof Date ? p.created_at.toISOString() : p.created_at,
+        updated_at: p.updated_at ?? new Date().toISOString(),
       });
 
       await productRoutes.createProduct({
@@ -150,7 +153,7 @@ export const Vendas = () => {
         description: v.description ?? "Sem Descrição",
         user_id: v.user_id,
         quantity: v.quantity,
-        status: v.status,
+        status: Number(v.quantity) === 0 ? "VENDIDO" : "NAO_VENDIDO",
         date_venda: v.date_venda ?? new Date() ?? undefined,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
@@ -189,6 +192,9 @@ export const Vendas = () => {
             : Number(product.quantity) === newQuantity
             ? product.status
             : "VENDENDO",
+        description: product.description ?? "Sem Descrição",
+        created_at: product.created_at instanceof Date ? product.created_at.toISOString() : String(product.created_at),
+        updated_at: product.updated_at ? String(product.updated_at) : new Date().toISOString(),
       });
       setSelectedClient(cliente);
       setSelectedProduct(product);
