@@ -1,16 +1,11 @@
 import { Button } from "@/components/shadcn/ui/button";
 import { Input } from "@/components/shadcn/ui/input";
+import { Switch } from "@/components/shadcn/ui/switch";
 import { clientRoutes } from "@/modules/services/api/routes/client";
 import { invoiceRoutes } from "@/modules/services/api/routes/invoices";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Coins,
-  EyeIcon,
-  PencilIcon,
-  PlusCircleIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { EyeIcon, PencilIcon, Trash2Icon, X } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -41,13 +36,14 @@ interface Invoice {
 
 export const Register = () => {
   const queryClient = useQueryClient();
-  const [isClientModalOpen, setIsClientModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [, setClientToEdit] = useState<Client | null>(null);
 
   const {
     register,
     handleSubmit,
+    // reset,
     formState: { errors },
     setValue,
   } = useForm<Client>({
@@ -62,14 +58,45 @@ export const Register = () => {
     refetchInterval: 3000,
   });
 
-  const { data: invoices } = useQuery({
+  const { data: invoice } = useQuery({
     queryKey: ["invoices"],
     queryFn: async () => {
       const response = await invoiceRoutes.getAll();
       return response;
     },
-    refetchInterval: 3000,
+    refetchInterval: 3000
   });
+
+  // const invoices = useMutation({
+  //   mutationFn: async (p: Invoice) => {
+  //     const invoicePayload: Invoice = {
+  //       client_id: p.client_id,
+  //       approval: "NAO_PAGAS",
+  //       date: p.date,
+  //       id_invoice: p.id_invoice,
+  //       product_id: p.product_id,
+  //       price: p.price,
+  //       invoices: p.invoices,
+  //     };
+  //     const response = await invoiceRoutes.createInvoice(invoicePayload as any);
+  //     return response;
+  //   },
+  //   onSuccess: () => {
+  //     toast.success("Dívida cadastrada com sucesso!");
+  //     reset();
+  //     setIsModalOpen(false);
+  //   },
+  //   onError: (error: any) => {
+  //     const errorMessage =
+  //       error?.response?.data?.error || "Erro ao cadastrar cliente";
+  //     toast.error(errorMessage);
+  //     console.error("Erro ao cadastrar cliente", error);
+  //   },
+  // });
+
+  // const onSubmitInvoice = async (data: Invoice) => {
+  //   await invoices.mutate(data);
+  // };
 
   const handleDelete = async (id: string) => {
     try {
@@ -128,9 +155,6 @@ export const Register = () => {
                 Telefone
               </th>
               <th className="text-center py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Dívida
-              </th>
-              <th className="text-center py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Ações
               </th>
             </tr>
@@ -147,11 +171,6 @@ export const Register = () => {
                       ? client.telefone
                       : "Não tem telefone"}
                   </td>
-                  {invoices?.invoices?.map((c: Invoice) => (
-                    <td className="px-3 whitespace-nowrap text-sm text-gray-500">
-                      {c.price ? c.price : "Não tem dívida"}
-                    </td>
-                  ))}
                   <td className="flex m-auto py-2 text-center justify-center items-center space-x-2">
                     <button
                       className="bg-yellow-500 text-white p-1 rounded-md text-sm"
@@ -171,7 +190,7 @@ export const Register = () => {
                     <button
                       type="button"
                       className="bg-blue-500 text-white p-1 rounded-md text-sm"
-                      onClick={() => setIsClientModalOpen(true)}
+                      onClick={() => setIsModalOpen(true)}
                       title="Ver Histório de Compra"
                     >
                       <EyeIcon className="size-5" />
@@ -185,73 +204,69 @@ export const Register = () => {
       )}
 
       {/* Modal para selecionar cliente */}
-      {isClientModalOpen && (
-        <div className="fixed inset-0 flex items-center justify-center bg-gray-500 bg-opacity-50">
-          <div className="bg-white p-6 rounded-lg shadow-lg w-11/12 max-w-md">
-            <h2 className="text-lg font-semibold mb-4">Dados do Cliente</h2>
-            <div className="mb-4">
-              {localClients.map((data: Client) => (
-                <div className="flex flex-col gap-2">
-                  <label
-                    key={data.id_client}
-                    htmlFor="id"
-                    className="text-sm font-medium text-gray-700"
-                  >
-                    ID - <span className="font-bold">{data.id_client}</span>
-                  </label>
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-500 bg-opacity-50">
+          <div className="bg-white w-full p-6 rounded-lg shadow-lg  max-w-md">
+            <button onClick={() => setIsModalOpen(false)}>
+              <X className="h-5 w-5" />
+            </button>
+            <h2 className="text-center text-lg font-semibold mb-6">
+              Dívidas de cada Cliente!
+            </h2>
 
-                  <label
-                    htmlFor="nome"
-                    className="text-sm font-medium text-gray-700"
-                  >
-                    Nome - <span className="font-bold">{data.name}</span>
-                  </label>
-
-                  <label
-                    htmlFor="telefone"
-                    className="text-sm font-medium text-gray-700"
-                  >
-                    Telefone -{" "}
-                    <span className="font-bold">{data.telefone}</span>
-                  </label>
-
-                  {invoices?.invoices?.map((data: Invoice) => (
-                    <>
-                      <label
-                        htmlFor="telefone"
-                        className="text-sm font-medium text-gray-700"
-                      >
-                        Kilape de -{" "}
-                        <span className="font-bold">{data.price}</span>
-                      </label>
-                      ;
-                    </>
-                  ))}
-                </div>
-              ))}
-            </div>
-            <div className="flex justify-end space-x-2">
-              <button
-                type="button"
-                onClick={() => setIsClientModalOpen(false)}
-                className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-gray-500 hover:bg-gray-600"
-              >
-                Fechar
-              </button>
-              <button
-                type="button"
-                className="inline-flex gap-2 items-center justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-500 hover:bg-blue-600"
-              >
-                <PlusCircleIcon className="size-4 gap-2 " />
-                Kilape
-              </button>
-              <button
-                type="button"
-                className="inline-flex gap-2 items-center justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-teal-500 hover:bg-teal-600"
-              >
-                <Coins className="size-4 gap-2" />
-                Pagar
-              </button>
+            <div className="flex flex-col gap-2">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead>
+                  <tr>
+                    <th className="text-center py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      ID
+                    </th>
+                    <th className="text-center py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Preço
+                    </th>
+                     <th className="text-center py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Data da Dívida
+                    </th>
+                     <th className="text-center py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Estado
+                    </th>
+                    <th className="text-center py-2 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Ações
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y items-center text-center divide-gray-200">
+                  {invoice?.invoices?.map((i: Invoice, index: any) => {
+                    return (
+                      <tr key={i.id_invoice || index}>
+                        <td className="px-3  whitespace-nowrap text-sm font-medium text-gray-900">
+                          {i.id_invoice}
+                        </td>
+                        <td className="px-3 whitespace-nowrap text-sm text-gray-500">
+                          {i.price}
+                        </td>
+                         <td className="px-3 whitespace-nowrap text-sm text-gray-500">
+                          {i.date}
+                        </td>
+                         <td className="px-3 whitespace-nowrap text-sm text-gray-500">
+                          {i.approval}
+                        </td>
+                        <td className="flex m-auto py-2 text-center justify-center items-center space-x-2">
+                            <Switch className="size-5" />
+                          <button
+                            type="button"
+                            className="bg-red-500 text-white p-1 rounded-md text-sm"
+                            onClick={() => handleDelete(i.id_invoice)}
+                            title="Eliminar"
+                          >
+                            <Trash2Icon className="size-5" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

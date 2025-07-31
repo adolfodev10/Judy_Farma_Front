@@ -1,12 +1,11 @@
 interface IProduct {
     id_product: string;
-    name_product: string;
+    name_product?: string;
     price: string;
     quantity: string;
     description?: string;
     created_at: string;
     date_validate: Date;
-    user_id: string;
 }
 
 interface Product {

@@ -23,7 +23,7 @@ export const BeginPage = () => {
       description: "",
       price: "",
       quantity: "",
-      date_validate: "",
+      date_validate: new Date() ?? "",
       user_id: "",
     },
   });

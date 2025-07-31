@@ -1,19 +1,24 @@
 import { Button } from "@/components/shadcn/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/shadcn/ui/card";
-import { Switch } from "@/components/shadcn/ui/switch";
-import { productRoutes } from "@/modules/services/api/routes/product";
+import { CardContent } from "@/components/shadcn/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shadcn/ui/table";
+import { vendaRoutes } from "@/modules/services/api/routes/vendas";
 import { useAuthStore } from "@/modules/services/store/auth-store";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { Printer, View } from "lucide-react";
-import { useState } from "react";
+import { useRef } from "react";
+import { toast } from "sonner";
 
 export const Relatorios = () => {
   const { user } = useAuthStore();
-  const [selectedProducts, setSelectedProducts] = useState<IProduct[]>([]);
-
+  const printRef = useRef<HTMLDivElement>(null);
   const groupProductsByDate = (products: IProduct[]) => {
     return products.reduce((acc: Record<string, IProduct[]>, product) => {
       const dateKey = format(new Date(product.created_at), "dd/MM/yyyy");
@@ -27,72 +32,82 @@ export const Relatorios = () => {
 
   const { data: products } = useQuery({
     queryKey: ["produtos"],
-    queryFn: productRoutes.getAll,
+    queryFn: async () => {
+      const response = await vendaRoutes.getAll();
+      return response;
+    },
   });
 
-
-  const isAnySwitchChecked = selectedProducts.length > 0;
-
-  const generateCardCode = (product: IProduct): string => {
-    const prefix = product.description;
-    const number = `${product.price ?? ""}`;
-    const tipo = product.name_product ?? "";
-    const date = format(new Date(product.created_at), "dd/MM/yyyy");
-    return `${prefix}_${number}_${tipo}_${date}`;
-  };
-
-  const toggleProduct = (group: IProduct[], checked: boolean) => {
-    setSelectedProducts((prev) => {
-      const idsInGroup = group.map((p) => p.id_product);
-      const alreadySelected = prev.filter((p) =>
-        idsInGroup.includes(p.id_product)
-      );
-
-      if (checked && alreadySelected.length !== group.length) {
-        const toAdd = group.filter(
-          (p) => !prev.some((prevP) => prevP.id_product === p.id_product)
-        );
-        return [...prev, ...toAdd];
-      } else {
-        return prev.filter((p) => !idsInGroup.includes(p.id_product));
-      }
-    });
-  };
-
-  const isGroupSelected = (group: IProduct[]) =>
-    group.every((product) =>
-      selectedProducts.some((p) => p.id_product === product.id_product)
-    );
-
   const handlePrintPDF = () => {
-    const doc = new jsPDF();
-    doc.setFontSize(16);
-    doc.text("Relatório de Produtos Vendidos", 14, 20);
+    if (!products || products.length === 0) return;
+    interface ProductTotal {
+      price: string;
+      quantity: string;
+    }
 
-    autoTable(doc, {
-      startY: 30,
-      head: [
-        [
-          "Produto",
-          "Preco",
-          "Quantidade",
-          "Operador",
-          "Descricao",
-          "Data de Venda",
-          "Data de Validade",
-        ],
-      ],
-      body: selectedProducts.map((product) => [
-        product.name_product,
-        `${product.price} Kz`,
-        product.quantity,
-        user?.name || "Desconhecido",
-        product.description || "Sem Descricao",
-        format(new Date(product.date_venda ?? ""), "dd/MM/yyyy"),
-        format(new Date(product.date_validate), "dd/MM/yyyy"),
-      ]),
-    });
-    doc.save("relatorio-mensal.pdf");
+    const total = products.reduce((acc: number, product: ProductTotal) => {
+      const price: number = parseFloat(product.price) || 0;
+      const quantity: number = parseFloat(product.quantity) || 0;
+      return acc + price * quantity;
+    }, 0);
+
+    const content = printRef.current?.innerHTML || "";
+    const printWindow = window.open("", "", "width=1000,height=700");
+
+    if (printWindow) {
+      printWindow.document.writeln(`
+        <html>
+        <head>
+          <title>Produtos Vendido Hoje</title>
+          <style>
+           table {
+              width: 100%;
+              border-collapse: collapse;
+            }
+              th, td {
+              border: 1px solid black;
+              padding: 8px;
+              font-size: 12px;
+              }
+              #acao{
+              display:none;
+              }
+              th {
+              background-color: #f0f0f0;
+              }
+              .total-container {
+                margin-top: 20px;
+                font-size: 14px;
+                font-weight: bold;
+              }
+          </style>
+        </head>
+        <body>
+        <p>Operador: ${user?.name}</p>
+          <h2>Produto vendidos hoje ${new Date()
+            .toLocaleDateString("pt-AO")
+            .toString()}</h2>
+          ${content}
+          <div class="total-container">
+          Total : ${total.toLocaleString("pt-PT", {
+            style: "currency",
+            currency: "AOA",
+          })}
+          </div>
+        </body>
+        </html>
+        `);
+
+      printWindow.document.close();
+      printWindow.focus();
+      printWindow.print();
+      if (printWindow.closed === false) {
+        toast.warning("Não imprimiu o PDF");
+      } else {
+        toast.warning("Se imprimiu o PDF, estás de parabéns!");
+      }
+      printWindow.close();
+    }
   };
 
   const grouped = products ? groupProductsByDate(products) : {};
@@ -111,7 +126,16 @@ export const Relatorios = () => {
 
   return (
     <div className="p-4 space-y-4">
-      {isAnySwitchChecked && (
+      <p className="text-xl text-teal-700 font-semibold">
+        {products?.length === 0 ? "Sem relatório diário" : "Relatório diário"}
+      </p>
+      {!products && (
+        <Button className="text-white bg-black flex gap-2">
+          <View className="size-4" />
+          Ver
+        </Button>
+      )}
+      {products?.length !== 0 && (
         <Button
           onClick={handlePrintPDF}
           className="bg-black text-white flex gap-2"
@@ -121,40 +145,76 @@ export const Relatorios = () => {
         </Button>
       )}
 
-      <div className="flex flex-col space-y-4">
-        {Object.entries(grouped).map(([date, group]) => {
-          const groupedSelect = isGroupSelected(group);
+      <div key={1} className="flex flex-col m-auto space-y-4 w-full">
+        {Object.entries(grouped).map(([, group]) => {
+          var data = new Date().toLocaleDateString("pt-AO").toString();
+          if (data) {
+            data = "Hoje";
+          }
           return (
-            <Card key={date} className="shadow-md border border-gray-200">
-              <CardHeader className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-gray-700">
-                  Data de Venda : {date}
-                </h3>
-                <Switch
-                  checked={groupedSelect}
-                  onCheckedChange={(checked) => toggleProduct(group, checked)}
-                />
-              </CardHeader>
+            <div ref={printRef} className="w-full flex m-auto">
+              <Table className="py-4 flex m-auto overflow-x-auto">
+                <CardContent key={data} className="space-y-2 w-full flex m-auto">
+                  {group.map((product) => (
+                    <div
+                      key={product.id_product}
+                      className="text-sm border-b pb-1 m-auto"
+                    >
+                      {/* <span>{generateCardCode(product)}</span> */}
+                      <TableHeader className="font-bold w-full m-auto">
+                        <TableRow className="font-bold">
+                          <TableHead className="text-xs">Nome</TableHead>
+                          <TableHead className="text-xs">Descrição</TableHead>
+                          <TableHead className="text-xs">Preço</TableHead>
+                          <TableHead className="w-[100px] text-xs">
+                            Quantidade
+                          </TableHead>
+                          <TableHead className="w-[100px] text-xs">
+                            Data de Validade
+                          </TableHead>
 
-              <CardContent key={date} className="space-y-2">
-                {group.map((product) => (
-                  <div
-                    key={product.id_product}
-                    className="text-sm border-b pb-1"
-                  >
-                    <span>{generateCardCode(product)}</span>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
+                          <TableHead className="w-[100px] text-xs">
+                            Data de Criação
+                          </TableHead>
+                          <TableHead className="w-[100px] text-xs">
+                            Data de Atualização
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+
+                      <TableBody className="text-xs">
+                        {products?.map((product: Product) => (
+                          <TableRow key={product.id_product}>
+                            <TableCell>{product.name_product}</TableCell>
+                            <TableCell>{product.description}</TableCell>
+                            <TableCell>{product.price}</TableCell>
+                            <TableCell>{product.quantity}</TableCell>
+                            <TableCell>
+                              {new Date(product.date_validate)
+                                .toLocaleString("pt-PT")
+                                ?.slice(0, 10)}
+                            </TableCell>
+                            <TableCell>
+                              {new Date(product.created_at)
+                                .toLocaleString("pt-PT")
+                                ?.slice(0, 10)}
+                            </TableCell>
+                            <TableCell>
+                              {new Date(product.updated_at)
+                                .toLocaleString("pt-PT")
+                                ?.slice(0, 10)}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </div>
+                  ))}
+                </CardContent>
+              </Table>
+            </div>
           );
         })}
       </div>
-      <p className="text-xl text-gray-700 font-semibold">Ver relatório Anual</p>
-      <Button className="text-white bg-black flex gap-2">
-        <View className="size-4" />
-        Ver
-      </Button>
     </div>
   );
 };

@@ -13,6 +13,7 @@ import { Table } from "@/components/shadcn/ui/table";
 import { cn } from "@/lib/utils";
 import { clientRoutes } from "@/modules/services/api/routes/client";
 import { productRoutes } from "@/modules/services/api/routes/product";
+import { vendaRoutes } from "@/modules/services/api/routes/vendas";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { Trash2Icon } from "lucide-react";
@@ -21,9 +22,8 @@ import { toast } from "sonner";
 
 interface IProduct {
   id_product: string;
-  name_product: string;
+  name_product?: string;
   description?: string;
-  user_id: string;
   logo: string | null;
   created_at: Date;
   updated_at?: string;
@@ -141,7 +141,10 @@ export const Vendas = () => {
             ? p.status
             : "VENDENDO",
         description: p.description ?? "Sem Descrição",
-        created_at: p.created_at instanceof Date ? p.created_at.toISOString() : p.created_at,
+        created_at:
+          p.created_at instanceof Date
+            ? p.created_at.toISOString()
+            : p.created_at,
         updated_at: p.updated_at ?? new Date().toISOString(),
       });
 
@@ -151,10 +154,23 @@ export const Vendas = () => {
         date_validate: v.date_validate,
         price: v.price,
         description: v.description ?? "Sem Descrição",
-        user_id: v.user_id,
-        quantity: v.quantity,
+        quantity: newQ,
         status: Number(v.quantity) === 0 ? "VENDIDO" : "NAO_VENDIDO",
         date_venda: v.date_venda ?? new Date() ?? undefined,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      });
+
+      await vendaRoutes.createVenda({
+        id: v.id_product ?? "",
+        quantity: v.quantity,
+        methodPayment: v.methodPayment ? "CACHE" : "TPA",
+        name_product: v.name_product,
+        date_validate: v.date_validate,
+        price: v.price,
+        description: v.description ?? "Sem Descrição",
+        status: Number(v.quantity) === 0 ? "NAO_VENDIDO" : "VENDIDO",
+        date_venda: v.date_venda ?? new Date(),
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       });
@@ -193,8 +209,25 @@ export const Vendas = () => {
             ? product.status
             : "VENDENDO",
         description: product.description ?? "Sem Descrição",
-        created_at: product.created_at instanceof Date ? product.created_at.toISOString() : String(product.created_at),
-        updated_at: product.updated_at ? String(product.updated_at) : new Date().toISOString(),
+        created_at:
+          product.created_at instanceof Date
+            ? product.created_at.toISOString()
+            : String(product.created_at),
+        updated_at: product.updated_at
+          ? String(product.updated_at)
+          : new Date().toISOString(),
+      });
+
+      await vendaRoutes.createVenda({
+        id: product.id_product ?? "",
+        name_product: product.name_product,
+        date_validate: product.date_validate,
+        price: product.price,
+        description: product.description ?? "Sem Descrição",
+        quantity: product.quantity,
+        status: Number(product.quantity) === 0 ? "VENDIDO" : "NAO_VENDIDO",
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
       });
       setSelectedClient(cliente);
       setSelectedProduct(product);
@@ -522,7 +555,7 @@ export const Vendas = () => {
               </SelectTrigger>
               {methodPayment.map((p: IProduct) => (
                 <SelectContent>
-                  <SelectItem key={p.id_product} value={p.name_product}>
+                  <SelectItem key={p.id_product} value={p.name_product ?? ""}>
                     {p.methodPayment}
                   </SelectItem>
                 </SelectContent>

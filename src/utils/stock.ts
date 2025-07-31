@@ -46,7 +46,7 @@ interface StockToCreate {
 
 interface IStock {
     id_stock?: string;
-    name_product: string;
+    name_product?: string;
     price: string;
     quantity: string;
     description?: string;
@@ -54,4 +54,5 @@ interface IStock {
     status?: string;
     created_at: string;
     updated_at: string;
+    user_id?: string;
 };

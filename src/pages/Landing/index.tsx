@@ -21,17 +21,15 @@ export const Landing = () => {
     },
   });
 
-  const {data: totalFuncionarios} = useQuery({
+  const { data: totalFuncionarios } = useQuery({
     queryKey: ["total-funcionarios"],
     queryFn: async () => {
       const response = await userRoutes.getAllUser();
       return response;
-    }
-  })
+    },
+  });
   return (
-    <main
-      className="w-full  justify-between overflow-hidden bg-fixed bg-cover bg-center m-auto p-2"
-    >
+    <main className="w-full  justify-between overflow-hidden bg-fixed bg-cover bg-center m-auto p-2">
       {/* Container Principal */}
       <div className="mt-2 flex-1 gap-3 font-sans flex flex-col-reverse md:flex-row justify-around items-center">
         {/* Total de Clientes */}
@@ -70,7 +68,9 @@ export const Landing = () => {
             <CardTitle className="text-xl">Total de Funcionários</CardTitle>
           </CardHeader>
           <CardContent>
-            <h1 className="text-teal-600 text-2xl">{totalFuncionarios?.length}</h1>
+            <h1 className="text-teal-600 text-2xl">
+              {totalFuncionarios?.length}
+            </h1>
           </CardContent>
           <CardFooter>
             <p className="text-gray-700 text-sm font-normal">
@@ -83,10 +83,9 @@ export const Landing = () => {
       {/* Seção "About" */}
       <CardTotalVendas />
       <div className="flex mt-2 gap-3">
-      <CardTotalLucroByMonth />
-      <CardTotalDividas />
+        <CardTotalLucroByMonth />
+        <CardTotalDividas />
       </div>
-
     </main>
   );
 };

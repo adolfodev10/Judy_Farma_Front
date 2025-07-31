@@ -30,7 +30,6 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
-
 const schema = z.object({
   id_stock: z.string().uuid().optional(),
   name: z.string().min(3),
@@ -38,7 +37,7 @@ const schema = z.object({
   price: z.string(),
   quantity: z.string(),
   date_validate: z.coerce.date(),
-  user_id:z.string().uuid().optional()
+  user_id: z.string().uuid().optional(),
 });
 
 type CreateProductFormValues = z.infer<typeof schema>;
@@ -88,10 +87,22 @@ export const StockPage = () => {
     };
   }
 
-  const deletedProduct = async (p:string) => {
+  const handleDelete = async (id_stock: string) => {
+    try {
+      await stockRoutes.deleteProduct(id_stock);
+      toast.success("Produto eliminado do estoque com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ["estoque"] });
+    } catch (error: any) {
+      const message = error?.response?.data?.error || "Erro desconhecido";
+      toast.error(message);
+      console.error("Erro ao apagar produto do estoque", error);
+    }
+  };
+
+  const deletedProduct = async (p: string) => {
     const response = await stockRoutes.deleteProduct(p);
     return response;
-  }
+  };
 
   const handleAddInVenda = async (s: Stock) => {
     try {
@@ -154,7 +165,7 @@ export const StockPage = () => {
       created_at: new Date().toISOString(),
       status: "NAO_VENDIDO",
       updated_at: new Date().toISOString(),
-      user_id: data.user_id ?? ""
+      user_id: data.user_id ?? "",
     });
   };
 
@@ -322,6 +333,7 @@ export const StockPage = () => {
                         <PencilIcon className="size-5" />
                       </Button>
                       <Button
+                        onClick={() => handleDelete(s.id_stock)}
                         title={`Eliminar ${s.name}`}
                         className="bg-red-500 text-white p-1 rounded-md text-sm"
                       >
