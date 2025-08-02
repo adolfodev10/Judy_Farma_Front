@@ -109,12 +109,28 @@ const ChartTooltipContent = React.forwardRef<
       indicator?: "line" | "dot" | "dashed"
       nameKey?: string
       labelKey?: string
+      labelFormatter?: (value: string, payload: any[]) => React.ReactNode
+      formatter?: (
+        value: number | string,
+        name: string,
+        item: any,
+        index: number,
+        payload: any[]
+      ) => React.ReactNode
+      color?: string
+      labelClassName?: string
+      payload?: any[] // <-- add payload prop
+      className?: string
+      active?: boolean
+      ref?: React.ForwardedRef<HTMLDivElement>
+      label?: string | React.ReactNode
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      [key: string]: any; // Allow additional props
     }
 >(
   (
     {
       active,
-      payload,
       className,
       indicator = "dashed",
       hideLabel = false,
@@ -126,6 +142,7 @@ const ChartTooltipContent = React.forwardRef<
       color,
       nameKey,
       labelKey,
+      payload, // <-- add payload to destructuring
     },
     ref
   ) => {
