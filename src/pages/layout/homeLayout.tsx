@@ -7,7 +7,6 @@ import { Toaster } from "sonner";
 import { useAuthStore } from "@/modules/services/store/auth-store";
 import { userRoutes } from "@/modules/services/api/routes/user";
 import { SideBar } from "@/components/sidebar";
-// import { Divider } from "@mui/material";
 
 export const HomeLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
