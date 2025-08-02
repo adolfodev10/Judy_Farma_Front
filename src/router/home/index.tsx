@@ -1,7 +1,7 @@
 import { Auditoria } from "@/app/pages/auditoria";
 import { Backups } from "@/app/pages/backups";
 import { Configuracoes } from "@/app/pages/configuracoes";
-import { Logs } from "@/app/pages/logs/index";
+import { Logs } from "@/app/pages/logs";
 import { Permissoes } from "@/app/pages/permissoes";
 import { RegisterClients } from "@/app/pages/registerClient";
 import { Relatorios } from "@/app/pages/relatorios";
