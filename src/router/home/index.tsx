@@ -1,7 +1,7 @@
 import { Auditoria } from "@/app/pages/auditoria";
 import { Backups } from "@/app/pages/backups";
 import { Configuracoes } from "@/app/pages/configuracoes";
-import { Logs } from "@/app/pages/logs";
+import { Logs } from "@/app/pages/logs/index";
 import { Permissoes } from "@/app/pages/permissoes";
 import { RegisterClients } from "@/app/pages/registerClient";
 import { Relatorios } from "@/app/pages/relatorios";
@@ -10,7 +10,7 @@ import { Vendas } from "@/app/pages/venda";
 import { StockPage } from "@/pages/Auth/stock";
 import { Begin } from "@/pages/begin/addProdut";
 import { Landing } from "@/pages/Landing";
-import { HomeLayout } from "@/pages/layout/HomeLayout";
+import { HomeLayout } from "@/pages/layout/HomeLayout/index";
 import { NotFound } from "@/pages/notFound";
 import { IRouteProps } from "@/utils/types/router";
 
