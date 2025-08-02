@@ -1,10 +1,10 @@
 import { IRouteProps } from "../../utils/types/router";
 import { AuthLayout } from "../../components/layout/AuthLayout";
 import { Politic } from "../../pages/Auth/politic";
-import { RegisterClients } from "@/app/pages/registerClient";
 import List from "@/pages/Auth/list";
 import SignUp from "@/app/auth/sign-up";
 import SignIn from "@/app/auth/sign-in";
+import { RegisterClients } from "@/app/pages/registerClient";
 
 export const AuthRoutes: IRouteProps = {
   path: "/auth",
