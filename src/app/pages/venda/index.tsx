@@ -163,16 +163,16 @@ export const Vendas = () => {
 
       await vendaRoutes.createVenda({
         id: v.id_product ?? "",
-        quantity: v.quantity,
-        methodPayment: v.methodPayment ? "CACHE" : "TPA",
         name_product: v.name_product,
+        description: v.description ?? "Sem Descrição",
+        methodPayment: v.methodPayment ? "CACHE" : "TPA",
         date_validate: v.date_validate,
         price: v.price,
-        description: v.description ?? "Sem Descrição",
+        quantity: newQ,
         status: Number(v.quantity) === 0 ? "NAO_VENDIDO" : "VENDIDO",
-        date_venda: v.date_venda ?? new Date(),
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
+        date_venda: v.date_venda ?? new Date(),
       });
     }
     queryClient.invalidateQueries();
