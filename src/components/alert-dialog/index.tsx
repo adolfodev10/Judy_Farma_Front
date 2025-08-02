@@ -14,7 +14,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/shadcn/ui/alert-dialog";
 import { CircleCheck } from "lucide-react";
-import Link from "next/link";
 import { Input } from "../shadcn/ui/input";
 import { Textarea } from "../shadcn/ui/textarea";
 import { Button } from "../shadcn/ui/button";
@@ -22,6 +21,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { userRoutes } from "@/modules/services/api/routes/user";
 import { useToast } from "../shadcn/ui/use-toast";
 import { useAuthStore } from "@/modules/services/store/auth-store";
+import { Link } from "react-router-dom";
 
 interface IAlertProps {
   children?: React.ReactNode | undefined;
@@ -103,14 +103,14 @@ export const AlertDialogTermsAndPrivacy: React.FC<IAlertProps> = ({
             Ao clicar em <span className="text-red-500">Aceito</span> concorda
             com os nossos{" "}
             <Link
-              href="/terms-and-privacy"
+              to="/terms-and-privacy"
               className="text-red-500 hover:underline "
             >
               Termos
             </Link>{" "}
             e{" "}
             <Link
-              href="/terms-and-privacy"
+              to="/terms-and-privacy"
               className="text-red-500 hover:underline"
             >
               Políticas de Privacidade
@@ -167,7 +167,7 @@ export const AlertDialogOnSucess: React.FC<IAlertProps> = ({
                 className="w-full bg-green-600 hover:bg-green-500 text-white text-md"
                 asChild
               >
-                <Link href={"/auth/sign-in"}>Entrar</Link>
+                <Link to={"/auth/sign-in"}>Entrar</Link>
               </AlertDialogAction>
             </AlertDialogFooter>
           </>
