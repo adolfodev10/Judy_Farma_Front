@@ -265,6 +265,12 @@ export const Vendas = () => {
     const clientName = selectedClient?.name ?? "Desconhecido";
     const paymentMethod = selectedProduct?.methodPayment ?? "CACHE";
 
+    const totalSum = selectedProducts.reduce((sum, p) => {
+      const quantity = saleQuantities[p.id_product] || 0;
+      const price = parseFloat(p.price || "0");
+      return sum + price * quantity;
+    }, 0);
+
     const html = `
     <html>
      <style>
@@ -319,6 +325,7 @@ export const Vendas = () => {
         <tr>
         <td colspan="2">IVA (14%)</td>
         <td>${iva.toFixed(2)}</td>
+      <td>${totalSum}</td>
         </tr>
         <tr>
         <td colspan="3">Total</td>
