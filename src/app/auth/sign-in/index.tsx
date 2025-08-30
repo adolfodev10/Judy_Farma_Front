@@ -11,12 +11,6 @@ const SignIn = () => {
   const { logout, login } = useAuthStore();
   const navigate = useNavigate();
 
-  // useEffect(() => {
-  //   if (isAuthenticated) {
-  //     navigate("/home");
-  //   }
-  // }, [isAuthenticated, logout]);
-
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const onLoad = async (values: SignInSchema) => {
     const response = await authRoute.login(values);

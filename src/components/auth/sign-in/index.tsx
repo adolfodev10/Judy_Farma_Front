@@ -29,7 +29,7 @@ const conteudos = [
   {
     logo: "/logo.png",
     logoMobile: "/logoMobile.png",
-    citation: "O melhor sistema de controle de estoque para sua empresa",
+    citation: "Entrar",
   },
 ];
 
@@ -106,7 +106,7 @@ export function SignInForm() {
               />
             )}
             {conteudos.length > 0 ? (
-              <p className="flex text-center font-semibold text-sm w-full m-auto sm:w-72 md:w-80 mb-4 sm:text-base">
+              <p className="flex text-center font-semibold text-cyan-600 text-sm m-auto mb-4 sm:text-base">
                 {content.citation}
               </p>
             ) : (

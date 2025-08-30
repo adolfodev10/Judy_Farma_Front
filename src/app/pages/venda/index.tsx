@@ -183,9 +183,12 @@ export const Vendas = () => {
   };
 
   const isAnySwitchChecked = selectedProducts.length > 0;
-  const filteredProducts = products?.filter((product: IProduct) =>
-    product.name_product?.toLowerCase().includes(searchTerm?.toLowerCase())
-  );
+  const filteredProducts = products
+    ?.filter((product: IProduct) =>
+      product.name_product?.toLowerCase().includes(searchTerm?.toLowerCase())
+    )
+    ?.filter((product: IProduct) => Number(product.quantity) > 0);
+
   const handleSellProduct = async (
     product: IProduct,
     quantity: number,
