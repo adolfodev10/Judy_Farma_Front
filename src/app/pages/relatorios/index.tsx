@@ -1,5 +1,4 @@
 import { Button } from "@/components/shadcn/ui/button";
-import { CardContent } from "@/components/shadcn/ui/card";
 import {
   Table,
   TableBody,
@@ -14,11 +13,11 @@ import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { Printer, View } from "lucide-react";
 import { useRef } from "react";
-import { toast } from "sonner";
 
 export const Relatorios = () => {
   const { user } = useAuthStore();
   const printRef = useRef<HTMLDivElement>(null);
+
   const groupProductsByDate = (products: IProduct[]) => {
     return products.reduce((acc: Record<string, IProduct[]>, product) => {
       const dateKey = format(new Date(product.created_at), "dd/MM/yyyy");
@@ -60,26 +59,11 @@ export const Relatorios = () => {
         <head>
           <title>Produtos Vendido Hoje</title>
           <style>
-           table {
-              width: 100%;
-              border-collapse: collapse;
-            }
-              th, td {
-              border: 1px solid black;
-              padding: 8px;
-              font-size: 12px;
-              }
-              #acao{
-              display:none;
-              }
-              th {
-              background-color: #f0f0f0;
-              }
-              .total-container {
-                margin-top: 20px;
-                font-size: 14px;
-                font-weight: bold;
-              }
+           table { width: 100%; border-collapse: collapse;}
+           th, td { border: 1px solid black; padding: 8px; font-size: 12px; }
+           #acao{ display:none; }
+           th { background-color: #f0f0f0; }
+          .total-container { margin-top: 20px; font-size: 14px; font-weight: bold; }
           </style>
         </head>
         <body>
@@ -101,11 +85,6 @@ export const Relatorios = () => {
       printWindow.document.close();
       printWindow.focus();
       printWindow.print();
-      if (printWindow.closed === false) {
-        toast.warning("Não imprimiu o PDF");
-      } else {
-        toast.warning("Se imprimiu o PDF, estás de parabéns!");
-      }
       printWindow.close();
     }
   };
@@ -129,13 +108,8 @@ export const Relatorios = () => {
       <p className="text-xl text-teal-700 font-semibold">
         {products?.length === 0 ? "Sem relatório diário" : "Relatório diário"}
       </p>
-      {!products && (
-        <Button className="text-white bg-black flex gap-2">
-          <View className="size-4" />
-          Ver
-        </Button>
-      )}
-      {products?.length !== 0 && (
+
+        {products?.length !== 0 && (
         <Button
           onClick={handlePrintPDF}
           className="bg-black text-white flex gap-2"
@@ -145,45 +119,36 @@ export const Relatorios = () => {
         </Button>
       )}
 
-      <div key={1} className="flex flex-col m-auto space-y-4 w-full">
-        {Object.entries(grouped).map(([, group]) => {
-          var data = new Date().toLocaleDateString("pt-AO").toString();
-          if (data) {
-            data = "Hoje";
-          }
-          return (
-            <div ref={printRef} className="w-full flex m-auto">
-              <Table className="py-4 flex m-auto overflow-x-auto">
-                <CardContent key={data} className="space-y-2 w-full flex m-auto">
-                  {group.map((product) => (
-                    <div
-                      key={product.id_product}
-                      className="text-sm border-b pb-1 m-auto"
-                    >
-                      {/* <span>{generateCardCode(product)}</span> */}
-                      <TableHeader className="font-bold w-full m-auto">
-                        <TableRow className="font-bold">
-                          <TableHead className="text-xs">Nome</TableHead>
-                          <TableHead className="text-xs">Descrição</TableHead>
-                          <TableHead className="text-xs">Preço</TableHead>
-                          <TableHead className="w-[100px] text-xs">
-                            Quantidade
-                          </TableHead>
-                          <TableHead className="w-[100px] text-xs">
-                            Data de Validade
-                          </TableHead>
+      {!products && (
+        <Button className="text-white bg-black flex gap-2">
+          <View className="size-4" />
+          Ver
+        </Button>
+      )}
+    
 
-                          <TableHead className="w-[100px] text-xs">
-                            Data de Criação
-                          </TableHead>
-                          <TableHead className="w-[100px] text-xs">
-                            Data de Atualização
-                          </TableHead>
+      <div ref={printRef} className="flex flex-col m-auto space-y-4 w-full">
+        {Object.entries(grouped).map(([date, group]) => (
+            <div key={date} className="w-full flex m-auto">
+              <h3 className="text-md font-bold mb-2">
+                {date === new Date().toLocaleDateString("pt-AO")
+                  ? "Hoje"
+                  : date}
+              </h3>
+              <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Nome</TableHead>
+                          <TableHead>Descrição</TableHead>
+                          <TableHead>Preço</TableHead>
+                          <TableHead>Quantidade</TableHead>
+                          <TableHead>Data de Validade</TableHead>
+                          <TableHead>Data de Criação </TableHead>
+                          <TableHead>Data de Venda </TableHead>
                         </TableRow>
                       </TableHeader>
-
-                      <TableBody className="text-xs">
-                        {products?.map((product: Product) => (
+                      <TableBody>
+                        {group?.map((product) => (
                           <TableRow key={product.id_product}>
                             <TableCell>{product.name_product}</TableCell>
                             <TableCell>{product.description}</TableCell>
@@ -207,14 +172,10 @@ export const Relatorios = () => {
                           </TableRow>
                         ))}
                       </TableBody>
-                    </div>
-                  ))}
-                </CardContent>
-              </Table>
+                    </Table>
+                </div>
+              ))}
             </div>
-          );
-        })}
       </div>
-    </div>
   );
 };

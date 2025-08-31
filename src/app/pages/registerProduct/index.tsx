@@ -272,57 +272,59 @@ export const ProductRegisterPage = () => {
               </TableHeader>
 
               <TableBody className="text-xs">
-                {getAllProducts?.map((product: Product, index: number) => (
-                  <TableRow key={product.id_product}>
-                    <TableCell>
-                      {(currentPage - 1) * itemsPerPage + index + 1}
-                    </TableCell>
-                    <TableCell>{product.name_product}</TableCell>
-                    <TableCell>{product.description}</TableCell>
-                    <TableCell>{product.price}</TableCell>
-                    <TableCell>{product.quantity}</TableCell>
-                    <TableCell>
-                      {new Date(product.date_validate)
-                        .toLocaleString("pt-PT")
-                        ?.slice(0, 10)}
-                    </TableCell>
-                    <TableCell>{product.status}</TableCell>
-                    <TableCell>
-                      {new Date(product.created_at)
-                        .toLocaleString("pt-PT")
-                        ?.slice(0, 10)}
-                    </TableCell>
-                    <TableCell>
-                      {new Date(product.updated_at)
-                        .toLocaleString("pt-PT")
-                        ?.slice(0, 10)}
-                    </TableCell>
-                    {role === "ADMINISTRADOR" && (
-                      <TableCell id="acao" className="flex gap-3">
-                        <Button
-                          onClick={() => handleEdit(product)}
-                          title={`Editar ${product.name_product}`}
-                          className="bg-yellow-500 text-white p-1 rounded-md text-sm"
-                        >
-                          <PencilIcon className="size-5" />
-                        </Button>
-                        <Button
-                          onClick={() => handleDelete(product.id_product)}
-                          title={`Eliminar ${product.name_product}`}
-                          className="bg-red-500 text-white p-1 rounded-md text-sm"
-                        >
-                          <Trash2 className="size-5" />
-                        </Button>
-                        <Button
-                          title={`Ver detalhe do ${product.name_product}`}
-                          className="text-white bg-blue-500 p-1 rounded-md text-sm"
-                        >
-                          <Eye className="size-5" />
-                        </Button>
+                {getAllProducts
+                  ?.filter((product: Product) => Number(product.quantity) > 0)
+                  ?.map((product: Product, index: number) => (
+                    <TableRow key={product.id_product}>
+                      <TableCell>
+                        {(currentPage - 1) * itemsPerPage + index + 1}
                       </TableCell>
-                    )}
-                  </TableRow>
-                ))}
+                      <TableCell>{product.name_product}</TableCell>
+                      <TableCell>{product.description}</TableCell>
+                      <TableCell>{product.price}</TableCell>
+                      <TableCell>{product.quantity}</TableCell>
+                      <TableCell>
+                        {new Date(product.date_validate)
+                          .toLocaleString("pt-PT")
+                          ?.slice(0, 10)}
+                      </TableCell>
+                      <TableCell>{product.status}</TableCell>
+                      <TableCell>
+                        {new Date(product.created_at)
+                          .toLocaleString("pt-PT")
+                          ?.slice(0, 10)}
+                      </TableCell>
+                      <TableCell>
+                        {new Date(product.updated_at)
+                          .toLocaleString("pt-PT")
+                          ?.slice(0, 10)}
+                      </TableCell>
+                      {role === "ADMINISTRADOR" && (
+                        <TableCell id="acao" className="flex gap-3">
+                          <Button
+                            onClick={() => handleEdit(product)}
+                            title={`Editar ${product.name_product}`}
+                            className="bg-yellow-500 text-white p-1 rounded-md text-sm"
+                          >
+                            <PencilIcon className="size-5" />
+                          </Button>
+                          <Button
+                            onClick={() => handleDelete(product.id_product)}
+                            title={`Eliminar ${product.name_product}`}
+                            className="bg-red-500 text-white p-1 rounded-md text-sm"
+                          >
+                            <Trash2 className="size-5" />
+                          </Button>
+                          <Button
+                            title={`Ver detalhe do ${product.name_product}`}
+                            className="text-white bg-blue-500 p-1 rounded-md text-sm"
+                          >
+                            <Eye className="size-5" />
+                          </Button>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ))}
               </TableBody>
             </>
           )}
@@ -399,7 +401,7 @@ export const ProductRegisterPage = () => {
                   {...register("price")}
                   className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
-                 {errors.price && (
+                {errors.price && (
                   <p className="text-red-500 text-sm">{errors.price.message}</p>
                 )}
               </div>
@@ -411,8 +413,10 @@ export const ProductRegisterPage = () => {
                   {...register("quantity")}
                   className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
-                   {errors.quantity && (
-                  <p className="text-red-500 text-sm">{errors.quantity.message}</p>
+                {errors.quantity && (
+                  <p className="text-red-500 text-sm">
+                    {errors.quantity.message}
+                  </p>
                 )}
               </div>
               <div className="mb-4">
@@ -425,8 +429,10 @@ export const ProductRegisterPage = () => {
                   {...register("description")}
                   className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
-                   {errors.description && (
-                  <p className="text-red-500 text-sm">{errors.description.message}</p>
+                {errors.description && (
+                  <p className="text-red-500 text-sm">
+                    {errors.description.message}
+                  </p>
                 )}
               </div>
               <div>
