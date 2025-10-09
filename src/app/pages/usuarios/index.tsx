@@ -543,38 +543,27 @@ export const Usuarios = () => {
 
             
           <Input
-          type={name === "password" && showPassword ? "text": type}
-          placeholder={placeholder}
-          autoComplete={autoComplete}
-          {...field}
-          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                //@ts-ignore
-                value={field.value !== undefined ? field.value : ""}
-                onChange={(e) => field.onChange(e.target.value || "")}
-                className="text-black border  dark:text-white"
+            id="password"
+            type={showPassword ? "text" : "password"}
+            placeholder="Senha"
+            autoComplete="new-password"
+            value={form.watch("password")}
+            onChange={(e) => form.setValue("password", e.target.value)}
+            className="text-black border dark:text-white"
           />
-           {name === "password" && (
-                <Button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute shadow-none right-4 top-[53px] bg-transparent hover:bg-transparent transform text-gray-500 -translate-y-1/2"
-                  >
-                  {showPassword ? (
-                    <Eye className="w-5 h-5" />
-                  ) : (
-                    <EyeOff className="w-5 h-5" />
-                  )}
-                </Button>
-              )}
+          <Button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            className="absolute shadow-none right-4 top-[53px] bg-transparent hover:bg-transparent transform text-gray-500 -translate-y-1/2"
+          >
+            {showPassword ? (
+              <Eye className="w-5 h-5" />
+            ) : (
+              <EyeOff className="w-5 h-5" />
+            )}
+          </Button>
         </div>
-                  </div>
-      </FormControl>
-          <FormMessage />
-    </FormItem>
-  
-    
-          </AlertDialogContent>
-        </AlertDialog>
+        </AlertDialogContent>
+    </AlertDialog>
   )
 }
-)}
