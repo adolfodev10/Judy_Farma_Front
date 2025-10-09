@@ -9,13 +9,13 @@ import {
 } from "@/components/shadcn/ui/alert-dialog";
 import { Button } from "@/components/shadcn/ui/button";
 import { Card } from "@/components/shadcn/ui/card";
-// import {
-//   FormControl,
-//   FormField,
-//   FormItem,
-//   FormLabel,
-//   FormMessage,
-// } from "@/components/shadcn/ui/form";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/shadcn/ui/form";
 import { Input } from "@/components/shadcn/ui/input";
 import { Label } from "@/components/shadcn/ui/label";
 import SearchInput from "@/components/shadcn/ui/search-input";
@@ -36,8 +36,8 @@ import {
 } from "@/components/shadcn/ui/table";
 import { funcaoRoutes } from "@/modules/services/api/routes/funcao";
 import { userRoutes } from "@/modules/services/api/routes/user";
-// import { formSignInSchema, SignUpSchema } from "@/modules/validation/signup";
-// import { zodResolver } from "@hookform/resolvers/zod";
+import { formSignInSchema, SignUpSchema } from "@/modules/validation/signup";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Eye,
@@ -48,7 +48,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-// import { useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -73,10 +73,10 @@ export const Usuarios = () => {
   const [editedTelefone, setEditedTelefone] = useState("");
   const [editedStatus, setEditedStatus] = useState("");
   const [isAddUserOpen, setIsModalAddUserOpen] = useState(false);
-  // const [step, setStep] = useState(1);
+  const [step, setStep] = useState(1);
   const queryClient = useQueryClient();
   const [, setAccountTypes] = useState<{ label: string; value: string }[]>([]);
-  // const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const funcaoMapRef = useRef<Map<string, string>>(new Map());
 
   const [visiblePasswords, setVisiblePasswords] = useState<
@@ -113,7 +113,7 @@ export const Usuarios = () => {
     setUserToEdit(user);
     setEditedName(user.name);
     setEditedEmail(user.email);
-    setEditedBorn(user.born.split("T")[0]); // ISO to YYYY-MM-DD
+    setEditedBorn(user.born.split("T")[0]);
     setEditedFuncao(user.funcao_id);
     setEditedTelefone(user.telefone);
     setEditedStatus(user.status);
@@ -135,7 +135,8 @@ export const Usuarios = () => {
           funcao_id: idFuncao,
           phone_number: editedTelefone,
           user_status: editedStatus as "ACTIVO" | "INACTIVO",
-        });
+        },
+      );
         toast.success("Usuário atualizado com sucesso!");
         setIsEditModalUserOpen(false);
       } catch (error) {
@@ -184,67 +185,67 @@ export const Usuarios = () => {
     }
   }, [isSuccess, fetchedAccountTypes]);
 
-  // const form = useForm<SignUpSchema>({
-  //   resolver: zodResolver(formSignInSchema),
-  //   defaultValues: {
-  //     name: "",
-  //     email: "",
-  //     phone_number: "",
-  //     password: "",
-  //     funcao_id: "",
-  //     born: undefined,
-  //   },
-  // });
+  const form = useForm<SignUpSchema>({
+    resolver: zodResolver(formSignInSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      phone_number: "",
+      password: "",
+      funcao_id: "",
+      born: undefined,
+    },
+  });
 
-  // const formRef = useRef<HTMLFormElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  // const handleConfirm = () => {
-  //   formRef.current?.requestSubmit();
-  // };
+  const handleConfirm = () => {
+    formRef.current?.requestSubmit();
+  };
 
-  // const onSubmit = async (values: SignUpSchema) => {
-  //   const isValid = await form.trigger();
+  const onSubmit = async (values: SignUpSchema) => {
+    const isValid = await form.trigger();
 
-  //   if (isValid) {
-  //     try {
-  //       const payload = {
-  //         name: values.name?.trim() || "",
-  //         email: values.email?.trim() || "",
-  //         phone_number: values.phone_number?.trim() || "",
-  //         senha: values.password,
-  //         avatar: "",
-  //         born: values.born ? new Date(values.born).toISOString() : undefined,
-  //         funcao_id: values.funcao_id,
-  //       };
-  //       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  //       await userRoutes.createUser(payload as any);
-  //       form.reset();
-  //       toast.success("Usuário Adicionado com sucesso!");
-  //     } catch (error: any) {
-  //       if (
-  //         error.response?.status === 400 &&
-  //         error.response?.data?.error ===
-  //           "Email or phone number already registered"
-  //       ) {
-  //         toast.error(
-  //           "Email ou número de telefone já cadastrado. Tente novamente."
-  //         );
-  //       } else {
-  //         toast.error("Erro ao cadastrar usuário. Tente novamente.");
-  //       }
-  //       console.error("Erro ao cadastrar usuário: ", error);
-  //     }
-  //   } else {
-  //     toast.error("Erro na validação dos campos obrigatórios.");
-  //   }
-  // };
+    if (isValid) {
+      try {
+        const payload = {
+          name: values.name?.trim() || "",
+          email: values.email?.trim() || "",
+          phone_number: values.phone_number?.trim() || "",
+          senha: values.password,
+          avatar: "",
+          born: values.born ? new Date(values.born).toISOString() : undefined,
+          funcao_id: values.funcao_id,
+        };
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await userRoutes.createUser(payload as any);
+        form.reset();
+        toast.success("Usuário Adicionado com sucesso!");
+      } catch (error: any) {
+        if (
+          error.response?.status === 400 &&
+          error.response?.data?.error ===
+            "Email or phone number already registered"
+        ) {
+          toast.error(
+            "Email ou número de telefone já cadastrado. Tente novamente."
+          );
+        } else {
+          toast.error("Erro ao cadastrar usuário. Tente novamente.");
+        }
+        console.error("Erro ao cadastrar usuário: ", error);
+      }
+    } else {
+      toast.error("Erro na validação dos campos obrigatórios.");
+    }
+  };
 
-  // const handleNextStep = async () => {
-  //   const isValid = await form.trigger(["name", "born"]);
-  //   if (isValid) setStep(2);
-  // };
+  const handleNextStep = async () => {
+    const isValid = await form.trigger(["name", "born"]);
+    if (isValid) setStep(2);
+  };
 
-  // const handlePreviousStep = () => setStep(1);
+  const handlePreviousStep = () => setStep(1);
 
   const getFuncaoIdByName = (name: string) => {
     for (const [id, nome] of funcaoMapRef.current.entries()) {
@@ -464,29 +465,83 @@ export const Usuarios = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {isAddUserOpen && (
-        <Card className="fixed inset-0 flex items-center justify-center bg-gray-900 bg-opacity-50">
-          <div className="bg-white p-6 rounded-lg w-11/12 max-w-md">
-            <h2 className="text-lg font-semibold mb-4">Adicionar Usuário</h2>
-            {/* {const renderFormField = (
-  name:  keyof SignUpSchema,
-   label: string,
-   type = "text",
-   placeholder = "",
-   autoComplete?: string
-) => (
+          <AlertDialog 
+          open={isAddUserOpen}
+          onOpenChange={setIsModalAddUserOpen}
+          >
+          <AlertDialogContent className="w-[80%]">
+          <AlertDialogHeader>
+      <AlertDialogTitle className="text-xl">
+        Adicionar Usuário
+      </AlertDialogTitle>
+            </AlertDialogHeader>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <Label htmlFor="name">Nome</Label>
+             <Input
+                id="name"
+              />
 
-  <FormField
-  control={form.control}
-  name={name}
-  render={({field})=> (
-    <FormItem className={name == "password" ? "relative" : ""}>
-      <FormLabel className="dark:text-white">
-        {label}
-        <span className="text-red-700 font-bold ml-0.5">*</span>
-      </FormLabel>
-      <FormControl>
-        <div>
+              </div>
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                value={editedEmail}
+                onChange={(e) => setEditedEmail(e.target.value)}
+              />
+            </div>
+
+ <div>
+              <Label htmlFor="telefone">Telefone</Label>
+              <Input
+                id="telefone"
+                value={editedTelefone}
+                onChange={(e) => setEditedTelefone(e.target.value)}
+              />
+            </div>
+
+             <div>
+              <Label htmlFor="born">Data de Nascimento</Label>
+              <Input
+                id="born"
+                type="date"
+                value={editedBorn}
+                onChange={(e) => setEditedBorn(e.target.value)}
+              />
+            </div>
+<div>
+              <Label htmlFor="funcao">Função</Label>
+              <Select value={editedFuncao} onValueChange={setEditedFuncao}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Selecione a função" />
+                </SelectTrigger>
+                <SelectContent>
+                  {[...funcaoMapRef.current.entries()].map(([id, nome]) => (
+                    <SelectItem key={id} value={nome}>
+                      {nome}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+             <div>
+              <Label htmlFor="status">Status</Label>
+              <Select value={editedStatus} onValueChange={setEditedStatus}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Selecione o status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ACTIVO">Activado</SelectItem>
+                  <SelectItem value="INACTIVO">Desactivado</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+            
           <Input
           type={name === "password" && showPassword ? "text": type}
           placeholder={placeholder}
@@ -503,7 +558,7 @@ export const Usuarios = () => {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   className="absolute shadow-none right-4 top-[53px] bg-transparent hover:bg-transparent transform text-gray-500 -translate-y-1/2"
-                >
+                  >
                   {showPassword ? (
                     <Eye className="w-5 h-5" />
                   ) : (
@@ -512,18 +567,14 @@ export const Usuarios = () => {
                 </Button>
               )}
         </div>
+                  </div>
       </FormControl>
           <FormMessage />
     </FormItem>
-  )}
   
-  />
-)
-
-} */}
-          </div>
-        </Card>
-      )}
-    </>
-  );
-};
+    
+          </AlertDialogContent>
+        </AlertDialog>
+  )
+}
+)}
