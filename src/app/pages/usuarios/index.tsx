@@ -8,7 +8,6 @@ import {
   AlertDialogTitle,
 } from "@/components/shadcn/ui/alert-dialog";
 import { Button } from "@/components/shadcn/ui/button";
-
 import { Input } from "@/components/shadcn/ui/input";
 import { Label } from "@/components/shadcn/ui/label";
 import SearchInput from "@/components/shadcn/ui/search-input";
@@ -55,6 +54,7 @@ interface IUser {
 
 export const Usuarios = () => {
   const [isEditModalUserOpen, setIsEditModalUserOpen] = useState(false);
+  const [isAddUserOpen, setIsAddUserOpen] = useState(false);
   const [userToEdit, setUserToEdit] = useState<IUser | null>(null);
   const [editedName, setEditedName] = useState("");
   const [editedEmail, setEditedEmail] = useState("");
@@ -62,16 +62,14 @@ export const Usuarios = () => {
   const [editedFuncao, setEditedFuncao] = useState("");
   const [editedTelefone, setEditedTelefone] = useState("");
   const [editedStatus, setEditedStatus] = useState("");
-  const [isAddUserOpen, setIsModalAddUserOpen] = useState(false);
-  const queryClient = useQueryClient();
-  const [, setAccountTypes] = useState<{ label: string; value: string }[]>([]);
   const [showPassword, setShowPassword] = useState(false);
-  const funcaoMapRef = useRef<Map<string, string>>(new Map());
-
   const [visiblePasswords, setVisiblePasswords] = useState<
     Record<string, boolean>
   >({});
   const [searchParams, setSearchParams] = useSearchParams();
+  const [, setAccountTypes] = useState<{ label: string; value: string }[]>([]);
+  const queryClient = useQueryClient();
+  const funcaoMapRef = useRef<Map<string, string>>(new Map());
 
   const search = searchParams.get("search") || "";
 
@@ -90,10 +88,10 @@ export const Usuarios = () => {
   const handleDelete = async (userId: string) => {
     try {
       await userRoutes.deleteUser(userId);
-      toast.success("Usuário Eliminado com sucesso!");
+      toast.success("Usuário eliminado com sucesso!");
       queryClient.invalidateQueries();
     } catch (error) {
-      console.log(error);
+      console.error(error);
       toast.error("Erro ao apagar usuário");
     }
   };
@@ -113,9 +111,10 @@ export const Usuarios = () => {
     if (userToEdit) {
       const idFuncao = getFuncaoIdByName(editedFuncao);
       if (!idFuncao) {
-        toast.error("Função inválida. Por favor selecione uma função válida");
+        toast.error("Função inválida. Por favor selecione uma função válida.");
         return;
       }
+
       try {
         await userRoutes.editUser(`${userToEdit.id}`, {
           name: editedName,
@@ -124,20 +123,17 @@ export const Usuarios = () => {
           funcao_id: idFuncao,
           phone_number: editedTelefone,
           user_status: editedStatus as "ACTIVO" | "INACTIVO",
-        },
-      );
+        });
         toast.success("Usuário atualizado com sucesso!");
         setIsEditModalUserOpen(false);
       } catch (error) {
         console.error(error);
-        toast.error("Erro ao editar usuário");
+        toast.error("Erro ao editar usuário");
       }
     }
   };
 
-  const handleAddUser = () => {
-    setIsModalAddUserOpen(true);
-  };
+  const handleAddUser = () => setIsAddUserOpen(true);
 
   const { data: users } = useQuery({
     queryKey: ["users"],
@@ -151,7 +147,6 @@ export const Usuarios = () => {
       (Array.isArray(funcoes) ? funcoes : []).forEach((f: any) => {
         funcaoMap.set(String(f.id_funcao), f.name_funcao);
       });
-
       funcaoMapRef.current = funcaoMap;
 
       return (users ?? []).map((user: any) => ({
@@ -173,68 +168,6 @@ export const Usuarios = () => {
       setAccountTypes(fetchedAccountTypes);
     }
   }, [isSuccess, fetchedAccountTypes]);
-
-  // const form = useForm<SignUpSchema>({
-  //   resolver: zodResolver(formSignInSchema),
-  //   defaultValues: {
-  //     name: "",
-  //     email: "",
-  //     phone_number: "",
-  //     password: "",
-  //     funcao_id: "",
-  //     born: undefined,
-  //   },
-  // });
-
-  // const formRef = useRef<HTMLFormElement>(null);
-
-  // const handleConfirm = () => {
-  //   formRef.current?.requestSubmit();
-  // };
-
-  // const onSubmit = async (values: SignUpSchema) => {
-  //   const isValid = await form.trigger();
-
-  //   if (isValid) {
-  //     try {
-  //       const payload = {
-  //         name: values.name?.trim() || "",
-  //         email: values.email?.trim() || "",
-  //         phone_number: values.phone_number?.trim() || "",
-  //         senha: values.password,
-  //         avatar: "",
-  //         born: values.born ? new Date(values.born).toISOString() : undefined,
-  //         funcao_id: values.funcao_id,
-  //       };
-  //       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  //       await userRoutes.createUser(payload as any);
-  //       form.reset();
-  //       toast.success("Usuário Adicionado com sucesso!");
-  //     } catch (error: any) {
-  //       if (
-  //         error.response?.status === 400 &&
-  //         error.response?.data?.error ===
-  //           "Email or phone number already registered"
-  //       ) {
-  //         toast.error(
-  //           "Email ou número de telefone já cadastrado. Tente novamente."
-  //         );
-  //       } else {
-  //         toast.error("Erro ao cadastrar usuário. Tente novamente.");
-  //       }
-  //       console.error("Erro ao cadastrar usuário: ", error);
-  //     }
-  //   } else {
-  //     toast.error("Erro na validação dos campos obrigatórios.");
-  //   }
-  // };
-
-  // const handleNextStep = async () => {
-  //   const isValid = await form.trigger(["name", "born"]);
-  //   if (isValid) setStep(2);
-  // };
-
-  // const handlePreviousStep = () => setStep(1);
 
   const getFuncaoIdByName = (name: string) => {
     for (const [id, nome] of funcaoMapRef.current.entries()) {
@@ -264,7 +197,6 @@ export const Usuarios = () => {
             value={search}
             onChange={handleSearchChange}
           />
-
           <Button
             onClick={handleAddUser}
             className="bg-black text-white text-sm font-thin"
@@ -287,6 +219,7 @@ export const Usuarios = () => {
               <TableHead>Ações</TableHead>
             </TableRow>
           </TableHeader>
+
           <TableBody>
             {filteredUsers.map((user: any) => (
               <TableRow key={user.id ?? user.id_user}>
@@ -312,6 +245,7 @@ export const Usuarios = () => {
                     )}
                   </Button>
                 </TableCell>
+
                 <TableCell>
                   {user.born.split("T")[0].split("-").reverse().join("/")}
                 </TableCell>
@@ -329,7 +263,7 @@ export const Usuarios = () => {
                       : "Desactivado"}
                   </span>
                 </TableCell>
-                <TableCell className="flex gap-2 m-auto items-center">
+                <TableCell className="flex gap-2 items-center">
                   <Button
                     onClick={() =>
                       handleEditUser({
@@ -347,6 +281,7 @@ export const Usuarios = () => {
                   >
                     <PencilIcon className="w-4 h-4 text-yellow-700" />
                   </Button>
+
                   <Button
                     onClick={() => handleDelete(user.id ?? user.id_user)}
                     className="w-6 h-6 p-0"
@@ -372,6 +307,7 @@ export const Usuarios = () => {
               Editar Usuário
             </AlertDialogTitle>
           </AlertDialogHeader>
+
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label htmlFor="name">Nome</Label>
@@ -381,6 +317,7 @@ export const Usuarios = () => {
                 onChange={(e) => setEditedName(e.target.value)}
               />
             </div>
+
             <div>
               <Label htmlFor="email">Email</Label>
               <Input
@@ -390,6 +327,7 @@ export const Usuarios = () => {
                 onChange={(e) => setEditedEmail(e.target.value)}
               />
             </div>
+
             <div>
               <Label htmlFor="telefone">Telefone</Label>
               <Input
@@ -398,6 +336,7 @@ export const Usuarios = () => {
                 onChange={(e) => setEditedTelefone(e.target.value)}
               />
             </div>
+
             <div>
               <Label htmlFor="born">Data de Nascimento</Label>
               <Input
@@ -407,6 +346,7 @@ export const Usuarios = () => {
                 onChange={(e) => setEditedBorn(e.target.value)}
               />
             </div>
+
             <div>
               <Label htmlFor="funcao">Função</Label>
               <Select value={editedFuncao} onValueChange={setEditedFuncao}>
@@ -422,6 +362,7 @@ export const Usuarios = () => {
                 </SelectContent>
               </Select>
             </div>
+
             <div>
               <Label htmlFor="status">Status</Label>
               <Select value={editedStatus} onValueChange={setEditedStatus}>
@@ -437,16 +378,13 @@ export const Usuarios = () => {
           </div>
 
           <AlertDialogFooter>
-            <AlertDialogCancel
-              className="bg-black text-white"
-              onClick={() => setIsEditModalUserOpen(false)}
-            >
+            <AlertDialogCancel className="bg-black text-white">
               Cancelar
             </AlertDialogCancel>
             <Button
               type="button"
               onClick={handleSaveEdit}
-              className="inline-flex bg-teal-500 text-white justify-center py-2 px-4 border border-transparent"
+              className="bg-teal-500 text-white py-2 px-4"
             >
               Salvar
             </Button>
@@ -454,55 +392,39 @@ export const Usuarios = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-          <AlertDialog 
-          open={isAddUserOpen}
-          onOpenChange={setIsModalAddUserOpen}
-          >
-          <AlertDialogContent className="w-[80%]">
+      {/* Modal de Adição */}
+      <AlertDialog open={isAddUserOpen} onOpenChange={setIsAddUserOpen}>
+        <AlertDialogContent className="w-[80%]">
           <AlertDialogHeader>
-      <AlertDialogTitle className="text-xl">
-        Adicionar Usuário
-      </AlertDialogTitle>
-            </AlertDialogHeader>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="name">Nome</Label>
-             <Input
-                id="name"
-              />
+            <AlertDialogTitle className="text-xl">
+              Adicionar Usuário
+            </AlertDialogTitle>
+          </AlertDialogHeader>
 
-              </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="name">Nome</Label>
+              <Input id="name" />
+            </div>
+
             <div>
               <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={editedEmail}
-                onChange={(e) => setEditedEmail(e.target.value)}
-              />
+              <Input id="email" type="email" />
             </div>
 
- <div>
+            <div>
               <Label htmlFor="telefone">Telefone</Label>
-              <Input
-                id="telefone"
-                value={editedTelefone}
-                onChange={(e) => setEditedTelefone(e.target.value)}
-              />
+              <Input id="telefone" />
             </div>
 
-             <div>
+            <div>
               <Label htmlFor="born">Data de Nascimento</Label>
-              <Input
-                id="born"
-                type="date"
-                value={editedBorn}
-                onChange={(e) => setEditedBorn(e.target.value)}
-              />
+              <Input id="born" type="date" />
             </div>
-<div>
+
+            <div>
               <Label htmlFor="funcao">Função</Label>
-              <Select value={editedFuncao} onValueChange={setEditedFuncao}>
+              <Select>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Selecione a função" />
                 </SelectTrigger>
@@ -516,9 +438,9 @@ export const Usuarios = () => {
               </Select>
             </div>
 
-             <div>
+            <div>
               <Label htmlFor="status">Status</Label>
-              <Select value={editedStatus} onValueChange={setEditedStatus}>
+              <Select>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Selecione o status" />
                 </SelectTrigger>
@@ -530,36 +452,34 @@ export const Usuarios = () => {
             </div>
           </div>
 
-            
-          <Input
-            id="password"
-            type={showPassword ? "text" : "password"}
-            placeholder="Senha"
-            autoComplete="new-password"
-            className="text-black border dark:text-white"
-          />
-          <Button
-            type="button"
-            onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute shadow-none right-4 top-[53px] bg-transparent hover:bg-transparent transform text-gray-500 -translate-y-1/2"
-          >
-            {showPassword ? (
-              <Eye className="w-5 h-5" />
-            ) : (
-              <EyeOff className="w-5 h-5" />
-            )}
-          </Button>
-      </AlertDialogContent>
-    </AlertDialog>
-          <AlertDialogFooter>
-            <AlertDialogCancel
-              className="bg-black text-white"
-              onClick={() => setIsModalAddUserOpen(false)}
+          <div className="relative mt-4">
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              placeholder="Senha"
+              className="text-black border dark:text-white"
+            />
+            <Button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-transparent shadow-none hover:bg-transparent"
             >
+              {showPassword ? (
+                <Eye className="w-5 h-5 text-gray-500" />
+              ) : (
+                <EyeOff className="w-5 h-5 text-gray-500" />
+              )}
+            </Button>
+          </div>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-black text-white">
               Cancelar
             </AlertDialogCancel>
+            <Button className="bg-teal-500 text-white">Salvar</Button>
           </AlertDialogFooter>
-        </AlertDialog>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 };
-
