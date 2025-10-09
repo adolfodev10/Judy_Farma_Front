@@ -8,14 +8,7 @@ import {
   AlertDialogTitle,
 } from "@/components/shadcn/ui/alert-dialog";
 import { Button } from "@/components/shadcn/ui/button";
-import { Card } from "@/components/shadcn/ui/card";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/shadcn/ui/form";
+
 import { Input } from "@/components/shadcn/ui/input";
 import { Label } from "@/components/shadcn/ui/label";
 import SearchInput from "@/components/shadcn/ui/search-input";
@@ -36,8 +29,6 @@ import {
 } from "@/components/shadcn/ui/table";
 import { funcaoRoutes } from "@/modules/services/api/routes/funcao";
 import { userRoutes } from "@/modules/services/api/routes/user";
-import { formSignInSchema, SignUpSchema } from "@/modules/validation/signup";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Eye,
@@ -48,7 +39,6 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -73,7 +63,6 @@ export const Usuarios = () => {
   const [editedTelefone, setEditedTelefone] = useState("");
   const [editedStatus, setEditedStatus] = useState("");
   const [isAddUserOpen, setIsModalAddUserOpen] = useState(false);
-  const [step, setStep] = useState(1);
   const queryClient = useQueryClient();
   const [, setAccountTypes] = useState<{ label: string; value: string }[]>([]);
   const [showPassword, setShowPassword] = useState(false);
@@ -185,67 +174,67 @@ export const Usuarios = () => {
     }
   }, [isSuccess, fetchedAccountTypes]);
 
-  const form = useForm<SignUpSchema>({
-    resolver: zodResolver(formSignInSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      phone_number: "",
-      password: "",
-      funcao_id: "",
-      born: undefined,
-    },
-  });
+  // const form = useForm<SignUpSchema>({
+  //   resolver: zodResolver(formSignInSchema),
+  //   defaultValues: {
+  //     name: "",
+  //     email: "",
+  //     phone_number: "",
+  //     password: "",
+  //     funcao_id: "",
+  //     born: undefined,
+  //   },
+  // });
 
-  const formRef = useRef<HTMLFormElement>(null);
+  // const formRef = useRef<HTMLFormElement>(null);
 
-  const handleConfirm = () => {
-    formRef.current?.requestSubmit();
-  };
+  // const handleConfirm = () => {
+  //   formRef.current?.requestSubmit();
+  // };
 
-  const onSubmit = async (values: SignUpSchema) => {
-    const isValid = await form.trigger();
+  // const onSubmit = async (values: SignUpSchema) => {
+  //   const isValid = await form.trigger();
 
-    if (isValid) {
-      try {
-        const payload = {
-          name: values.name?.trim() || "",
-          email: values.email?.trim() || "",
-          phone_number: values.phone_number?.trim() || "",
-          senha: values.password,
-          avatar: "",
-          born: values.born ? new Date(values.born).toISOString() : undefined,
-          funcao_id: values.funcao_id,
-        };
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await userRoutes.createUser(payload as any);
-        form.reset();
-        toast.success("Usuário Adicionado com sucesso!");
-      } catch (error: any) {
-        if (
-          error.response?.status === 400 &&
-          error.response?.data?.error ===
-            "Email or phone number already registered"
-        ) {
-          toast.error(
-            "Email ou número de telefone já cadastrado. Tente novamente."
-          );
-        } else {
-          toast.error("Erro ao cadastrar usuário. Tente novamente.");
-        }
-        console.error("Erro ao cadastrar usuário: ", error);
-      }
-    } else {
-      toast.error("Erro na validação dos campos obrigatórios.");
-    }
-  };
+  //   if (isValid) {
+  //     try {
+  //       const payload = {
+  //         name: values.name?.trim() || "",
+  //         email: values.email?.trim() || "",
+  //         phone_number: values.phone_number?.trim() || "",
+  //         senha: values.password,
+  //         avatar: "",
+  //         born: values.born ? new Date(values.born).toISOString() : undefined,
+  //         funcao_id: values.funcao_id,
+  //       };
+  //       // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  //       await userRoutes.createUser(payload as any);
+  //       form.reset();
+  //       toast.success("Usuário Adicionado com sucesso!");
+  //     } catch (error: any) {
+  //       if (
+  //         error.response?.status === 400 &&
+  //         error.response?.data?.error ===
+  //           "Email or phone number already registered"
+  //       ) {
+  //         toast.error(
+  //           "Email ou número de telefone já cadastrado. Tente novamente."
+  //         );
+  //       } else {
+  //         toast.error("Erro ao cadastrar usuário. Tente novamente.");
+  //       }
+  //       console.error("Erro ao cadastrar usuário: ", error);
+  //     }
+  //   } else {
+  //     toast.error("Erro na validação dos campos obrigatórios.");
+  //   }
+  // };
 
-  const handleNextStep = async () => {
-    const isValid = await form.trigger(["name", "born"]);
-    if (isValid) setStep(2);
-  };
+  // const handleNextStep = async () => {
+  //   const isValid = await form.trigger(["name", "born"]);
+  //   if (isValid) setStep(2);
+  // };
 
-  const handlePreviousStep = () => setStep(1);
+  // const handlePreviousStep = () => setStep(1);
 
   const getFuncaoIdByName = (name: string) => {
     for (const [id, nome] of funcaoMapRef.current.entries()) {
@@ -547,8 +536,6 @@ export const Usuarios = () => {
             type={showPassword ? "text" : "password"}
             placeholder="Senha"
             autoComplete="new-password"
-            value={form.watch("password")}
-            onChange={(e) => form.setValue("password", e.target.value)}
             className="text-black border dark:text-white"
           />
           <Button
@@ -562,8 +549,17 @@ export const Usuarios = () => {
               <EyeOff className="w-5 h-5" />
             )}
           </Button>
-        </div>
-        </AlertDialogContent>
+      </AlertDialogContent>
     </AlertDialog>
-  )
-}
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              className="bg-black text-white"
+              onClick={() => setIsModalAddUserOpen(false)}
+            >
+              Cancelar
+            </AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialog>
+  );
+};
+
