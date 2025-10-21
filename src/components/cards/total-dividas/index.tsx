@@ -33,7 +33,6 @@ export default function CardTotalDividas() {
     },
   });
 
-
   const chartData = React.useMemo(() => {
     if (!Array.isArray(data?.invoices)) return [];
 
@@ -42,7 +41,7 @@ export default function CardTotalDividas() {
       NAO_PAGAS: 0,
     };
 
-    data?.invoices.forEach((d:any) => {
+    data?.invoices.forEach((d: any) => {
       if (d.approval === "PAGA") counts.PAGAS += 1;
       else counts.NAO_PAGAS += 1;
     });
@@ -62,7 +61,7 @@ export default function CardTotalDividas() {
   }, [data?.invoices]);
 
   const totalDividas = chartData.reduce((acc, curr) => acc + curr.visitors, 0);
-  
+
   return (
     <Card
       className="
@@ -79,9 +78,9 @@ export default function CardTotalDividas() {
         <CardTitle className="text-xl">Dividas na Farmácia</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 pb-0">
-          <ChartContainer
-            config={chartConfig}
-            className="
+        <ChartContainer
+          config={chartConfig}
+          className="
               flex items-center mt-10 
               max-h-[280px] max-w-full
               mx-auto
@@ -90,57 +89,57 @@ export default function CardTotalDividas() {
               md:max-h-[350px]
               lg:max-h-[235px]
             "
-            style={{ width: "100%" }}
-          >
-            <PieChart width={300} height={300}>
-              <ChartTooltip
-                cursor={false}
-                content={<ChartTooltipContent hideLabel />}
-              />
-              <Pie
-                data={chartData}
-                dataKey="visitors"
-                nameKey="divida"
-                innerRadius={60}
-                strokeWidth={5}
-                fill="var(--color-desktop)" // fallback
-              >
-                {chartData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.fill} />
-                ))}
-                <Label
-                  content={({ viewBox }) => {
-                    if (viewBox && "cx" in viewBox && "cy" in viewBox) {
-                      return (
-                        <text
+          style={{ width: "100%" }}
+        >
+          <PieChart width={300} height={300}>
+            <ChartTooltip
+              cursor={false}
+              content={<ChartTooltipContent hideLabel />}
+            />
+            <Pie
+              data={chartData}
+              dataKey="visitors"
+              nameKey="divida"
+              innerRadius={60}
+              strokeWidth={5}
+              fill="var(--color-desktop)" // fallback
+            >
+              {chartData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={entry.fill} />
+              ))}
+              <Label
+                content={({ viewBox }) => {
+                  if (viewBox && "cx" in viewBox && "cy" in viewBox) {
+                    return (
+                      <text
+                        x={viewBox.cx}
+                        y={viewBox.cy}
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                      >
+                        <tspan
                           x={viewBox.cx}
                           y={viewBox.cy}
-                          textAnchor="middle"
-                          dominantBaseline="middle"
+                          className="fill-foreground text-3xl font-bold"
                         >
-                          <tspan
-                            x={viewBox.cx}
-                            y={viewBox.cy}
-                            className="fill-foreground text-3xl font-bold"
-                          >
-                            {totalDividas}
-                          </tspan>
-                          <tspan
-                            x={viewBox.cx}
-                            y={(viewBox.cy || 0) + 24}
-                            className="fill-muted-foreground"
-                          >
-                            {totalDividas <= 0 ? "Dívida" : "Dívidas"}
-                          </tspan>
-                        </text>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-              </Pie>
-            </PieChart>
-          </ChartContainer>
+                          {totalDividas}
+                        </tspan>
+                        <tspan
+                          x={viewBox.cx}
+                          y={(viewBox.cy || 0) + 24}
+                          className="fill-muted-foreground"
+                        >
+                          {totalDividas <= 0 ? "Dívida" : "Dívidas"}
+                        </tspan>
+                      </text>
+                    );
+                  }
+                  return null;
+                }}
+              />
+            </Pie>
+          </PieChart>
+        </ChartContainer>
       </CardContent>
       <CardFooter className="flex-col gap-2 text-sm">
         <div className="flex gap-2 leading-none text-muted-foreground">

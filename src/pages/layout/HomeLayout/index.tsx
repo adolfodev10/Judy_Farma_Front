@@ -11,6 +11,7 @@ import { SideBar } from "@/components/sidebar";
 export const HomeLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = useAuthStore();
+
   const userId = user?.id_user ?? "";
 
   const getUserInfo = useQuery({
