@@ -37,8 +37,8 @@ export const ElementSideBar: React.FC<ElementSideBarProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-32 w-full max-h-max justify-between">
-      <div className="flex flex-col gap-3 w-full text-white font-normal mt-16">
+    <div className="flex flex-col -mt-6 gap-32 w-full max-h-max justify-between">
+      <div className="flex flex-col gap-3 w-full text-white font-normal">
         {menu.map((e) => {
           const isActive = location.pathname === e.path;
 
@@ -47,7 +47,7 @@ export const ElementSideBar: React.FC<ElementSideBarProps> = ({
               key={e.name}
               onClick={() => typeof e.path === "string" && navigate(e.path)}
               className={`${
-                isActive ? "bg-black" : "bg-transparent"
+                isActive ? "bg-teal-500" : "bg-transparent"
               } rounded-lg p-2 hover:bg-[#e5e9ec17] font-extralight flex  ${
                 isHovered ? "gap-5" : "justify-center"
               } w-full text-[16px] cursor-pointer`}

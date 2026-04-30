@@ -1,19 +1,27 @@
 import { api } from "../../axios"
 
 class UserRoutes {
-    async createUser(user: UserToCreate) {
-        const response = await api.post<User>("/user/create", user);
-
-        if (response.status === 200 || response.status === 201) {
-            return Array.isArray(response.data) ? response.data : [];
+    async createUser(userData: {
+         name: string;
+        email: string;
+        senha: string;
+        phone_number?: string;
+        born: Date;
+        funcao_id:string;
+        user_status: "ACTIVO" | "INACTIVO";
+    }) {
+        const payload = {
+             name: userData.name,
+            email: userData.email,
+            senha: userData.senha,
+            phone_number: userData.phone_number,
+            born: userData.born,
+            funcao_id: userData.funcao_id,
+            user_status: userData.user_status,
+            avatar: ""
         }
-
-        if (response.request.status === 400) {
-            return new Error(response.request.response);
-        }
-
-        return [];
-
+        const {data} = await api.post("/user/create", payload);
+        return data;
     }
 
     async getAllUser() {

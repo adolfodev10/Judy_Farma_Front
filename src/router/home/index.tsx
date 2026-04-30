@@ -1,9 +1,8 @@
 import { Auditoria } from "@/app/pages/auditoria";
 import { Backups } from "@/app/pages/backups";
 import { Configuracoes } from "@/app/pages/configuracoes";
-// import { Logs } from "@/app/pages/logs";
 import { Permissoes } from "@/app/pages/permissoes";
-import { RegisterClients } from "@/app/pages/registerClient";
+import { Clientes } from "@/app/pages/registerClient";
 import { Relatorios } from "@/app/pages/relatorios";
 import { Usuarios } from "@/app/pages/usuarios";
 import { Vendas } from "@/app/pages/venda";
@@ -41,7 +40,7 @@ export const HomesRoutes: IRouteProps = {
     },
     {
       path: "/clientes",
-      element: RegisterClients,
+      element: Clientes,
       visibility: "private",
     },
     {
@@ -59,11 +58,6 @@ export const HomesRoutes: IRouteProps = {
       element: Auditoria,
       visibility: "private",
     },
-    // {
-    //   path: "/logs",
-    //   element: Logs,
-    //   visibility: "private",
-    // },
     {
       path: "/backups",
       element: Backups,

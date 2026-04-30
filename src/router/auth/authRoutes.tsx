@@ -4,7 +4,7 @@ import { Politic } from "../../pages/Auth/politic";
 import List from "@/pages/Auth/list";
 import SignUp from "@/app/auth/sign-up";
 import SignIn from "@/app/auth/sign-in";
-import { RegisterClients } from "@/app/pages/registerClient";
+import { Clientes } from "@/app/pages/registerClient";
 
 export const AuthRoutes: IRouteProps = {
   path: "/auth",
@@ -27,8 +27,8 @@ export const AuthRoutes: IRouteProps = {
       visibility: "auth",
     },
     {
-      path: "/auth/registerClient",
-      element: RegisterClients,
+      path: "/auth/clientes",
+      element: Clientes,
       visibility: "auth",
     },
     {

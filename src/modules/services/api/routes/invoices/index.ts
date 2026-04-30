@@ -2,10 +2,10 @@ import { api } from "@/modules/axios";
 
 interface Invoice {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    invoices?:any[];
-    id_invoice:string;
+    invoices?: any[];
+    id_invoice: string;
     client_id: string;
-    product_id: string;
+    product_id?: string;
     price: string;
     date: string;
     approval: "PAGAS" | "NAO_PAGAS";
@@ -19,7 +19,23 @@ class InvoiceRoutes {
     async getAll() {
         const { data } = await api.get<Invoice>("/invoice/getAll");
         return data;
-    }   
+    }
+
+    async getById(client_id: string) {
+        const { data } = await api.get(`/invoice/client/${client_id}`);
+        return data;
+
+    }
+
+    async delete(id: string) {
+        const { data } = await api.delete<Invoice>(`/invoice/delete/${id}`);
+        return data;
+    }
+
+    async update(id: string, invoice: Invoice) {
+        const { data } = await api.put<Invoice>(`/invoice/update/${id}`, invoice);
+        return data;
+    }
 }
 
 export const invoiceRoutes = new InvoiceRoutes();
