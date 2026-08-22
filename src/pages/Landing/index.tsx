@@ -700,11 +700,11 @@ export const Landing = () => {
       <RecentDividasCard dividas={invoices || []} loading={isLoading} />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-        <Card className="border-0 shadow-sm bg-gradient-to-r from-violet-50 to-purple-50">
+        <Card className="border-0 shadow-sm bg-gradient-to-r from-teal-50 to-purple-50">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-violet-100 rounded-lg">
-                <Target className="w-4 h-4 text-violet-600" />
+              <div className="p-2 bg-teal-100 rounded-lg">
+                <Target className="w-4 h-4 text-teal-600" />
               </div>
               <div>
                 <p className="text-xs text-gray-600">Taxa de pagamento</p>

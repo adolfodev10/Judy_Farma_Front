@@ -401,7 +401,7 @@ export const Relatorios = () => {
    if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LoaderCircle className="h-8 w-8 animate-spin text-violet-600" />
+        <LoaderCircle className="h-8 w-8 animate-spin text-teal-600" />
       </div>
     );
   }
@@ -493,17 +493,17 @@ export const Relatorios = () => {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-violet-50">
+        <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-teal-50">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-gray-600">Total de Vendas</p>
-                <p className="text-2xl font-bold text-violet-700">
+                <p className="text-2xl font-bold text-teal-700">
                   {totalVendas}
                 </p>
               </div>
-              <div className="p-2 bg-violet-100 rounded-lg">
-                <ShoppingBag className="w-5 h-5 text-violet-600" />
+              <div className="p-2 bg-teal-100 rounded-lg">
+                <ShoppingBag className="w-5 h-5 text-teal-600" />
               </div>
             </div>
           </CardContent>
@@ -634,7 +634,7 @@ export const Relatorios = () => {
                 placeholder="Pesquisar produtos..."
                 value={searchTerm}
                 onChange={(e: any) => setSearchTerm(e.target.value)}
-                className="pl-10 border-0 shadow-sm bg-white focus-visible:ring-violet-500"
+                className="pl-10 border-0 shadow-sm bg-white focus-visible:ring-teal-500"
               />
             </div>
           </div>
@@ -692,7 +692,7 @@ export const Relatorios = () => {
                       {totalVendas}
                     </p>
                     <p className="text-sm text-gray-600 mt-2">Receita Total</p>
-                    <p className="text-xl font-bold text-violet-700">
+                    <p className="text-xl font-bold text-teal-700">
                       {totalReceita.toLocaleString("pt-PT", {
                         style: "currency",
                         currency: "AOA",

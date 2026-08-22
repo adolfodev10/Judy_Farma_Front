@@ -427,7 +427,7 @@ export const Clientes = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LoaderCircle className="h-8 w-8 animate-spin text-violet-600" />
+        <LoaderCircle className="h-8 w-8 animate-spin text-teal-600" />
       </div>
     );
   }
@@ -452,7 +452,7 @@ export const Clientes = () => {
           </div>
           <Button
             onClick={() => setIsModalOpen(true)}
-            className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white shadow-lg shadow-violet-200"
+            className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white shadow-lg shadow-teal-200"
           >
             <UserPlus className="w-4 h-4 mr-2" />
             Novo Cliente
@@ -460,17 +460,17 @@ export const Clientes = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-violet-50">
+          <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-teal-50">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-gray-600">Total de Clientes</p>
-                  <p className="text-2xl font-bold text-violet-700">
+                  <p className="text-2xl font-bold text-teal-700">
                     {localClients?.length || 0}
                   </p>
                 </div>
-                <div className="p-2 bg-violet-100 rounded-lg">
-                  <Users className="w-5 h-5 text-violet-600" />
+                <div className="p-2 bg-teal-100 rounded-lg">
+                  <Users className="w-5 h-5 text-teal-600" />
                 </div>
               </div>
             </CardContent>
@@ -517,7 +517,7 @@ export const Clientes = () => {
             placeholder="Pesquisar clientes por nome ou telefone..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 border-0 shadow-sm bg-white focus-visible:ring-violet-500"
+            className="pl-10 border-0 shadow-sm bg-white focus-visible:ring-teal-500"
           />
         </div>
 
@@ -558,7 +558,7 @@ export const Clientes = () => {
                     >
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <div className="h-8 w-8 rounded-full bg-gradient-to-br from-violet-500 to-purple-500 flex items-center justify-center text-white text-xs font-medium">
+                          <div className="h-8 w-8 rounded-full bg-gradient-to-br from-teal-500 to-cyan-500 flex items-center justify-center text-white text-xs font-medium">
                             {getInitials(client.name)}
                           </div>
                           <div>
@@ -623,7 +623,7 @@ export const Clientes = () => {
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
             <Card className="w-full max-w-md">
-              <CardHeader className="bg-gradient-to-r from-violet-600 to-purple-600 text-white">
+              <CardHeader className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white">
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-2">
                     <UserPlus className="w-5 h-5" />
@@ -643,13 +643,13 @@ export const Clientes = () => {
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                      <User className="w-4 h-4 text-violet-600" />
+                      <User className="w-4 h-4 text-teal-600" />
                       Nome
                     </label>
                     <Input
                       {...register("name", { required: "Nome é obrigatório" })}
                       placeholder="Digite o nome do cliente"
-                      className="focus-visible:ring-violet-500"
+                      className="focus-visible:ring-teal-500"
                     />
                     {errors.name && (
                       <p className="text-xs text-red-500">
@@ -660,13 +660,13 @@ export const Clientes = () => {
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                      <Phone className="w-4 h-4 text-violet-600" />
+                      <Phone className="w-4 h-4 text-teal-600" />
                       Telefone (Opcional)
                     </label>
                     <Input
                       {...register("telefone")}
                       placeholder="Digite o telefone"
-                      className="focus-visible:ring-violet-500"
+                      className="focus-visible:ring-teal-500"
                     />
                   </div>
 
@@ -680,7 +680,7 @@ export const Clientes = () => {
                     </Button>
                     <Button
                       type="submit"
-                      className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700"
+                      className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700"
                       disabled={createMutation.isPending}
                     >
                       {createMutation.isPending
@@ -893,7 +893,7 @@ export const Clientes = () => {
         {isModalInvoiceOpen && selectedClient && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
             <Card className="w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-              <CardHeader className="bg-gradient-to-r from-violet-600 to-purple-600 text-white sticky top-0 z-10">
+              <CardHeader className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white sticky top-0 z-10">
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-2">
                     <Receipt className="w-5 h-5" />
@@ -913,7 +913,7 @@ export const Clientes = () => {
                 {/* Informações do Cliente */}
                 <div className="mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
                   <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                    <User className="w-4 h-4 text-violet-600" />
+                    <User className="w-4 h-4 text-teal-600" />
                     Informações do Cliente
                   </h3>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -956,7 +956,7 @@ export const Clientes = () => {
 
                 {isLoadingInvoices ? (
                   <div className="flex items-center justify-center py-8">
-                    <LoaderCircle className="h-8 w-8 animate-spin text-violet-600" />
+                    <LoaderCircle className="h-8 w-8 animate-spin text-teal-600" />
                   </div>
                 ) : clientInvoices.length === 0 ? (
                   <div className="text-center py-8">
@@ -1207,7 +1207,7 @@ export const Clientes = () => {
         {selectedInvoice && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
             <Card className="w-full max-w-lg">
-              <CardHeader className="bg-gradient-to-r from-violet-600 to-purple-600 text-white">
+              <CardHeader className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white">
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-2">
                     <FileText className="w-5 h-5" />
@@ -1237,7 +1237,7 @@ export const Clientes = () => {
                   </div>
                   <div>
                     <p className="text-xs text-gray-500">Valor</p>
-                    <p className="text-xl font-bold text-violet-600">
+                    <p className="text-xl font-bold text-teal-600">
                       {new Intl.NumberFormat("pt-AO", {
                         style: "currency",
                         currency: "AOA",
@@ -1273,7 +1273,7 @@ export const Clientes = () => {
                   </Button>
                   <Button
                     onClick={() => handlePrintInvoice(selectedInvoice)}
-                    className="bg-violet-600 hover:bg-violet-700"
+                    className="bg-teal-600 hover:bg-teal-700"
                   >
                     <Printer className="w-4 h-4 mr-2" />
                     Imprimir Comprovante

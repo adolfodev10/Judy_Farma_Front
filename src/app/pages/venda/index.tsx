@@ -690,7 +690,7 @@ const VisualizarFatura = ({
         <div className="sticky top-0 z-10 bg-white border-b px-6 py-4 flex justify-between items-center shadow-sm">
           <DialogHeader className="p-0">
             <DialogTitle className="flex items-center gap-2 text-xl">
-              <FileText className="w-5 h-5 text-violet-600" />
+              <FileText className="w-5 h-5 text-teal-600" />
               Fatura - {faturaData.numero}
             </DialogTitle>
             <DialogDescription>
@@ -713,7 +713,7 @@ const VisualizarFatura = ({
             <Button
               onClick={handlePrint}
               disabled={isPrinting}
-              className="bg-violet-600 hover:bg-violet-700"
+              className="bg-teal-600 hover:bg-teal-700"
             >
               {isPrinting ? (
                 <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
@@ -815,7 +815,7 @@ const VisualizarFatura = ({
               </div>
               <div className="flex justify-between font-bold text-sm mt-2 pt-2 border-t border-black">
                 <span>Valor total a pagar</span>
-                <span className="text-violet-700">
+                <span className="text-teal-700">
                   {formatCurrency(faturaData.totais.totalPagar)}
                 </span>
               </div>
@@ -883,7 +883,7 @@ const HistoricoFaturas = ({
 
   return (
     <Card className="border-0 shadow-lg">
-      <CardHeader className="bg-gradient-to-r from-violet-600 to-purple-600 text-white">
+      <CardHeader className="bg-gradient-to-r from-teal-600 to-emerald-600 text-white">
         <CardTitle className="flex items-center gap-2">
           <History className="w-5 h-5" />
           Histórico de Faturas
@@ -986,7 +986,7 @@ const HistoricoFaturas = ({
                             variant="outline"
                             size="sm"
                             onClick={() => onSelectFatura(fatura)}
-                            className="h-8 bg-violet-50 hover:bg-violet-100"
+                            className="h-8 bg-teal-50 hover:bg-teal-100"
                           >
                             <Printer className="w-3 h-3 mr-1" />
                             Reimprimir
@@ -2297,7 +2297,7 @@ export const Vendas = () => {
 
               <div className="space-y-3">
                 <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-violet-600" />
+                  <CreditCard className="w-4 h-4 text-teal-600" />
                   Pagamento
                 </label>
 
@@ -2382,7 +2382,7 @@ export const Vendas = () => {
                   </div>
                   <div>
                     <div className="text-xs text-gray-600">Total</div>
-                    <div className="font-semibold text-sm text-violet-600">
+                    <div className="font-semibold text-sm text-teal-600">
                       {formatCurrency(totalCartWithIVA)}
                     </div>
                   </div>
@@ -2392,7 +2392,7 @@ export const Vendas = () => {
               <Card className="bg-gradient-to-r from-gray-50 to-gray-100 border-0">
                 <CardContent className="p-3 md:p-4">
                   <h3 className="font-medium text-sm mb-2 flex items-center gap-2">
-                    <Receipt className="w-4 h-4 text-violet-600" />
+                    <Receipt className="w-4 h-4 text-teal-600" />
                     Resumo
                   </h3>
                   <div className="space-y-1 text-sm">
@@ -2407,7 +2407,7 @@ export const Vendas = () => {
                     <div className="border-t pt-2 mt-2">
                       <div className="flex justify-between font-semibold">
                         <span>Total a Pagar</span>
-                        <span className="text-violet-600">{formatCurrency(totalCartWithIVA)}</span>
+                        <span className="text-teal-600">{formatCurrency(totalCartWithIVA)}</span>
                       </div>
                     </div>
                   </div>
@@ -2450,7 +2450,7 @@ export const Vendas = () => {
         <DialogContent className="max-w-5xl min-h-[80vh] max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl">
-              <History className="w-5 h-5 text-violet-600" />
+              <History className="w-5 h-5 text-teal-600" />
               Minhas Faturas
             </DialogTitle>
             <DialogDescription>
@@ -2534,7 +2534,7 @@ export const Vendas = () => {
                 <div className="border-t pt-2 mt-2">
                   <div className="flex justify-between font-semibold">
                     <span>Total a Pagar</span>
-                    <span className="text-violet-600">{formatCurrency(totalCartWithIVA)}</span>
+                    <span className="text-teal-600">{formatCurrency(totalCartWithIVA)}</span>
                   </div>
                 </div>
               </div>
@@ -2570,7 +2570,7 @@ export const Vendas = () => {
               <div className="border-t pt-2">
                 <div className="flex justify-between font-semibold text-base">
                   <span>Saldo Final</span>
-                  <span className="text-violet-700">{formatCurrency(resumoCaixa.saldoFinal)}</span>
+                  <span className="text-teal-700">{formatCurrency(resumoCaixa.saldoFinal)}</span>
                 </div>
               </div>
             </div>
