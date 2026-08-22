@@ -818,10 +818,10 @@ const HistoricoFaturas = ({
       fatura.numero.toLowerCase().includes(searchTerm.toLowerCase()) ||
       fatura.cliente.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (fatura.cliente.nif && fatura.cliente.nif.includes(searchTerm));
-    
+
     const matchesStatus =
       filterStatus === "todos" || fatura.status === filterStatus;
-    
+
     let matchesPeriod = true;
     if (filterPeriod !== "todos") {
       const now = new Date();
@@ -831,7 +831,7 @@ const HistoricoFaturas = ({
       else if (filterPeriod === "semana") matchesPeriod = diffDays <= 7;
       else if (filterPeriod === "mes") matchesPeriod = diffDays <= 30;
     }
-    
+
     return matchesSearch && matchesStatus && matchesPeriod;
   });
 
@@ -1085,6 +1085,11 @@ export const Vendas = () => {
 
     return true;
   };
+
+  useEffect(() => {
+    console.log("Clientes carregados:", clients);
+    console.log("Cliente selecionado:", selectedClient);
+  }, [clients, selectedClient]);
 
   const handleAbrirCaixa = (valorInicial: number) => {
     const userId = user?.user?.id_user || user?.user?.email;
@@ -2111,47 +2116,71 @@ export const Vendas = () => {
                     <Select
                       value={selectedClient?.id || ""}
                       onValueChange={(value) => {
+                        console.log("Valor selecionado:", value);
+                        console.log("Clientes disponíveis:", clients);
+
                         if (value === "new") {
                           setIsNewClient(true);
                           setSelectedClient(null);
-                        } else if (value === "999") {
+                          return;
+                        }
+                        if (value === "999") {
                           setSelectedClient({
                             id: "999",
                             name: "Consumidor Final",
                             telefone: "999999999",
                           });
+                          return;
+                        }
+                        const client = clients.find((c: IClient) => c.id === value);
+                        console.log("Cliente encontrado:", client);
+                        if (client) {
+                          setSelectedClient(client);
+                          console.log("Cliente selecionado:", client.name); // Debug
                         } else {
-                          const client = clients.find((c: IClient) => c.id === value);
-                          if (client) setSelectedClient(client);
+                          console.log("Cliente não encontrado para ID:", value);
                         }
                       }}
                     >
                       <SelectTrigger className="h-10">
                         <SelectValue placeholder="Selecione um Cliente" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="z-50">
                         <div className="p-2">
                           <Input
                             placeholder="Pesquisar cliente..."
                             value={customerSearch}
                             onChange={(e) => setCustomerSearch(e.target.value)}
                             className="h-8"
+                            onClick={(e) => e.stopPropagation()}
                           />
                         </div>
-                        {clients.filter((c: IClient) =>
-                          !customerSearch || c.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
-                          (c.telefone && c.telefone.includes(customerSearch))
-                        ).map((client: IClient) => (
-                          <SelectItem key={client.id} value={client.id}>
-                            <div className="flex items-center gap-2">
-                              <User className="w-4 h-4" />
-                              <span className="text-sm">{client.name}</span>
-                              {client.telefone && (
-                                <span className="text-xs text-gray-500">({client.telefone})</span>
-                              )}
-                            </div>
-                          </SelectItem>
-                        ))}
+                        {clients.length === 0 ? (
+                          <div className="p-4 text-center text-sm text-gray-500">
+                            <User className="w-8 h-8 mx-auto mb-2 text-gray-300" />
+                            Nenhum cliente cadastrado
+                            <br />
+                            <span className="text-xs">Clique em "Novo Cliente" para cadastrar</span>
+                          </div>
+                        ) : (
+                          clients
+                            .filter((c: IClient) =>
+                              !customerSearch ||
+                              c.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
+                              (c.telefone && c.telefone.includes(customerSearch))
+                            )
+                            .map((client: IClient) => (
+                              <SelectItem key={client.id} value={client.id}>
+                                <div className="flex items-center gap-2">
+                                  <User className="w-4 h-4" />
+                                  <span className="text-sm">{client.name}</span>
+                                  {client.telefone && (
+                                    <span className="text-xs text-gray-500">({client.telefone})</span>
+                                  )}
+                                </div>
+                              </SelectItem>
+                            ))
+                          )}
                         <SelectItem value="new" className="text-teal-600 font-medium">
                           <div className="flex items-center gap-2">
                             <PlusCircle className="w-4 h-4" />
