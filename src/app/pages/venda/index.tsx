@@ -1,6 +1,6 @@
+import { Badge, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/shadcn";
 import { Button } from "@/components/shadcn/ui/button";
 import { Input } from "@/components/shadcn/ui/input";
-import SearchInput from "@/components/shadcn/ui/search-input";
 import {
   Select,
   SelectContent,
@@ -8,17 +8,97 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/shadcn/ui/select";
-import { Switch } from "@/components/shadcn/ui/switch";
-import { Table } from "@/components/shadcn/ui/table";
-import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcn/ui/table";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+// import QRCode from "qrcode";
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
+import { AgtDocumento, submitDocumentoToAGT } from "@/modules/services/api/agt";
+import { createFatura } from "@/modules/services/api/fatura";
 import { clientRoutes } from "@/modules/services/api/routes/client";
 import { productRoutes } from "@/modules/services/api/routes/product";
 import { vendaRoutes } from "@/modules/services/api/routes/vendas";
+import { useAuthStore } from "@/modules/services/store/auth-store";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { Trash2Icon } from "lucide-react";
-import { useState } from "react";
+import { pt } from "date-fns/locale";
+import { AlertTriangle, Archive, ArrowRight, BadgePercent, Banknote, Box, Calendar, Check, CreditCard, Download, Eye, FileText, History, LoaderCircle, Lock, MinusCircle, Package, PlusCircle, Printer, Receipt, Search, ShoppingBag, ShoppingCart, Trash2Icon, Unlock, User, Users, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { ConfirmDeleteModal } from "@/components/confirm-delete-modal";
+
+interface CartItem {
+  product: IProduct;
+  quantity: number;
+}
+
+
+
+interface FaturaItem {
+  codigo?: string;
+  descricao: string;
+  quantidade: number;
+  precoUnitario: number;
+  desconto?: number;
+  valor: number;
+  imposto: number;
+  total: number;
+  taxaIVA?: number;
+}
+
+interface Retencao {
+  tipo: string;
+  imposto: string;
+  taxa: number;
+  valor: number;
+}
+
+interface FaturaData {
+  id?: string;
+  numero: string;
+  dataEmissao: Date;
+  dataVencimento?: Date;
+  cliente: {
+    nome: string;
+    nif?: string;
+    endereco?: string;
+    telefone?: string;
+    email?: string;
+    codigoCliente?: string;
+  };
+  empresa: {
+    nome: string;
+    nif: string;
+    endereco: string;
+    telefone: string;
+    email?: string;
+    regimeIVA?: string;
+    codigoEstabelecimento?: string;
+  };
+  itens: FaturaItem[];
+  totais: {
+    semImpostos: number;
+    impostos: number;
+    descontos: number;
+    totalPagar: number;
+  };
+  retencoes?: Retencao[];
+  formaPagamento: string;
+  operador: string;
+  hashFiscal?: string;
+  qrCodeData?: string;
+  status?: "EMITIDA" | "CANCELADA" | "PAGA";
+  statusAGT?: "PENDENTE" | "ENVIADO" | "ERRO";
+  observacoes?: string;
+  descontoInfo?: {
+    tipo: "PERCENTUAL" | "VALOR";
+    valor: number;
+    autorizadoPor?: string;
+    justificativa?: string;
+    dataAutorizacao?: Date;
+  };
+}
+
 
 interface IProduct {
   id_product: string;
@@ -33,6 +113,11 @@ interface IProduct {
   quantity: string;
   methodPayment: "MULTICAIXA_EXPRESS" | "CACHE" | "TPA";
   status: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO" | "VENDENDO";
+  payment_details: {
+    cache: number;
+    tpa: number;
+    total: number;
+  }
 }
 
 interface IClient {
@@ -41,70 +126,1183 @@ interface IClient {
   telefone: string;
 }
 
+const formatCurrency = (value: number): string => {
+  return value?.toLocaleString("pt-PT", {
+    style: "currency",
+    currency: "AOA",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
+
+
+const formatDate = (date: Date): string => {
+  return format(new Date(date), "dd/MM/yyyy - HH:mm", { locale: pt });
+};
+
+
+const EMPRESA_INFO = {
+  nome: "JUDY FARMA - FARMÁCIA (SU), LDA",
+  nif: "5003862524",
+  endereco: "Rua Bairro 6, Nº A, Município dos Mulenvos - LUANDA, ANGOLA",
+  telefone: "+244 931 441 242",
+  email: "judy.farma@judy.ao",
+  regimeIVA: "Regime Normal",
+  codigoEstabelecimento: "001",
+};
+
+const ModalAberturaCaixa = ({
+  open,
+  onClose,
+  onConfirm,
+  operador,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: (valorInicial: number) => void;
+  operador: string;
+}) => {
+  const [valorInicial, setValorInicial] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleConfirm = () => {
+    const valor = parseFloat(valorInicial);
+    setIsLoading(true);
+    setTimeout(() => {
+      onConfirm(valor);
+      setValorInicial("");
+      setIsLoading(false);
+    }, 800);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100 mb-4">
+            <Banknote className="w-6 h-6 text-yellow-600" />
+          </div>
+          <DialogTitle className="text-center text-xl">Abrir Caixa</DialogTitle>
+          <DialogDescription className="text-center">
+            Informe o valor inicial do troco para iniciar o turno de vendas
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">
+              Data de Abertura
+            </label>
+            <Input
+              value={format(new Date(), "dd/MM/yyyy - HH:mm", { locale: pt })}
+              disabled
+              className="bg-gray-50"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">
+              Operador
+            </label>
+            <Input value={operador} disabled className="bg-gray-50" />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">
+              Valor Inicial (Troco) <span className="text-red-500">*</span>
+            </label>
+            <div className="relative">
+              <Input
+                type="text"
+                inputMode="decimal"
+                placeholder="Ex: 50.000,00"
+                value={valorInicial}
+                onChange={(e) => {
+                  const rawValue = e.target.value.replace(/[^\d.,]/g, "");
+                  const normalizedValue = rawValue.replace(/,/g, ".");
+                  const parts = normalizedValue.split(".");
+                  if (parts.length > 2) return;
+                  if (parts[1] && parts[1].length > 2) {
+                    parts[1] = parts[1].substring(0, 2);
+                  }
+                  setValorInicial(parts.join("."));
+                }}
+                className="pl-10"
+                autoFocus
+                disabled
+              />
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">
+                AOA
+              </span>
+            </div>
+            <p className="text-xs text-gray-500">
+              Este valor será usado como troco inicial do caixa
+            </p>
+          </div>
+        </div>
+
+        <div className="flex gap-2 justify-end">
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button
+            onClick={handleConfirm}
+            disabled={isLoading}
+            className="bg-yellow-600 hover:bg-yellow-700"
+          >
+            {isLoading ? (
+              <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
+            ) : (
+              <Check className="w-4 h-4 mr-2" />
+            )}
+            Confirmar Abertura
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+
+const VisualizarFatura = ({
+  open,
+  onClose,
+  faturaData,
+  onPrintComplete,
+}: {
+  open: boolean;
+  onClose: () => void;
+  faturaData: FaturaData;
+  onPrintComplete?: () => void;
+}) => {
+  const faturaRef = useRef<HTMLDivElement>(null);
+  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  const [isPrinting, setIsPrinting] = useState(false);
+  const [qrCodeUrl, setQrCodeUrl] = useState<string>("");
+
+  useEffect(() => {
+    const generateQRCode = async () => {
+      if (!faturaData) return;
+
+      try {
+        const nifEmitente = faturaData.empresa.nif;
+        const nifCliente = faturaData.cliente.nif || "999999999";
+        const numeroFatura = faturaData.numero;
+        const dataEmissao = format(
+          faturaData.dataEmissao,
+          "yyyy-MM-dd HH:mm:ss",
+        );
+        const hashAGT = faturaData.hashFiscal || "";
+        const total = Math.round(faturaData.totais.totalPagar * 100).toString();
+
+        const dadosConcatenados = [
+          faturaData.empresa.nif,
+          faturaData.cliente.nif || "999999999",
+          faturaData.numero,
+          dataEmissao,
+          faturaData.totais.totalPagar.toFixed(2),
+          faturaData.itens
+            .map(
+              (i) =>
+                `${i.codigo || "-"}|${i.quantidade}|${i.precoUnitario}|${i.total}`,
+            )
+            .join(";"),
+        ].join("|");
+
+        const encoder = new TextEncoder();
+        const data = encoder.encode(dadosConcatenados);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashSoftware = hashArray
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+
+        const qrString = `${nifEmitente}*${nifCliente}*${numeroFatura}*${dataEmissao}*${hashAGT}*${total}*${hashSoftware}`;
+
+        // const url = await QrCode.toDataURL(qrString, {
+        //   width: 200,
+        //   margin: 2,
+        // });
+        const url = qrString + ""
+
+        setQrCodeUrl(url);
+      } catch (error) {
+        console.error("Erro ao gerar QR Code:", error);
+      }
+    };
+
+    generateQRCode();
+  }, [faturaData]);
+
+  const generatePDF = async () => {
+    if (!faturaRef.current) return;
+    setIsGeneratingPDF(true);
+    try {
+      const canvas = await html2canvas(faturaRef.current, {
+        scale: 2,
+        backgroundColor: "#ffffff",
+        logging: false,
+      });
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      });
+      const imgWidth = 190;
+      const pageHeight = 277;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, "PNG", 10, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", 10, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      pdf.save(`Fatura_${faturaData.numero}.pdf`);
+      toast.success("PDF gerado com sucesso!");
+    } catch {
+      toast.error("Erro ao gerar PDF!");
+    } finally {
+      setIsGeneratingPDF(false);
+    }
+  };
+
+  const handlePrint = async () => {
+    setIsPrinting(true);
+    try {
+      const printContent = generateThermalPrintContent();
+
+      const iframe = document.createElement("iframe");
+      iframe.style.cssText = "position:absolute;width:0;height:0;border:none;";
+      document.body.appendChild(iframe);
+
+      const iframeDoc = iframe.contentWindow?.document;
+      if (iframeDoc) {
+        iframeDoc.open();
+        iframeDoc.write(printContent);
+        iframeDoc.close();
+
+        setTimeout(() => {
+
+          iframe.contentWindow?.focus();
+          iframe.contentWindow?.print();
+
+          setTimeout(() => {
+            document.body.removeChild(iframe);
+            setIsPrinting(false);
+            onPrintComplete?.();
+            toast.success("Fatura enviada para impressão!");
+          }, 1000);
+        }, 500)
+      }
+    } catch {
+      toast.error("Erro ao imprimir fatura!");
+      setIsPrinting(false);
+    }
+  };
+
+  const generateThermalPrintContent = () => {
+    const qrCodeHtml = qrCodeUrl
+      ? `<div style="text-align:center; margin:10px 0;">
+        <img src="${qrCodeUrl}" style="width:120px; height:120px;" alt="QR Code" />
+        <p style="font-size:8px;">QR Code Fiscal - AGT</p>
+      </div>`
+      : "";
+
+    const hashFiscalHtml = faturaData.hashFiscal
+      ? `<div style="text-align:center; font-size:7px; word-break:break-all; margin:5px 0;">
+        <strong>Hash:</strong> ${faturaData.hashFiscal}
+      </div>`
+      : "";
+
+    const itensHtml = faturaData.itens.map((item) => {
+      const descricao = item.descricao.length > 20
+        ? item.descricao.substring(0, 18) + ".."
+        : item.descricao;
+
+      return `
+      <tr>
+        <td style="text-align:left; font-size:10px;">${descricao}</td>
+        <td style="text-align:center; font-size:10px;">${item.quantidade}</td>
+        <td style="text-align:right; font-size:10px;">${formatCurrency(item.precoUnitario)}</td>
+        <td style="text-align:right; font-size:10px;">${formatCurrency(item.total)}</td>
+      </tr>
+    `;
+    }).join("");
+
+    return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Fatura - ${faturaData.numero}</title>
+  <style>
+    @page {
+      size: 80mm auto;
+      margin: 0;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Courier New', 'Consolas', monospace;
+      font-size: 9px;
+      width: 80mm;
+      padding: 5mm;
+      background: white;
+      color: #000;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 5mm;
+      border-bottom: 1px dashed #000;
+      padding-bottom: 3mm;
+    }
+    
+    .company-name {
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    
+    .company-info {
+      font-size: 8px;
+      line-height: 1.3;
+    }
+    
+    .divider {
+      border-top: 1px dashed #000;
+      margin: 3mm 0;
+    }
+    
+    .divider-double {
+      border-top: 2px solid #000;
+      margin: 3mm 0;
+    }
+    
+    .section-title {
+      font-weight: bold;
+      font-size: 10px;
+      text-align: center;
+      margin: 3mm 0;
+    }
+    
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      margin: 1mm 0;
+    }
+    
+    .label {
+      font-weight: bold;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 3mm 0;
+    }
+    
+    th {
+      font-size: 8px;
+      font-weight: bold;
+      border-bottom: 1px solid #000;
+      padding: 1mm 0;
+      text-align: left;
+    }
+    
+    td {
+      font-size: 9px;
+      padding: 1mm 0;
+      border-bottom: 1px dotted #ccc;
+    }
+    
+    .totals {
+      margin: 3mm 0;
+    }
+    
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      margin: 1mm 0;
+    }
+    
+    .total-final {
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 2mm;
+    }
+    
+    .footer {
+      text-align: center;
+      font-size: 8px;
+      margin-top: 5mm;
+      border-top: 1px dashed #000;
+      padding-top: 3mm;
+    }
+    
+    .agt-info {
+      text-align: center;
+      font-size: 7px;
+      margin: 3mm 0;
+      padding: 2mm;
+      border: 1px solid #ccc;
+    }
+    
+    @media print {
+      body {
+        width: 80mm;
+        padding: 2mm;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- CABEÇALHO -->
+  <div class="header">
+    <div class="company-name">${faturaData.empresa.nome}</div>
+    <div class="company-info">
+      ${faturaData.empresa.endereco}<br>
+      Tel: ${faturaData.empresa.telefone}<br>
+      NIF: ${faturaData.empresa.nif}
+    </div>
+  </div>
+
+  <!-- TIPO DE DOCUMENTO -->
+  <div class="section-title">FACTURA RECIBO</div>
+  
+  <div class="divider-double"></div>
+
+  <!-- DADOS DA FATURA -->
+  <div class="info-row">
+    <span class="label">Fatura nº:</span>
+    <span>${faturaData.numero}</span>
+  </div>
+  <div class="info-row">
+    <span class="label">Data:</span>
+    <span>${formatDate(faturaData.dataEmissao)}</span>
+  </div>
+  
+  <div class="divider"></div>
+
+  <!-- DADOS DO CLIENTE -->
+  <div class="info-row">
+    <span class="label">Cliente:</span>
+    <span>${faturaData.cliente.nome}</span>
+  </div>
+  ${faturaData.cliente.nif ? `
+  <div class="info-row">
+    <span class="label">NIF:</span>
+    <span>${faturaData.cliente.nif}</span>
+  </div>
+  ` : ''}
+
+  <div class="divider-double"></div>
+
+  <!-- ITENS -->
+  <table>
+    <thead>
+      <tr>
+        <th style="width:40%;">Descrição</th>
+        <th style="width:10%;text-align:center;">Qtd</th>
+        <th style="width:25%;text-align:right;">Preço</th>
+        <th style="width:25%;text-align:right;">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${itensHtml}
+    </tbody>
+  </table>
+
+  <div class="divider-double"></div>
+
+  <!-- TOTAIS -->
+  <div class="totals">
+    <div class="total-row">
+      <span>Subtotal (sem IVA):</span>
+      <span>${formatCurrency(faturaData.totais.semImpostos)}</span>
+    </div>
+    <div class="total-row">
+      <span>IVA (14%):</span>
+      <span>${formatCurrency(faturaData.totais.impostos)}</span>
+    </div>
+    <div class="total-row total-final">
+      <span>TOTAL:</span>
+      <span>${formatCurrency(faturaData.totais.totalPagar)}</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PAGAMENTO -->
+  <div class="info-row">
+    <span class="label">Pagamento:</span>
+    <span>${faturaData.formaPagamento}</span>
+  </div>
+  <div class="info-row">
+    <span class="label">Operador:</span>
+    <span>${faturaData.operador}</span>
+  </div>
+
+  ${hashFiscalHtml}
+
+  ${qrCodeUrl ? `
+  <div class="divider"></div>
+  <div style="text-align:center;">
+    ${qrCodeHtml}
+  </div>
+  ` : ''}
+
+  <!-- RODAPÉ -->
+  <div class="footer">
+    <div>Obrigado pela preferência!</div>
+    <div>Volte sempre</div>
+    <div style="margin-top:2mm; font-size:7px;">
+      Documento processado por computador<br>
+      Válido para efeitos fiscais
+    </div>
+  </div>
+
+  <!-- ESPAÇO PARA CORTE -->
+  <div style="height: 10mm;"></div>
+</body>
+</html>`;
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 bg-gray-100">
+        <div className="sticky top-0 z-10 bg-white border-b px-6 py-4 flex justify-between items-center shadow-sm">
+          <DialogHeader className="p-0">
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <FileText className="w-5 h-5 text-violet-600" />
+              Fatura - {faturaData.numero}
+            </DialogTitle>
+            <DialogDescription>
+              Documento fiscal válido conforme legislação angolana
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex gap-2">
+            <Button
+              onClick={generatePDF}
+              disabled={isGeneratingPDF}
+              className="bg-green-600 hover:bg-green-700"
+            >
+              {isGeneratingPDF ? (
+                <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4 mr-2" />
+              )}
+              PDF
+            </Button>
+            <Button
+              onClick={handlePrint}
+              disabled={isPrinting}
+              className="bg-violet-600 hover:bg-violet-700"
+            >
+              {isPrinting ? (
+                <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Printer className="w-4 h-4 mr-2" />
+              )}
+              Imprimir
+            </Button>
+            <Button variant="outline" onClick={onClose}>
+              <X className="w-4 h-4 mr-2" />
+              Fechar
+            </Button>
+          </div>
+        </div>
+
+        <div
+          ref={faturaRef}
+          className="p-8 bg-white m-6 shadow-lg rounded-lg"
+          style={{ fontFamily: "'Courier New', monospace", fontSize: "11px" }}
+        >
+          <div className="text-center mb-5">
+            <div className="font-bold text-base">{faturaData.empresa.nome}</div>
+            <div className="text-xs">{faturaData.empresa.endereco}</div>
+            <div className="text-xs">
+              Contacto: {faturaData.empresa.telefone}
+            </div>
+            <div className="text-xs">NIF: {faturaData.empresa.nif}</div>
+          </div>
+
+          <div className="flex gap-3 mb-4">
+            <div className="border border-black p-2 flex-1">
+              <span className="font-bold">Factura nº</span> {faturaData.numero}
+            </div>
+            <div className="border border-black p-2 flex-1">
+              <span className="font-bold">Data de emissão:</span>{" "}
+              {formatDate(faturaData.dataEmissao)}
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse border border-black text-xs">
+              <thead>
+                <tr className="bg-gray-100">
+                  <th className="border border-black p-1 text-left">Código</th>
+                  <th className="border border-black p-1 text-left">
+                    Descrição
+                  </th>
+                  <th className="border border-black p-1 text-center">Qt</th>
+                  <th className="border border-black p-1 text-right">
+                    Preço Unit
+                  </th>
+                  <th className="border border-black p-1 text-right">Valor</th>
+                  <th className="border border-black p-1 text-right">IVA</th>
+                  <th className="border border-black p-1 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {faturaData.itens.map((item, idx) => (
+                  <tr key={idx}>
+                    <td className="border border-black p-1">
+                      {item.codigo || "-"}
+                    </td>
+                    <td className="border border-black p-1">
+                      {item.descricao}
+                    </td>
+                    <td className="border border-black p-1 text-center">
+                      {item.quantidade}
+                    </td>
+                    <td className="border border-black p-1 text-right">
+                      {formatCurrency(item.precoUnitario)}
+                    </td>
+                    <td className="border border-black p-1 text-right">
+                      {formatCurrency(item.valor)}
+                    </td>
+                    <td className="border border-black p-1 text-right">
+                      {formatCurrency(item.imposto)}
+                    </td>
+                    <td className="border border-black p-1 text-right font-medium">
+                      {formatCurrency(item.total)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="mt-5">
+            <div className="font-bold text-xs mb-1">
+              Totais do documento (valores em kwanzas)
+            </div>
+            <div className="border border-black p-3">
+              <div className="flex justify-between text-xs">
+                <span>Totais sem impostos</span>
+                <span>{formatCurrency(faturaData.totais.semImpostos)}</span>
+              </div>
+              <div className="flex justify-between text-xs mt-1">
+                <span>Valor de impostos</span>
+                <span>{formatCurrency(faturaData.totais.impostos)}</span>
+              </div>
+              <div className="flex justify-between font-bold text-sm mt-2 pt-2 border-t border-black">
+                <span>Valor total a pagar</span>
+                <span className="text-violet-700">
+                  {formatCurrency(faturaData.totais.totalPagar)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-3 text-xs">
+            <div>Forma de Pagamento: {faturaData.formaPagamento}</div>
+            <div>Operador: {faturaData.operador}</div>
+          </div>
+
+          {qrCodeUrl && (
+            <div className="flex flex-col items-center mt-6 border rounded-lg p-4 bg-gray-50">
+              <p className="text-xs text-gray-500 mb-2 font-medium">
+                QR Code Fiscal - AGT
+              </p>
+              <img src={qrCodeUrl} alt="QR Code Fiscal" className="w-36 h-36" />
+              <p className="text-[10px] text-gray-400 mt-2 text-center">
+                Digitalize para validar a autenticidade da fatura
+              </p>
+            </div>
+          )}
+
+          <div className="mt-5 pt-3 border-t border-dashed text-center text-xs text-gray-600">
+            <div>Obrigado pela preferência! Volte sempre.</div>
+            <div className="mt-1">
+              Documento processado por computador - Fatura válida para efeitos
+              fiscais
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+
+const HistoricoFaturas = ({
+  onSelectFatura,
+  operadorNome,
+}: {
+  onSelectFatura: (fatura: FaturaData) => void;
+  operadorNome: string;
+}) => {
+  const [faturas, setFaturas] = useState<FaturaData[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterStatus, setFilterStatus] = useState<string>("todos");
+
+  useEffect(() => {
+    const savedInvoices = JSON.parse(localStorage.getItem("invoices") || "[]");
+    const minhasFaturas = savedInvoices.filter(
+      (f: FaturaData) => f.operador === operadorNome,
+    );
+    setFaturas(minhasFaturas);
+  }, [operadorNome]);
+
+  const filteredFaturas = faturas.filter((fatura) => {
+    const matchesSearch =
+      fatura.numero.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      fatura.cliente.nome.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus =
+      filterStatus === "todos" || fatura.status === filterStatus;
+    return matchesSearch && matchesStatus;
+  });
+
+  return (
+    <Card className="border-0 shadow-lg">
+      <CardHeader className="bg-gradient-to-r from-violet-600 to-purple-600 text-white">
+        <CardTitle className="flex items-center gap-2">
+          <History className="w-5 h-5" />
+          Histórico de Faturas
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="p-6">
+        <div className="space-y-4">
+          <div className="flex gap-4">
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Input
+                placeholder="Pesquisar por número ou cliente..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <SelectTrigger className="w-40">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todos">Todos</SelectItem>
+                <SelectItem value="EMITIDA">Emitidas</SelectItem>
+                <SelectItem value="PAGA">Pagas</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex items-center gap-2 text-sm text-gray-500">
+            <User className="w-4 h-4" />
+            <span>
+              Operador: <strong>{operadorNome}</strong>
+            </span>
+            <Badge variant="outline" className="ml-2">
+              {faturas.length} fatura(s)
+            </Badge>
+          </div>
+
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nº Fatura</TableHead>
+                  <TableHead>Data</TableHead>
+                  <TableHead>Cliente</TableHead>
+                  <TableHead>NIF</TableHead>
+                  <TableHead className="text-right">Total</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Ações</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredFaturas.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={7}
+                      className="text-center py-8 text-gray-500"
+                    >
+                      Nenhuma fatura encontrada
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredFaturas.map((fatura) => (
+                    <TableRow key={fatura.numero} className="hover:bg-gray-50">
+                      <TableCell className="font-mono font-medium">
+                        {fatura.numero}
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {formatDate(fatura.dataEmissao)}
+                      </TableCell>
+                      <TableCell>{fatura.cliente.nome}</TableCell>
+                      <TableCell>{fatura.cliente.nif || "---"}</TableCell>
+                      <TableCell className="text-right font-medium">
+                        {formatCurrency(fatura.totais.totalPagar)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          className={
+                            fatura.status === "EMITIDA"
+                              ? "bg-blue-100 text-blue-700"
+                              : "bg-green-100 text-green-700"
+                          }
+                        >
+                          {fatura.status || "EMITIDA"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => onSelectFatura(fatura)}
+                            className="h-8"
+                          >
+                            <Eye className="w-3 h-3 mr-1" />
+                            Visualizar
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => onSelectFatura(fatura)}
+                            className="h-8 bg-violet-50 hover:bg-violet-100"
+                          >
+                            <Printer className="w-3 h-3 mr-1" />
+                            Reimprimir
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 export const Vendas = () => {
+  const user = useAuthStore();
   const queryClient = useQueryClient();
+
+  const [discountReason, setDiscountReason] = useState("");
+
+  const MAX_DISCOUNT_PERCENT_OPERATOR = 10;
+  const MAX_DISCOUNT_PERCENT_MANAGER = 50;
+  const MAX_DISCOUNT_VALUE_OPERATOR = 5000;
+  const MAX_DISCOUNT_VALUE_MANAGER = 50000;
+
+  const [discountType, setDiscountType] = useState<"PERCENTUAL" | "VALOR">("PERCENTUAL");
+  const [discountValue, setDiscountValue] = useState<number>(0);
+  const [applyDiscount, setApplyDiscount] = useState(false);
+
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+
+  const [caixaAberto, setCaixaAberto] = useState(false);
+  const [showCaixaModal, setShowCaixaModal] = useState(false);
+  const [showFecharCaixaModal, setShowFecharCaixaModal] = useState(false);
+  const [resumoCaixa, setResumoCaixa] = useState({
+    valorInicial: 0,
+    totalVendas: 0,
+    totalCache: 0,
+    totalTPA: 0,
+    totalMisto: 0,
+    totalFaturas: 0,
+    saldoFinal: 0,
+  });
+
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState<IClient | null>(null);
+  const [historicoOpen, setHistoricoOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<IProduct | null>(null);
-  const [isPrinting, setIsPrinting] = useState(false);
-  const [selectedProducts, setSelectedProducts] = useState<IProduct[]>([]);
-  const [saleQuantities, setSaleQuantities] = useState<Record<string, number>>(
-    {}
-  );
-  const [pendingSale, setPendingSale] = useState<{
-    product: IProduct;
-    quantity: number;
-    cliente: IClient;
-  } | null>(null);
+  const [productQuantity, setProductQuantity] = useState<number>(1);
+  const [visualizerOpen, setVisualizerOpen] = useState(false);
 
-  const { data: clients } = useQuery({
+
+  const [paymentSplits, setPaymentSplits] = useState({ CACHE: 0, TPA: 0 });
+  const [isNewClient, setIsNewClient] = useState(false);
+  const [newClientData, setNewClientData] = useState({ name: "" });
+  const [customerSearch, setCustomerSearch] = useState("");
+  const [currentFaturaData, setCurrentFaturaData] = useState<FaturaData | null>(null);
+
+
+  const [productToDelete, setProductToDelete] = useState<IProduct | null>(null);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+
+  const { data: clients = [] } = useQuery({
     queryKey: ["clients"],
-    queryFn: async () => {
-      const response = await clientRoutes.getAll();
-      return response;
-    },
+    queryFn: async () => await clientRoutes.getAll(),
   });
 
-  const { data: methodPayment } = useQuery({
-    queryKey: ["methodPayment"],
-    queryFn: async () => {
-      const response = await productRoutes.getAll();
-      return response;
-    },
-  });
-
-  const { data: products } = useQuery({
+  const { data: products = [], isLoading: loadingProducts } = useQuery({
     queryKey: ["produtos-vendidos"],
-    queryFn: async () => {
-      const response = await productRoutes.getAll();
-      return response;
-    },
+    queryFn: async () => await productRoutes.getAll(),
   });
 
-  const toggleProduct = (p: IProduct, checked: boolean) => {
-    setSelectedProducts((prev) =>
-      checked ? [...prev, p] : prev.filter((x) => x.id_product !== p.id_product)
+  const checkDiscountLimits = () => {
+    const userRole = user?.user?.id_funcao || "OPERADOR";
+    const isManager = userRole === "GERENTE" || userRole === "ADMINISTRADOR";
+
+
+    if (discountType === "PERCENTUAL") {
+      const maxPercent = isManager ? MAX_DISCOUNT_PERCENT_MANAGER : MAX_DISCOUNT_PERCENT_OPERATOR;
+      if (discountValue > maxPercent) {
+        toast.error(`Desconto máximo permitido para ${userRole}: ${maxPercent}%`);
+        return false;
+      }
+    } else {
+      const maxValue = isManager ? MAX_DISCOUNT_VALUE_MANAGER : MAX_DISCOUNT_VALUE_OPERATOR;
+      if (discountValue > maxValue) {
+        toast.error(`Desconto máximo permitido para ${userRole}: ${formatCurrency(maxValue)}`);
+        return false;
+      }
+    }
+
+    if (discountType === "PERCENTUAL" && discountValue > 5) {
+      if (!discountReason) {
+        toast.error("Justificativa obrigatória para descontos acima de 5%");
+        return false;
+      }
+    }
+
+    return true;
+  };
+
+  const handleAbrirCaixa = (valorInicial: number) => {
+    const userId = user?.user?.id_user || user?.user?.email;
+    const dataHoje = new Date()?.toLocaleDateString("pt-PT");
+    const caixaKey = `caixa-${userId}-${dataHoje}`;
+
+    const caixaData = {
+      aberto: true,
+      valorInicial,
+      dataAbertura: new Date().toISOString(),
+      operador: user?.user?.name || user?.user?.email || "Desconhecido",
+      vendas: [],
+    };
+
+    localStorage.setItem(caixaKey, JSON.stringify(caixaData));
+    setCaixaAberto(true);
+    setShowCaixaModal(false);
+    toast.success("Caixa aberto com sucesso! Pode começar a vender.");
+  };
+
+
+
+  const addToCart = (product?: IProduct) => {
+    const productToAdd = product || selectedProduct;
+    if (!productToAdd) {
+      toast.error("Selecione um produto!");
+      return;
+    }
+    if (productQuantity < 1) {
+      toast.error("A quantidade deve ser pelo menos 1!");
+      return;
+    }
+    if (productQuantity > Number(productToAdd.quantity)) {
+      toast.error(`Estoque insuficiente! Disponível: ${productToAdd.quantity}`);
+      return;
+    }
+
+    const existingItem = cartItems.find(
+      (item) => item.product.id_product === productToAdd.id_product
+    );
+    if (existingItem) {
+      const newQuantity = existingItem.quantity + productQuantity;
+      if (newQuantity > Number(productToAdd.quantity)) {
+        toast.error(`Estoque insuficiente! Disponível: ${productToAdd.quantity}`);
+        return;
+      }
+      setCartItems(
+        cartItems.map((item) =>
+          item.product.id_product === productToAdd.id_product
+            ? { ...item, quantity: newQuantity }
+            : item
+        )
+      );
+    } else {
+      setCartItems([...cartItems, { product: productToAdd, quantity: productQuantity }]);
+    }
+
+    toast.success(`${productToAdd.name_product} adicionado ao carrinho!`);
+    setSelectedProduct(null);
+    setProductQuantity(1);
+  };
+
+  const removeFromCart = (productId: string) => {
+    setCartItems(cartItems.filter((item) => item.product.id_product !== productId));
+  };
+
+  const updateCartQuantity = (productId: string, newQuantity: number) => {
+    const item = cartItems.find((item) => item.product.id_product === productId);
+    if (!item) return;
+    if (newQuantity < 1) {
+      removeFromCart(productId);
+      return;
+    }
+    if (newQuantity > Number(item.product.quantity)) {
+      toast.error(`Estoque insuficiente! Disponível: ${item.product.quantity}`);
+      return;
+    }
+    setCartItems(
+      cartItems.map((item) =>
+        item.product.id_product === productId
+          ? { ...item, quantity: newQuantity }
+          : item
+      )
+    );
+  };
+
+  const clearCart = () => {
+    setCartItems([]);
+    setSelectedProduct(null);
+    setProductQuantity(1);
+  };
+
+
+  const handleFecharCaixa = () => {
+    const userId = user?.user?.id_user || user?.user?.email;
+    const dataHoje = new Date()?.toLocaleDateString("pt-PT");
+    const caixaKey = `caixa-${userId}-${dataHoje}`;
+
+    const caixaData = JSON.parse(localStorage.getItem(caixaKey) || "{}");
+    caixaData.aberto = false;
+    caixaData.dataFechamento = new Date().toISOString();
+    caixaData.resumoFinal = resumoCaixa;
+    localStorage.setItem(caixaKey, JSON.stringify(caixaData));
+
+    setCaixaAberto(false);
+    setShowFecharCaixaModal(false);
+    toast.success("Caixa fechado com sucesso! Até a próxima.");
+  };
+
+
+  const prepararFechamentoCaixa = () => {
+    const userId = user?.user?.id_user || user?.user?.email;
+    const dataHoje = new Date()?.toLocaleDateString("pt-PT");
+    const caixaKey = `caixa-${userId}-${dataHoje}`;
+    const caixaData = localStorage.getItem(caixaKey || "{}");
+
+    const savedInvoices = JSON.parse(localStorage.getItem("invoices") || "[]");
+    const minhasFaturas = savedInvoices.filter(
+      (f: FaturaData) => f.operador === (user?.user?.name || "Operador"),
     );
 
-    setSaleQuantities((prev) => ({
-      ...prev,
-      [p.id_product]: prev[p.id_product] || 1,
-    }));
+    const totalVendas = minhasFaturas.reduce(
+      (sum: number, f: FaturaData) => sum + f.totais.totalPagar,
+      0,
+    );
+    let totalNumerario = minhasFaturas
+      .filter(
+        (f: FaturaData) =>
+          f.formaPagamento.includes("Numerário") &&
+          !f.formaPagamento.includes("TPA"),
+      )
+      .reduce((sum: number, f: FaturaData) => sum + f.totais.totalPagar, 0);
+    let totalTPA = minhasFaturas
+      .filter((f: FaturaData) => f.formaPagamento.includes("TPA"))
+      .reduce((sum: number, f: FaturaData) => sum + f.totais.totalPagar, 0);
+
+    const faturasMistas = minhasFaturas.filter((f: FaturaData) =>
+      f.formaPagamento.includes("+"),
+    );
+    faturasMistas.forEach((f: FaturaData) => {
+      const matchNumerario = f.formaPagamento.match(/Numerário:\s*([\d.,]+)\s*AOA/);
+      const matchTPA = f.formaPagamento.match(/TPA:\s*([\d.,]+)\s*AOA/);
+
+      if (matchNumerario) {
+        const valorNumerario = parseFloat(
+          matchNumerario[1].replace(/\./g, "").replace(/,/g, "."),
+        );
+        totalNumerario += valorNumerario;
+      }
+
+      if (matchTPA) {
+        const valorTPA = parseFloat(
+          matchTPA[1].replace(/\./g, "").replace(/,/g, "."),
+        );
+        totalTPA += valorTPA;
+      }
+    });
+
+    setResumoCaixa({
+      valorInicial: caixaData ? JSON.parse(caixaData).valorInicial : 0,
+      totalVendas,
+      totalCache: totalNumerario,
+      totalTPA,
+      totalMisto: faturasMistas.length,
+      totalFaturas: minhasFaturas.length,
+      saldoFinal: (caixaData ? JSON.parse(caixaData).valorInicial : 0) + totalVendas,
+    });
+    setShowFecharCaixaModal(true);
   };
 
-  const handleQuantityChange = (id: string, qty: number) => {
-    setSaleQuantities((prev) => ({ ...prev, [id]: qty }));
+  const handleDeleteClick = (product: IProduct) => {
+    const isExpired = new Date(product.date_validate as any) < new Date();
+    setProductToDelete({
+      id_product: product.id_product,
+      name_product: product.name_product,
+      price: product.price,
+      quantity: product.quantity,
+      date_validate: product.date_validate,
+      description: product.description || "Sem Descrição",
+      status: isExpired ? "EXPIRADO" : "NAO_VENDIDO",
+      logo: product.logo,
+      created_at: product.created_at,
+      methodPayment: product.methodPayment,
+      payment_details: {
+        cache: product.payment_details.cache,
+        tpa: product.payment_details.tpa,
+        total: product.payment_details.total
+      }
+    });
+    setDeleteModalOpen(true);
   };
 
-  const deleteProduct = async (id: string) => {
+  const confirmDeleteProduct = async () => {
+    if (!productToDelete) return;
     try {
-      await productRoutes.deleteProduct(id);
-      toast.success("Produto excluído com sucesso!");
-      queryClient.invalidateQueries();
-    } catch {
-      toast.error("Erro ao excluir produto!");
+      await productRoutes.deleteProduct(productToDelete.id_product);
+      toast.success("Produto excluído com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ["produtos-vendidos"] });
+    } catch (error) {
+      toast.error("Erro ao eliminar produto!");
+      throw error;
     }
+  };
+
+  const getFormaPagamento = (): string => {
+    const temNumerario = (paymentSplits.CACHE || 0) > 0;
+    const temTPA = (paymentSplits.TPA || 0) > 0;
+    if (temNumerario && temTPA) return "MISTO";
+    if (temNumerario) return "CACHE";
+    if (temTPA) return "TPA";
+    return "Não definido";
   };
 
   const getNextInvoiceNumber = () => {
@@ -120,649 +1318,1290 @@ export const Vendas = () => {
     return String(next).padStart(3, "0");
   };
 
-  const handleSell = async (v: IProduct) => {
-    for (let p of selectedProducts) {
-      const qty = saleQuantities[p.id_product] || 0;
-      const available = Number(p.quantity);
-      if (qty < 1 || qty > available)
-        return toast.error("Quantidade inválida ou insuficiente!");
-    }
-    for (let p of selectedProducts) {
-      const qty = saleQuantities[p.id_product] || 0;
-      const newQ = (Number(p.quantity) - qty).toString();
+  const generateFaturaData = (cliente: IClient): FaturaData => {
+    const invoiceNumber = getNextInvoiceNumber();
+    const clienteInfo = cliente || {
+      id_client: "999",
+      name: "Consumidor Final",
+      nif: "999999999",
+      endereco: "Não informado",
+    };
 
-      await productRoutes.updateProduct(p.id_product, {
-        ...p,
-        quantity: newQ,
-        status:
-          newQ === "0"
-            ? "VENDIDO"
-            : Number(p.quantity) === Number(newQ)
-            ? p.status
-            : "VENDENDO",
-        description: p.description ?? "Sem Descrição",
-        created_at:
-          p.created_at instanceof Date
-            ? p.created_at.toISOString()
-            : p.created_at,
-        updated_at: p.updated_at ?? new Date().toISOString(),
-      });
+    let totalDesconto = 0;
 
-      await productRoutes.createProduct({
-        id_product: v.id_product ?? "",
-        name_product: v.name_product,
-        date_validate: v.date_validate,
-        price: v.price,
-        description: v.description ?? "Sem Descrição",
-        quantity: newQ,
-        status: Number(v.quantity) === 0 ? "VENDIDO" : "NAO_VENDIDO",
-        date_venda: v.date_venda ?? new Date() ?? undefined,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      });
+    const itens: FaturaItem[] = cartItems.map((item) => {
+      const precoUnitario = parseFloat(item.product.price || "0");
+      const valor = precoUnitario * item.quantity;
 
-      await vendaRoutes.createVenda({
-        id: v.id_product ?? "",
-        name_product: v.name_product,
-        description: v.description ?? "Sem Descrição",
-        methodPayment: v.methodPayment ? "CACHE" : "TPA",
-        date_validate: v.date_validate,
-        price: v.price,
-        quantity: newQ,
-        status: Number(v.quantity) === 0 ? "NAO_VENDIDO" : "VENDIDO",
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        date_venda: v.date_venda ?? new Date(),
-      });
-    }
-    queryClient.invalidateQueries();
-    setIsModalOpen(false);
-    toast.success("Fatura gerada com sucesso e estoque atualizado!");
-    setIsPrinting(false);
-    setSelectedProducts([]);
+      let descontoItem = 0;
+      if (applyDiscount && discountValue > 0) {
+        if (discountType === "PERCENTUAL") {
+          descontoItem = valor * (discountValue / 100);
+        }
+        else {
+          const totalSemDesconto = cartItems.reduce((sum, i) =>
+            sum + parseFloat(i.product.price || "0") * i.quantity, 0);
+          descontoItem = (valor / totalSemDesconto) * discountValue;
+        }
+      }
+      totalDesconto += descontoItem;
+
+      const valorComDesconto = valor - descontoItem;
+      const imposto = valorComDesconto * 0.14;
+      return {
+        codigo: item.product.id_product?.substring(0, 10) || "-",
+        descricao: item.product.name_product || "Produto sem descrição",
+        quantidade: item.quantity,
+        precoUnitario,
+        desconto: descontoItem,
+        valor: valorComDesconto,
+        imposto,
+        total: valorComDesconto + imposto,
+        taxaIVA: 14,
+      };
+    });
+
+    const semImpostos = itens.reduce((sum, item) => sum + item.valor, 0);
+    const impostos = itens.reduce((sum, item) => sum + item.imposto, 0);
+    const formaPagamento = getFormaPagamento();
+
+    return {
+      id: Date.now().toString(),
+      numero: `FR ${invoiceNumber}`,
+      dataEmissao: new Date(),
+      cliente: {
+        nome: clienteInfo.name,
+        nif: clienteInfo.telefone,
+        telefone: clienteInfo.telefone,
+        codigoCliente: clienteInfo.id,
+      },
+      empresa: EMPRESA_INFO,
+      itens,
+      totais: {
+        semImpostos,
+        impostos,
+        descontos: totalDesconto,
+        totalPagar: semImpostos + impostos,
+      },
+      formaPagamento,
+      operador: user?.user?.name || "Sistema",
+      status: "EMITIDA",
+      descontoInfo: applyDiscount ? {
+        tipo: discountType,
+        valor: discountValue,
+        autorizadoPor: user?.user?.name,
+        justificativa: discountReason,
+        dataAutorizacao: new Date(),
+      } : undefined,
+    };
   };
 
-  const isAnySwitchChecked = selectedProducts.length > 0;
-  const filteredProducts = products
-    ?.filter((product: IProduct) =>
-      product.name_product?.toLowerCase().includes(searchTerm?.toLowerCase())
-    )
-    ?.filter((product: IProduct) => Number(product.quantity) > 0);
+  const handleFinalizeSale = async () => {
+    const totalPaid = (paymentSplits.CACHE || 0) + (paymentSplits.TPA || 0);
+    const totalWithoutDiscount = totalCartValue - discountAmount;
+    const totalWithIVA = totalWithoutDiscount * 1.14;
 
-  const handleSellProduct = async (
-    product: IProduct,
-    quantity: number,
-    cliente: IClient
-  ) => {
-    const availableQty = Number(product.quantity);
-
-    if (quantity <= 0 || quantity > availableQty) {
-      toast.error("Quantidade inválida ou insuficiente!");
+    if (cartItems.length === 0) {
+      toast.error("Adicione pelo menos um produto ao carrinho!");
       return;
     }
-    try {
-      const newQuantity = availableQty - quantity;
-      await productRoutes.updateProduct(product.id_product, {
-        ...product,
-        quantity: newQuantity.toString(),
-        status:
-          newQuantity === 0
-            ? "VENDIDO"
-            : Number(product.quantity) === newQuantity
-            ? product.status
-            : "VENDENDO",
-        description: product.description ?? "Sem Descrição",
-        created_at:
-          product.created_at instanceof Date
-            ? product.created_at.toISOString()
-            : String(product.created_at),
-        updated_at: product.updated_at
-          ? String(product.updated_at)
-          : new Date().toISOString(),
-      });
 
-      await vendaRoutes.createVenda({
-        id: product.id_product ?? "",
-        name_product: product.name_product,
-        date_validate: product.date_validate,
-        price: product.price,
-        description: product.description ?? "Sem Descrição",
-        quantity: product.quantity,
-        status: Number(product.quantity) === 0 ? "VENDIDO" : "NAO_VENDIDO",
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      });
-      setSelectedClient(cliente);
-      setSelectedProduct(product);
-      toast.success("Produto vendido com sucesso!");
-      queryClient.invalidateQueries();
-    } catch (error) {
-      toast.error("Erro ao vender produto!");
-      console.error(error);
+    if (applyDiscount && !checkDiscountLimits()) {
+      return;
     }
-  };
 
-  const printInvoiceAll = () => {
-    const inv = getNextInvoiceNumber();
-    let subtotal = 0;
-    let htmlItems = selectedProducts
-      .map((p) => {
-        const quantity = saleQuantities[p.id_product] || 0;
-        const price = parseFloat(p.price || "0");
-        const amount = price * quantity;
-        subtotal += amount;
-        return `
-    <tr>
-      <td>${p.name_product}</td>
-      <td>${quantity}</td>
-      <td>${price.toFixed(2)}</td>
-      <td>${(price * quantity).toFixed(2)}</td>
-    </tr>
-  `;
-      })
-      .join("");
-
-    const iva = subtotal * 0.14;
-    const total = subtotal + iva;
-
-    const clientName = selectedClient?.name ?? "Desconhecido";
-    const paymentMethod = selectedProduct?.methodPayment ?? "CACHE";
-
-    const totalSum = selectedProducts.reduce((sum, p) => {
-      const quantity = saleQuantities[p.id_product] || 0;
-      const price = parseFloat(p.price || "0");
-      return sum + price * quantity;
-    }, 0);
-
-    const html = `
-    <html>
-     <style>
-            body {
-              font-family: Arial, sans-serif;
-              font-size: 10px;
-              padding: 10px;
-              margin:auto;
-              text-align:center;
-            }
-            .center {
-              text-align: center;
-              margin-bottom: 10px;
-            }
-            .line {
-              border-top: 1px dashed #000;
-              margin: 5px 0;
-            }
-            .table {
-              width: 100%;
-              border-collapse: collapse;
-            }
-              th, td{
-              border:1px solid black;
-              padding: 8px;
-              font-size: 12px;
-              }
-            .table td {
-              padding: 2px 0;
-            }
-              h1{
-              text-align:left;
-              font-size:30px;
-              }
-              p{
-              text-align:left;
-              }
-          </style>
-        </head>
-        <body>
-        <h1>Fatura Nº ${inv}</h1>
-        <p>Cliente : ${clientName}</p>
-        <p>Forma de pagamento : ${paymentMethod}</p>
-        <table class="table" border="1">
-        <tr>
-        <th>Produtos</th>
-        <th>Quantidade</th>
-        <th>Preço Unitário</th>
-        <th>Subtotal</th>
-        </tr>
-        ${htmlItems}
-        <tr>
-        <td colspan="2">IVA (14%)</td>
-        <td>${iva.toFixed(2)}</td>
-      <td>${totalSum}</td>
-        </tr>
-        <tr>
-        <td colspan="3">Total</td>
-        <td>${total.toFixed(2)}</td>
-        </tr>
-      
-        </table>
-        <br /><br />
-            <div class="center">
-            Obrigado pela preferência!<br/>
-            Volte sempre!
-          </div>
-        </body>
-    </html>`;
-
-    const win = window.open("", "_blank");
-
-    if (win) {
-      win.document.write(html);
-      win.print();
+    if (totalPaid < totalWithIVA) {
+      toast.error(`Valor pago insuficiente! Total: ${formatCurrency(totalWithIVA)}, Pago: ${formatCurrency(totalPaid)}`);
+      return;
     }
-  };
 
-  const printInvoice = (
-    product: IProduct,
-    quantity: number,
-    cliente: IClient
-  ) => {
-    const price = parseFloat(product.price || "0");
-    const subtotal = price * quantity;
-    const iva = subtotal * 0.14;
-    const total = subtotal + iva;
-    const invoiceNumber = getNextInvoiceNumber();
+    if (!paymentSplits.CACHE && !paymentSplits.TPA) {
+      toast.error("Selecione pelo menos uma forma de pagamento!");
+      return;
+    }
 
-    const nomeClient = cliente.name;
+    if (applyDiscount && discountValue <= 0) {
+      toast.error("Informe um valor de desconto válido!");
+      return;
+    }
 
-    const content = `
-      <html>
-        <head>
-          <title>Fatura - Judy Farma</title>
-           <style>
-            body {
-              font-family: Arial, sans-serif;
-              font-size: 10px;
-              padding: 10px;
-              margin:auto;
-              text-align:center;
-              background-color:red;
-            }
-            .center {
-              text-align: center;
-              margin-bottom: 10px;
-            }
-            .line {
-              border-top: 1px dashed #000;
-              margin: 5px 0;
-            }
-            .table {
-              width: 100%;
-              border-colapse:colapsed;
-            }
-            .table td {
-              padding: 2px 0;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="center">
-          <strong>JUDY FARMA</strong><br>
-          <small>Luanda - Angola</small> <br>
-          <small>Telefone: +244 931 441 242</small><br>
-          <div class="line"></div>
-          <div>
-          <strong>Cliente:${nomeClient}</strong>
-          <strong>Fatura Nº: ${invoiceNumber}</strong><br>
-          <strong>Data:</strong> ${new Date().toLocaleDateString("pt-AO")}
-          </div>
-          <div class="line"></div>
-          <table class="table">
-            <tr><td>Produto:</td><td>${product.name_product}</td></tr>
-            <tr><td>Preço:</td><td>${price.toFixed(2)} Kz</td></tr>
-            <tr><td>Quantidade:</td><td>${quantity}</td></tr>
-            <tr><td>Subtotal:</td><td>${subtotal.toFixed(2)} Kz</td></tr>
-            <tr><td>IVA (14%):</td><td>${iva.toFixed(2)} Kz</td></tr>
-            <tr><td><strong>Total:</strong></td><td><strong>${total.toFixed(
-              2
-            )} Kz</strong></td></tr>
-          </table>
-           <div class="line"></div>
-          <div class="center">
-            Obrigado pela preferência!<br/>
-            Volte sempre!
-          </div>
-        </body>
-      </html>`;
+    if (discountType === "PERCENTUAL" && discountValue > 100) {
+      toast.error("Desconto percentual não pode exceder 100%");
+      return;
+    }
 
-    const printWindow = window.open("", "_blank", "width=800,height=600");
-    if (!printWindow?.document.open()) {
-      console.log(window.close());
-      return window.close();
-    } else {
-      if (printWindow) {
-        printWindow.document.open();
-        printWindow.document.write(content);
-        printWindow.document.close();
-        printWindow.focus();
-        printWindow.print();
+    if (discountType === "VALOR" && discountValue > totalCartValue) {
+      toast.error("Desconto não pode exceder o valor total");
+      return;
+    }
+
+    let clientToUse = selectedClient;
+    if (isNewClient) {
+      if (!newClientData.name) {
+        toast.error("Nome é obrigatório para novo cliente!");
+        return;
       }
+      clientToUse = {
+        id: `new_${Date.now()}`,
+        name: newClientData.name,
+        telefone: "Não informado",
+      };
+    }
+    if (!clientToUse) {
+      toast.error("Selecione um cliente!");
+      return;
+    }
+
+    try {
+      const methodPayment = getFormaPagamento();
+
+      for (const item of cartItems) {
+        const newQuantity = Number(item.product.quantity) - item.quantity;
+
+        await productRoutes.updateProduct(item.product.id_product, {
+          ...item.product,
+          quantity: newQuantity.toString(),
+          status: newQuantity === 0 ? "VENDIDO" : "VENDENDO",
+          description: item.product.description ?? "Sem categoria",
+          created_at: new Date(item.product.created_at as any).toISOString() as any,
+          updated_at: new Date().toISOString(),
+          date_validate: item.product.date_validate as any,
+          name_product: item.product.name_product,
+          price: item.product.price,
+        });
+
+        await vendaRoutes.createVenda({
+          name_product: item.product.name_product,
+          description: item.product.description ?? "Sem categoria",
+          methodPayment: methodPayment as any,
+          date_validate: new Date(),
+          price: item.product.price,
+          quantity: String(item.quantity),
+          status: "VENDIDO" as any,
+          date_venda: new Date(),
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+          id: item.product.id_product,
+          client_name: clientToUse?.name || "Consumidor Final",
+          client_telefone: clientToUse?.telefone || "999999999",
+          payment_details: {
+            cache: paymentSplits.CACHE || 0,
+            tpa: paymentSplits.TPA || 0,
+            total: totalPaid,
+          },
+        });
+      }
+
+      const faturaData = generateFaturaData(clientToUse);
+
+      try {
+        const agtDocumento: AgtDocumento = {
+          nifEmitente: faturaData.empresa.nif,
+          nifAdquirente: faturaData.cliente.nif || "999999999",
+          numeroDocumento: faturaData.numero,
+          dataEmissao: format(faturaData.dataEmissao, "yyyy-MM-dd HH:mm:ss"),
+          tipoDocumento: "FT",
+          itens: faturaData.itens.map((item) => ({
+            codigo: item.codigo || "-",
+            descricao: item.descricao,
+            quantidade: item.quantidade,
+            precoUnitario: item.precoUnitario,
+            taxaIVA: item.taxaIVA || 14,
+            total: item.total,
+          })),
+          totais: {
+            baseTributavel: faturaData.totais.semImpostos,
+            iva: faturaData.totais.impostos,
+            total: faturaData.totais.totalPagar,
+          },
+          hashSoftware: "",
+          qrCodeData: "",
+        };
+
+        const agtResponse = await submitDocumentoToAGT(agtDocumento);
+        if (agtResponse.success && agtResponse.hashFiscal) {
+          faturaData.hashFiscal = agtResponse.hashFiscal;
+          faturaData.statusAGT = "ENVIADO";
+        } else {
+          faturaData.statusAGT = "ERRO";
+          console.error("Falha ao enviar documento para AGT:", agtResponse.message);
+        }
+      } catch (error) {
+        faturaData.statusAGT = "ERRO";
+        console.error("AGT offline - fatura guardada localmente:", error);
+      }
+
+      try {
+        await createFatura({
+          numero: faturaData.numero,
+          dataEmissao: faturaData.dataEmissao.toISOString(),
+          cliente: {
+            nome: faturaData.cliente.nome,
+            nif: faturaData.cliente.nif,
+            endereco: faturaData.cliente.endereco,
+            telefone: faturaData.cliente.telefone,
+            email: faturaData.cliente.email,
+            codigoCliente: faturaData.cliente.codigoCliente,
+          },
+          empresa: {
+            nome: faturaData.empresa.nome,
+            nif: faturaData.empresa.nif,
+            endereco: faturaData.empresa.endereco,
+            telefone: faturaData.empresa.telefone,
+            email: faturaData.empresa.email,
+          },
+          itens: faturaData.itens.map((item) => ({
+            codigo: item.codigo,
+            descricao: item.descricao,
+            quantidade: item.quantidade,
+            precoUnitario: item.precoUnitario,
+            desconto: item.desconto || 0,
+            valor: item.valor,
+            imposto: item.imposto,
+            total: item.total,
+            taxaIVA: item.taxaIVA || 14,
+          })),
+          totais: {
+            semImpostos: faturaData.totais.semImpostos,
+            impostos: faturaData.totais.impostos,
+            descontos: faturaData.totais.descontos || 0,
+            totalPagar: faturaData.totais.totalPagar,
+          },
+          formaPagamento: faturaData.formaPagamento,
+          operador: faturaData.operador,
+          operadorId: user?.user?.id_user || user?.user?.email || "Desconecido",
+          hashFiscal: faturaData.hashFiscal,
+          qrCodeData: faturaData.qrCodeData,
+          statusAGT: faturaData.statusAGT || "PENDENTE",
+        });
+      } catch (error) {
+        console.error("Erro ao criar fatura no backend", error);
+      }
+
+      setCurrentFaturaData(faturaData);
+
+      const savedInvoices = JSON.parse(localStorage.getItem("invoices") || "[]");
+      savedInvoices.push(faturaData);
+      localStorage.setItem("invoices", JSON.stringify(savedInvoices));
+
+      queryClient.invalidateQueries({ queryKey: ["produtos-vendidos"] });
+
+      setIsModalOpen(false);
+      setVisualizerOpen(true);
+      clearCart();
+      setPaymentSplits({ CACHE: 0, TPA: 0 });
+      setSelectedClient(null);
+      setIsNewClient(false);
+      setNewClientData({ name: "" });
+
+      if (totalPaid > totalWithIVA) {
+        const troco = totalPaid - totalWithIVA;
+        toast.success(`Venda realizada! Troco: ${formatCurrency(troco)}`);
+      } else {
+        toast.success("Venda realizada com sucesso!");
+      }
+    } catch {
+      toast.error("Erro ao finalizar venda!");
     }
   };
 
-  if (products?.length === 0 || products === undefined) {
+  const totalCartValue = cartItems.reduce((sum, item) => {
+    return sum + parseFloat(item.product.price || "0") * item.quantity;
+  }, 0);
+
+  const calculateDiscount = () => {
+    if (!applyDiscount || discountValue <= 0) return 0;
+
+    if (discountType === "PERCENTUAL") {
+      return totalCartValue * (discountValue / 100);
+    } else {
+      return discountValue;
+    }
+  };
+
+  const discountAmount = calculateDiscount();
+  const totalAfterDiscount = totalCartValue - discountAmount;
+  const totalCartWithIVA = totalAfterDiscount * 1.14;
+  const totalPaid = (paymentSplits.CACHE || 0) + (paymentSplits.TPA || 0);
+
+  const availableProducts = products
+    ?.filter((p: IProduct) => Number(p.quantity) > 0)
+    ?.filter((p: IProduct) => new Date(p.date_validate as any) >= new Date())
+    ?.filter((p: IProduct) =>
+      p?.name_product?.toLowerCase().includes(searchTerm?.toLowerCase())
+    );
+
+  if (loadingProducts) {
     return (
-      <div className="p-4 w-full">
-        <p className="text-center text-sm text-red-500">
-          Nenhum produto encontrado.
-        </p>
+      <div className="flex items-center justify-center h-64">
+        <LoaderCircle className="h-8 w-8 animate-spin text-teal-600" />
       </div>
     );
   }
 
   return (
-    <div className="bg-white w-full max-w-screen overflow-x-auto p-4 rounded-lg mb-6">
-      <div className="flex   md:flex-row md:justify-between md:items-center gap-4 mb-4">
-        <SearchInput
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Pesquisar Produtos"
-        />
+    <div className="space-y-6 p-4 md:p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+      {caixaAberto ? (
+        <Card className="border-2 border-green-300 bg-green-50 shadow-sm">
+          <CardContent className="p-3 md:p-4">
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-green-200 rounded-full">
+                  <Unlock className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
+                </div>
+                <div>
+                  <span className="font-medium text-green-800 text-sm md:text-base">
+                    Caixa Aberto
+                  </span>
+                  <span className="text-xs md:text-sm text-green-600 ml-2 hidden sm:inline">
+                    — Pronto para vender
+                  </span>
+                </div>
+              </div>
+              <Button
+                onClick={prepararFechamentoCaixa}
+                variant="outline"
+                size="sm"
+                className="border-red-300 text-red-600 hover:bg-red-50 hover:text-red-700"
+              >
+                <Lock className="w-4 h-4 mr-2" />
+                Fechar
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="border-2 border-yellow-300 bg-yellow-50 shadow-sm">
+          <CardContent className="p-4 md:p-6">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 md:p-3 bg-yellow-200 rounded-full">
+                  <Lock className="w-5 h-5 md:w-6 md:h-6 text-yellow-700" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-yellow-800 text-sm md:text-base">
+                    Caixa Fechado
+                  </h3>
+                  <p className="text-xs md:text-sm text-yellow-700">
+                    Abra o caixa para começar a vender
+                  </p>
+                </div>
+              </div>
+              <Button
+                onClick={() => setShowCaixaModal(true)}
+                className="bg-yellow-600 hover:bg-yellow-700"
+                size="sm"
+              >
+                <Banknote className="w-4 h-4 mr-2" />
+                Abrir Caixa
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
-        {isAnySwitchChecked && (
+
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+        <div>
+          <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
+            Vendas
+          </h1>
+          <p className="text-xs md:text-sm text-gray-600 mt-0.5">
+            Adicione produtos ao carrinho e finalize a venda
+          </p>
+        </div>
+        <div className="flex gap-2 flex-wrap">
           <Button
-            className="bg-black text-white"
-            onClick={() => setIsModalOpen(true)}
+            variant="outline"
+            size="sm"
+            onClick={() => setHistoricoOpen(true)}
+            className="border-teal-200 text-teal-600 hover:bg-teal-50"
           >
-            Vender
+            <History className="w-4 h-4 mr-2" />
+            Histórico
           </Button>
-        )}
+
+          {cartItems.length > 0 && caixaAberto && (
+            <Button
+              onClick={() => setIsModalOpen(true)}
+              size="sm"
+              className="bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-lg"
+            >
+              <ShoppingCart className="w-4 h-4 mr-2" />
+              Finalizar ({cartItems.length})
+            </Button>
+          )}
+        </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <Table className="min-w-[800px] w-full divide-y divide-gray-200">
-          <thead>
-            <tr className="text-center text-xs sm:text-sm">
-              <th className="py-2">Nome</th>
-              <th className="py-2">Preço</th>
-              <th className="py-2">Quantidade</th>
-              <th className="py-2">Descrição</th>
-              <th className="py-2">Data Cadastrada</th>
-              <th className="py-2">Data de Validade</th>
-              <th className="py-2">Estado</th>
-              <th className="py-2">Acções</th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {filteredProducts?.map((e: IProduct) => {
-              const checked = selectedProducts.some(
-                (x) => x.id_product === e.id_product
-              );
-              const validateDate = new Date(e.date_validate);
-              const today = new Date();
-              const isExpired = validateDate < today;
-              return (
-                <tr
-                  key={e.id_product}
-                  className="text-center text-xs sm:text-sm"
-                >
-                  <td className="px-2 py-1">{e.name_product}</td>
-                  <td>{e.price + " Kz"}</td>
-                  <td>{e.quantity}</td>
-                  <td>{e.description || "Sem Descrição"}</td>
-                  <td>
-                    {format(new Date(e.created_at), "dd/MM/yyyy - H:m") ??
-                      undefined}
-                  </td>
-                  <td>{format(new Date(e.date_validate), "dd/MM/yyyy")}</td>
-                  <td>
-                    <span
-                      className={cn(
-                        "px-2 py-1 rounded-md text-xs",
-                        isExpired
-                          ? "bg-red-200 text-red-600"
-                          : "bg-yellow-200 text-yellow-600"
-                      )}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+        <div className="lg:col-span-2 space-y-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Input
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Pesquisar produtos..."
+              className="pl-10 border-0 shadow-sm bg-white"
+            />
+          </div>
+
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-3 md:p-4">
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex-1">
+                  <label className="text-xs md:text-sm font-medium text-gray-700 mb-1 block">
+                    Produto
+                  </label>
+                  <Select
+                    value={selectedProduct?.id_product || ""}
+                    onValueChange={(value) => {
+                      const product = products.find((p: IProduct) => p.id_product === value);
+                      setSelectedProduct(product || null);
+                    }}
+                  >
+                    <SelectTrigger className="h-9 md:h-10">
+                      <SelectValue placeholder="Selecione um produto" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableProducts?.map((p: IProduct) => (
+                        <SelectItem key={p.id_product} value={p.id_product}>
+                          <div className="flex items-center justify-between w-full">
+                            <span className="text-sm">{p.name_product}</span>
+                            <span className="text-xs text-gray-500 ml-2">
+                              {formatCurrency(parseFloat(p.price))} | Estoque: {p.quantity}
+                            </span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="w-28 md:w-32">
+                  <label className="text-xs md:text-sm font-medium text-gray-700 mb-1 block">
+                    Qtd
+                  </label>
+                  <div className="flex items-center gap-1 md:gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 w-8 md:h-10 md:w-10 p-0"
+                      onClick={() => setProductQuantity(Math.max(1, productQuantity - 1))}
                     >
-                      {isExpired ? "Expirou" : "A Prazo"}
-                    </span>
-                  </td>
-                  <td className="flex justify-center items-center space-x-2 py-2">
-                    {isExpired ? (
-                      <button
-                        onClick={() => deleteProduct(e.id_product)}
-                        className="bg-red-100 p-2 rounded-md hover:bg-red-200"
-                      >
-                        <Trash2Icon className="text-red-900 size-4" />
-                      </button>
-                    ) : (
-                      <>
-                        <Switch
-                          checked={checked}
-                          onCheckedChange={(checked) =>
-                            toggleProduct(e, checked)
-                          }
-                        />
-                      </>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </Table>
+                      <MinusCircle className="w-3 h-3 md:w-4 md:h-4" />
+                    </Button>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={selectedProduct ? Number(selectedProduct.quantity) : 999}
+                      value={productQuantity}
+                      onChange={(e) => setProductQuantity(Math.max(1, Number(e.target.value) || 1))}
+                      className="w-12 md:w-16 text-center h-8 md:h-10"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 w-8 md:h-10 md:w-10 p-0"
+                      onClick={() => {
+                        if (selectedProduct) {
+                          setProductQuantity(Math.min(
+                            productQuantity + 1,
+                            Number(selectedProduct.quantity)
+                          ));
+                        }
+                      }}
+                    >
+                      <PlusCircle className="w-3 h-3 md:w-4 md:h-4" />
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="flex items-end">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setProductQuantity(1);
+                      if (selectedProduct) addToCart(selectedProduct);
+                    }}
+                    className="h-7 text-xs"
+                    disabled={selectedProduct ? cartItems.some(item => item.product.id_product === selectedProduct.id_product) : false}
+                  >
+                    <ShoppingCart className="w-3 h-3 mr-1" />
+                    {selectedProduct && cartItems.some(item => item.product.id_product === selectedProduct.id_product) ? "Adicionado" : "Adicionar"}
+                  </Button>
+                </div>
+              </div>
+
+              {selectedProduct && (
+                <div className="mt-3 text-xs md:text-sm text-gray-600 bg-gray-50 p-2 rounded">
+                  <span className="font-medium">{selectedProduct.name_product}</span>
+                  <span className="ml-3">
+                    Preço: {formatCurrency(parseFloat(selectedProduct.price))}
+                  </span>
+                  <span className="ml-3">
+                    Estoque: {selectedProduct.quantity}
+                  </span>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader className="bg-gray-50">
+                  <TableRow>
+                    <TableHead className="text-xs font-semibold">Produto</TableHead>
+                    <TableHead className="text-xs font-semibold">Qtd</TableHead>
+                    <TableHead className="text-xs font-semibold">Validade</TableHead>
+                    <TableHead className="text-xs font-semibold text-right">
+                      Ações
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {availableProducts?.slice(0, 10).map((e: IProduct) => {
+                    const isInCart = cartItems.some(
+                      (item) => item.product.id_product === e.id_product
+                    );
+                    const isExpired = new Date(e.date_validate as any) < new Date();
+                    return (
+                      <TableRow key={e.id_product} className="hover:bg-gray-50">
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <div className="p-1 bg-teal-100 rounded-lg hidden sm:block">
+                              <Box className="w-3 h-3 md:w-4 md:h-4 text-teal-600" />
+                            </div>
+                            <span className="font-medium text-sm">{e.name_product}</span>
+                            {isInCart && (
+                              <Badge className="bg-green-100 text-green-700 border-0 text-[10px]">
+                                No carrinho
+                              </Badge>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="text-xs">{e.quantity}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1 text-xs text-gray-600">
+                            <Calendar className="w-3 h-3" />
+                            {new Date(e.date_validate as any)?.toLocaleDateString("pt-PT")}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {isExpired ? (
+                            <Button
+                              onClick={() => handleDeleteClick(e)}
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 w-7 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                            >
+                              <Trash2Icon className="w-3 h-3 md:w-4 md:h-4" />
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedProduct(e);
+                                setProductQuantity(1);
+                                addToCart(e);
+                              }}
+                              className="h-7 text-xs"
+                              disabled={isInCart}
+                            >
+                              <ShoppingCart className="w-3 h-3 mr-1" />
+                              {isInCart ? "Adicionado" : "Adicionar"}
+                            </Button>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </Card>
+        </div>
+
+        <div className="lg:col-span-1">
+          <Card className="border-0 shadow-sm sticky top-6">
+            <CardHeader className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white p-3 md:p-4">
+              <CardTitle className="flex items-center justify-between text-sm md:text-base">
+                <span className="flex items-center gap-2">
+                  <ShoppingBag className="w-4 h-4 md:w-5 md:h-5" />
+                  Carrinho
+                </span>
+                <Badge variant="secondary" className="bg-white/20 text-white text-xs">
+                  {cartItems.length} itens
+                </Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-3 md:p-4 max-h-[400px] md:max-h-[500px] overflow-y-auto">
+              {cartItems.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">
+                  <Archive className="w-10 h-10 md:w-12 md:h-12 mx-auto mb-3 text-gray-300" />
+                  <p className="text-sm">Carrinho vazio</p>
+                  <p className="text-xs">Adicione produtos para começar</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {cartItems.map((item) => (
+                    <Card key={item.product.id_product} className="border border-gray-200">
+                      <CardContent className="p-2 md:p-3">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-sm truncate">{item.product.name_product}</p>
+                            <p className="text-xs text-gray-500">
+                              {formatCurrency(parseFloat(item.product.price))} / un
+                            </p>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeFromCart(item.product.id_product)}
+                            className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50 flex-shrink-0"
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                        <div className="flex items-center justify-between mt-2">
+                          <div className="flex items-center gap-1 md:gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-6 w-6 md:h-7 md:w-7 p-0"
+                              onClick={() => updateCartQuantity(item.product.id_product, item.quantity - 1)}
+                            >
+                              <MinusCircle className="w-3 h-3" />
+                            </Button>
+                            <span className="w-6 md:w-8 text-center font-medium text-sm">{item.quantity}</span>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-6 w-6 md:h-7 md:w-7 p-0"
+                              onClick={() => updateCartQuantity(item.product.id_product, item.quantity + 1)}
+                              disabled={item.quantity >= Number(item.product.quantity)}
+                            >
+                              <PlusCircle className="w-3 h-3" />
+                            </Button>
+                          </div>
+                          <span className="font-semibold text-teal-600 text-xs md:text-sm">
+                            {formatCurrency(parseFloat(item.product.price) * item.quantity * 1.14)}
+                          </span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+
+                  <div className="border-t pt-3 mt-3">
+                    <div className="flex justify-between text-xs md:text-sm">
+                      <span className="text-gray-600">Subtotal (sem IVA)</span>
+                      <span className="font-medium">{formatCurrency(totalCartValue)}</span>
+                    </div>
+                    <div className="flex justify-between text-xs md:text-sm">
+                      <span className="text-gray-600">IVA (14%)</span>
+                      <span className="font-medium">{formatCurrency(totalCartValue * 0.14)}</span>
+                    </div>
+                    <div className="flex justify-between font-semibold text-sm md:text-base mt-2 pt-2 border-t">
+                      <span>Total a Pagar</span>
+                      <span className="text-teal-600">{formatCurrency(totalCartWithIVA)}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2 mt-4">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={clearCart}
+                      className="flex-1 text-red-600 hover:text-red-700 hover:bg-red-50 text-xs md:text-sm"
+                    >
+                      <X className="w-3 h-3 md:w-4 md:h-4 mr-1" />
+                      Limpar
+                    </Button>
+                    <Button
+                      onClick={() => setIsModalOpen(true)}
+                      disabled={cartItems.length === 0 || !caixaAberto}
+                      className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 text-xs md:text-sm"
+                      size="sm"
+                    >
+                      <ArrowRight className="w-3 h-3 md:w-4 md:h-4 mr-1" />
+                      Finalizar
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       {isModalOpen && (
-        <section className="fixed inset-0 z-50 bg-black/50 flex justify-center items-center p-4">
-          <div className="bg-white w-full max-w-md rounded-lg p-4 space-y-3 shadow-lg">
-            <h2 className="text-center text-lg font-semibold">
-              Detalhe da Venda
-            </h2>
-            <label htmlFor="" className="text-gray-800 text-sm">
-              Cliente
-            </label>
-            <Select
-              onValueChange={(value) => {
-                const product = methodPayment.find(
-                  (p: IProduct) => p.name_product === value
-                );
-                if (product) setSelectedProduct(product);
-              }}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione um método de pagamento" />
-              </SelectTrigger>
-              {methodPayment.map((p: IProduct) => (
-                <SelectContent>
-                  <SelectItem key={p.id_product} value={p.name_product ?? ""}>
-                    {p.methodPayment}
-                  </SelectItem>
-                </SelectContent>
-              ))}
-            </Select>
-
-            <label htmlFor="method" className="text-gray-800 text-sm">
-              Cliente
-            </label>
-            <Select
-              onValueChange={(value) => {
-                const client = clients.find((c: IClient) => c.name === value);
-                if (client) setSelectedClient(client);
-              }}
-            >
-              <SelectTrigger id="method">
-                <SelectValue placeholder="Selecione um Cliente" />
-              </SelectTrigger>
-              <SelectContent>
-                {clients.map((client: IClient) => (
-                  <SelectItem key={client.id} value={client.name}>
-                    {client.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {selectedProducts.map((p: IProduct) => (
-              <div key={p.id_product} className="space-y-2">
-                <label htmlFor="name" className="text-gray-800 text-sm">
-                  Nome do Produto :
+        <div className="fixed inset-0 z-50 bg-black/50 flex justify-center items-center p-4 overflow-y-auto">
+          <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <CardHeader className="bg-gradient-to-r from-cyan-600 to-teal-600 text-white sticky top-0 z-10 p-4">
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2 text-base md:text-lg">
+                  <ShoppingCart className="w-4 h-4 md:w-5 md:h-5" />
+                  Finalizar Venda
+                </CardTitle>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsModalOpen(false)}
+                  className="text-white hover:bg-white/20 h-8 w-8 p-0"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="p-4 md:p-6 space-y-4 md:space-y-6">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                  <Users className="w-4 h-4 text-teal-600" />
+                  Cliente
                 </label>
-                <span className="text-gray-800 text-sm font-semibold">
-                  {"  "}
-                  {p.name_product}
+                {!isNewClient ? (
+                  <Select
+                    value={selectedClient?.id || ""}
+                    onValueChange={(value) => {
+                      if (value === "new") {
+                        setIsNewClient(true);
+                        setSelectedClient(null);
+                      }
+                      else if (value === "999") {
+                        setSelectedClient({
+                          id: "999",
+                          name: "Consumidor Final",
+                          telefone: "99999999",
+                        });
+                      }
+                      else {
+                        const client = clients.find((c: IClient) => c.id === value,
+                        );
+                        if (client) setSelectedClient(client);
+                      }
+                    }
+                    }
+                  >
+                    <SelectTrigger className="h-9 md:h-10">
+                      <SelectValue placeholder="Selecione um Cliente" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <div className="p-2">
+                        <Input
+                          placeholder="Pesquisar cliente..."
+                          value={customerSearch}
+                          onChange={(e) => setCustomerSearch(e.target.value)}
+                        />
+                      </div>
+                      {clients.filter((c: IClient) =>
+                        !customerSearch || c.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
+                        (c.telefone && c.telefone.includes(customerSearch)),
+                      ).map((client: IClient) => (
+                        <SelectItem key={client.id} value={client.name}>
+                          <div className="flex items-center gap-2">
+                            <User className="w-4 h-4" />
+                            <span className="text-sm">{client.name}</span>
+                            {client.telefone && (
+                              <span className="text-xs text-gray-500">({client.telefone})</span>
+                            )}
+                          </div>
+
+                        </SelectItem>
+                      ))}
+                      <SelectItem value="new" className="text-teal-600 font-medium">
+                        <div className="flex items-center gap-2">
+                          <PlusCircle className="w-4 h-4" />
+                          Novo Cliente
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="999">
+                        <div className="flex items-center gap-2">
+                          <User className="w-4 h-4" />
+                          Consumidor Final{" "}
+                          <span className="text-xs text-gray-500">(999999999)</span>
+                        </div>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Card className="border border-teal-200 bg-teal-50">
+                    <CardContent className="p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="font-medium text-teal-800 text-sm">Novo Cliente</h4>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setIsNewClient(false);
+                            setNewClientData({ name: "" });
+                          }}
+                          className="text-teal-600 h-8 w-8 p-0"
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">
+                          Nome do Cliente *
+                        </label>
+                        <Input
+                          value={newClientData.name}
+                          onChange={(e) =>
+                            setNewClientData((prev) => ({ ...prev, name: e.target.value }))
+                          }
+                          placeholder="Nome completo"
+                          className="h-9"
+                        />
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                  <Package className="w-4 h-4 text-teal-600" />
+                  Itens
+                </label>
+                <div className="max-h-48 overflow-y-auto space-y-1">
+                  {cartItems.map((item) => (
+                    <div key={item.product.id_product} className="flex justify-between items-center border-b pb-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-sm">{item.product.name_product}</span>
+                        <span className="text-xs text-gray-500">x{item.quantity}</span>
+                      </div>
+                      <span className="font-medium text-sm">
+                        {formatCurrency(parseFloat(item.product.price) * item.quantity * 1.14)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                  <BadgePercent className="w-4 h-4 text-orange-600" />
+                  Desconto (Opcional)
+                </label>
+
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={applyDiscount}
+                    onChange={(e) => {
+                      setApplyDiscount(e.target.checked);
+                      if (!e.target.checked) {
+                        setDiscountValue(0);
+                      }
+                    }}
+                    className="w-4 h-4"
+                  />
+                  <span className="text-sm">Aplicar desconto</span>
+                </div>
+
+                {applyDiscount && (
+                  <div className="space-y-3 p-3 bg-orange-50 rounded-lg border border-orange-200">
+                    <div className="flex gap-2">
+                      <Button
+                        variant={discountType === "PERCENTUAL" ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setDiscountType("PERCENTUAL")}
+                        className={discountType === "PERCENTUAL" ? "bg-orange-600 hover:bg-orange-700" : ""}
+                      >
+                        %
+                      </Button>
+                      <Button
+                        variant={discountType === "VALOR" ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => setDiscountType("VALOR")}
+                        className={discountType === "VALOR" ? "bg-orange-600 hover:bg-orange-700" : ""}
+                      >
+                        AOA
+                      </Button>
+
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">
+                          Justificativa do Desconto {discountType === "PERCENTUAL" && discountValue > 5 ? "*" : "(opcional)"}
+                        </label>
+                        <Input
+                          value={discountReason}
+                          onChange={(e) => setDiscountReason(e.target.value)}
+                          placeholder="Ex: Cliente preferencial, produto próximo da validade..."
+                          className="h-9"
+                        />
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        Limite máximo: {
+                          discountType === "PERCENTUAL"
+                            ? `${user?.user?.id_funcao === "GERENTE" || user?.user?.id_funcao === "ADMINISTRADOR" ? "50%" : "10%"}`
+                            : formatCurrency(user?.user?.id_funcao === "GERENTE" || user?.user?.id_funcao === "ADMINISTRADOR" ? 50000 : 5000)
+                        }
+                      </div>
+                    </div>
+
+                    <div className="relative">
+                      <Input
+                        type="text"
+                        inputMode="decimal"
+                        value={discountValue === 0 ? "" : discountValue.toString()}
+                        onChange={(e) => {
+                          const rawValue = e.target.value.replace(/[^\d.,]/g, "");
+                          if (rawValue === "" || rawValue === "." || rawValue === ",") {
+                            setDiscountValue(0);
+                            return;
+                          }
+                          const normalizedValue = rawValue.replace(/,/g, ".");
+                          const parts = normalizedValue.split(".");
+                          if (parts.length > 2) return;
+                          if (parts[1] && parts[1].length > 2) {
+                            parts[1] = parts[1].substring(0, 2);
+                          }
+                          const cleanValue = parts.join(".");
+                          const numValue = parseFloat(cleanValue);
+                          if (isNaN(numValue)) return;
+
+                          if (discountType === "PERCENTUAL" && numValue > 100) {
+                            toast.error("Desconto percentual não pode exceder 100%");
+                            return;
+                          }
+                          if (discountType === "VALOR" && numValue > totalCartValue) {
+                            toast.error("Desconto não pode exceder o valor total");
+                            return;
+                          }
+                          setDiscountValue(numValue);
+                        }}
+                        className="pl-10"
+                        placeholder={discountType === "PERCENTUAL" ? "Ex: 10%" : "Ex: 5000,00"}
+                      />
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">
+                        {discountType === "PERCENTUAL" ? "%" : "AOA"}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Valor do desconto:</span>
+                      <span className="font-medium text-orange-600">
+                        {formatCurrency(discountAmount)}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-3">
+                <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-violet-600" />
+                  Pagamento
+                </label>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3 border rounded-lg space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Banknote className="w-5 h-5 text-green-600" />
+                      <span className="font-medium text-sm">Numerário</span>
+                    </div>
+                    <Input
+                      type="text"
+                      inputMode="decimal"
+                      value={paymentSplits.CACHE === 0 ? "" : paymentSplits.CACHE.toString()}
+                      onChange={(e) => {
+                        const rawValue = e.target.value.replace(/[^\d.,]/g, "");
+                        if (rawValue === "" || rawValue === "." || rawValue === ",") {
+                          setPaymentSplits((prev) => ({ ...prev, CACHE: 0 }));
+                          return;
+                        }
+                        const normalizedValue = rawValue.replace(/,/g, ".");
+                        const parts = normalizedValue.split(".");
+                        if (parts.length > 2) return;
+                        if (parts[1] && parts[1].length > 2) {
+                          parts[1] = parts[1].substring(0, 2);
+                        }
+                        const cleanValue = parts.join(".");
+                        const numValue = parseFloat(cleanValue);
+                        if (isNaN(numValue)) return;
+                        setPaymentSplits((prev) => ({ ...prev, CACHE: numValue }));
+                      }}
+                      className="w-full h-9 text-right font-mono"
+                      placeholder="0,00"
+                    />
+                  </div>
+
+                  <div className="p-3 border rounded-lg space-y-2">
+                    <div className="flex items-center gap-2">
+                      <CreditCard className="w-5 h-5 text-blue-600" />
+                      <span className="font-medium text-sm">TPA</span>
+                    </div>
+                    <Input
+                      type="text"
+                      inputMode="decimal"
+                      value={paymentSplits.TPA === 0 ? "" : paymentSplits.TPA.toString()}
+                      onChange={(e) => {
+                        const rawValue = e.target.value.replace(/[^\d.,]/g, "");
+                        if (rawValue === "" || rawValue === "." || rawValue === ",") {
+                          setPaymentSplits((prev) => ({ ...prev, TPA: 0 }));
+                          return;
+                        }
+                        const normalizedValue = rawValue.replace(/,/g, ".");
+                        const parts = normalizedValue.split(".");
+                        if (parts.length > 2) return;
+                        if (parts[1] && parts[1].length > 2) {
+                          parts[1] = parts[1].substring(0, 2);
+                        }
+                        const cleanValue = parts.join(".");
+                        const numValue = parseFloat(cleanValue);
+                        if (isNaN(numValue)) return;
+                        setPaymentSplits((prev) => ({ ...prev, TPA: numValue }));
+                      }}
+                      className="w-full h-9 text-right font-mono"
+                      placeholder="0,00"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 p-3 bg-gray-50 rounded-lg">
+                  <div>
+                    <div className="text-xs text-gray-600">Pago</div>
+                    <div className="font-semibold text-sm">{formatCurrency(totalPaid)}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-gray-600">
+                      {totalPaid >= totalCartWithIVA ? "Troco" : "Falta"}
+                    </div>
+                    <div className={`font-semibold text-sm ${totalPaid >= totalCartWithIVA ? "text-green-600" : "text-red-600"}`}>
+                      {totalPaid >= totalCartWithIVA
+                        ? formatCurrency(totalPaid - totalCartWithIVA)
+                        : formatCurrency(totalCartWithIVA - totalPaid)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-gray-600">Total</div>
+                    <div className="font-semibold text-sm text-violet-600">
+                      {formatCurrency(totalCartWithIVA)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Card className="bg-gradient-to-r from-gray-50 to-gray-100 border-0">
+                <CardContent className="p-3 md:p-4">
+                  <h3 className="font-medium text-sm mb-2 flex items-center gap-2">
+                    <Receipt className="w-4 h-4 text-violet-600" />
+                    Resumo
+                  </h3>
+                  <div className="space-y-1 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">Subtotal (sem IVA)</span>
+                      <span className="font-medium">{formatCurrency(totalCartValue)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-600">IVA (14%)</span>
+                      <span className="font-medium">{formatCurrency(totalCartValue * 0.14)}</span>
+                    </div>
+                    <div className="border-t pt-2 mt-2">
+                      <div className="flex justify-between font-semibold">
+                        <span>Total a Pagar</span>
+                        <span className="text-violet-600">{formatCurrency(totalCartWithIVA)}</span>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <Button variant="outline" onClick={() => setIsModalOpen(false)} size="sm">
+                  Cancelar
+                </Button>
+                <Button
+                  className="bg-gradient-to-r from-green-600 to-emerald-600"
+                  onClick={handleFinalizeSale}
+                  disabled={
+                    cartItems.length === 0 ||
+                    (paymentSplits.CACHE === 0 && paymentSplits.TPA === 0) ||
+                    totalPaid < totalCartWithIVA
+                  }
+                  size="sm"
+                >
+                  <Check className="w-4 h-4 mr-2" />
+                  Emitir Fatura
+                </Button>
+              </div>
+
+            </CardContent>
+          </Card>
+
+        </div>
+      )}
+
+      <ModalAberturaCaixa
+        open={showCaixaModal}
+        onClose={() => setShowCaixaModal(false)}
+        onConfirm={handleAbrirCaixa}
+        operador={user?.user?.name || "Operador"}
+      />
+
+      <Dialog open={historicoOpen} onOpenChange={setHistoricoOpen}>
+        <DialogContent className="max-w-5xl min-h-[80vh] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <History className="w-5 h-5 text-violet-600" />
+              Minhas Faturas
+            </DialogTitle>
+            <DialogDescription>
+              Visualize o histórico de faturas emitidas
+            </DialogDescription>
+          </DialogHeader>
+
+          <HistoricoFaturas
+            operadorNome={user?.user?.name || "Operador"}
+            onSelectFatura={(fatura) => {
+              setCurrentFaturaData(fatura);
+              setVisualizerOpen(true);
+              setHistoricoOpen(false);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      {currentFaturaData && (
+        <VisualizarFatura
+          open={visualizerOpen}
+          onClose={() => {
+            setVisualizerOpen(false);
+            setCurrentFaturaData(null);
+          }}
+          faturaData={currentFaturaData}
+          onPrintComplete={() => toast.success("Fatura impressa!")}
+        />
+      )}
+
+
+      <Dialog open={showFecharCaixaModal} onOpenChange={setShowFecharCaixaModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-red-100 mb-4">
+              <Lock className="w-4 h-4 text-red-600" />
+            </div>
+            <DialogTitle className="text-center text-xl">Fechar Caixa</DialogTitle>
+            <DialogDescription className="text-center">
+              Confirme o fechamento do caixa.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex items-start gap-2 p-3 bg-red-50 rounded-lg text-sm text-red-700">
+            <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-medium">Atenção!</p>
+              <p>Ao fechar o caixa, não será possível realizar mais vendas neste turno.</p>
+            </div>
+          </div>
+
+          <div className="space-y-4 py-4">
+            <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+              <h4 className="font-medium text-gray-700 text-sm">Resumo do Turno</h4>
+
+              {/* Na seção Resumo do modal */}
+              <div className="space-y-1 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Subtotal (sem IVA)</span>
+                  <span className="font-medium">{formatCurrency(totalCartValue)}</span>
+                </div>
+                {discountAmount > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-orange-600 flex items-center gap-1">
+                      <BadgePercent className="w-3 h-3" />
+                      Desconto ({discountType === "PERCENTUAL" ? `${discountValue}%` : formatCurrency(discountValue)})
+                    </span>
+                    <span className="font-medium text-orange-600">
+                      -{formatCurrency(discountAmount)}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Subtotal com desconto</span>
+                  <span className="font-medium">{formatCurrency(totalAfterDiscount)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">IVA (14%)</span>
+                  <span className="font-medium">{formatCurrency(totalAfterDiscount * 0.14)}</span>
+                </div>
+                <div className="border-t pt-2 mt-2">
+                  <div className="flex justify-between font-semibold">
+                    <span>Total a Pagar</span>
+                    <span className="text-violet-600">{formatCurrency(totalCartWithIVA)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-500">Valor Inicial</span>
+                <span className="font-medium">{formatCurrency(resumoCaixa.valorInicial)}</span>
+              </div>
+
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-500">Total em Vendas</span>
+                <span className="font-medium text-green-600">
+                  {formatCurrency(resumoCaixa.totalVendas)}
                 </span>
-                <br />
-                <label htmlFor="quantity" className="text-gray-800 text-sm">
-                  Quantidade Existente :
-                </label>
-
-                <span>{p.quantity}</span>
-                <br />
-                <label htmlFor="quantity" className="text-gray-800 text-sm">
-                  Quantidade a Vender
-                </label>
-                <Input
-                  type="number"
-                  min={1}
-                  max={Number(p.quantity)}
-                  value={saleQuantities[p.id_product] ?? 1}
-                  className="border border-gray-500"
-                  onChange={(e) =>
-                    handleQuantityChange(p.id_product, Number(e.target.value))
-                  }
-                />
-
-                <hr />
-                <p className="text-gray-400 text-xs">
-                  * Toda venda que é feita, é retirada 14% de IVA!
-                </p>
               </div>
-            ))}
 
-            <div className="flex gap-2 justify-end mt-4">
-              <Button
-                variant={"secondary"}
-                onClick={() => setIsModalOpen(false)}
-                className="text-xs"
-              >
-                Cancelar
-              </Button>
-
-              <Button
-                className="bg-teal-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-2 py-1 rounded-md text-xs"
-                onClick={() => {
-                  const invalid = selectedProducts.some((p) => {
-                    const qty = saleQuantities[p.id_product] || 0;
-                    const available = Number(p.quantity);
-                    return qty < 1 || qty > available;
-                  });
-
-                  if (invalid) {
-                    toast.error("Quantidade inválida ou insuficiente!");
-                    return;
-                  }
-                  printInvoiceAll();
-                  handleSell(selectedProducts[0]);
-                }}
-              >
-                Confirmar
-              </Button>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {isPrinting && pendingSale && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex justify-center items-center">
-          <div className="bg-white p-4 rounded-lg shadow-lg">
-            <h2 className="text-center text-sm">Imprimir Fatura</h2>
-            <p className="text-center text-sm">Deseja imprimir a fatura?</p>
-            <div className="mt-2 flex justify-center items-center space-x-2">
-              <button
-                onClick={async () => {
-                  printInvoice(
-                    pendingSale.product,
-                    pendingSale.quantity,
-                    pendingSale.cliente
-                  );
-                  await handleSellProduct(
-                    pendingSale.product,
-                    pendingSale.quantity,
-                    pendingSale.cliente
-                  );
-                  setPendingSale(null);
-                  setIsPrinting(true);
-                }}
-                className="bg-teal-600 text-white px-4 py-2 rounded-md"
-              >
-                Imprimir
-              </button>
-
-              <button
-                onClick={async () => {
-                  await handleSellProduct(
-                    pendingSale.product,
-                    pendingSale.quantity,
-                    pendingSale.cliente
-                  );
-                  setPendingSale(null);
-                  setIsPrinting(false);
-                }}
-                className="bg-gray-300 text-gray-800 px-4 py-2 rounded-md"
-              >
-                Não
-              </button>
-
-              <button
-                className="bg-red-500 text-white px-4 py-2 rounded-md"
-                onClick={() => {
-                  setPendingSale(null);
-                  setIsPrinting(false);
-                }}
-              >
-                Cancelar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white p-4 rounded max-w-lg w-full space-y-4">
-            <h2>Detalhes da venda</h2>
-            {selectedProducts.map((p) => (
-              <div key={p.id_product} className="flex gap-4">
-                <span>{p.name_product}</span>
-                <Input
-                  type="number"
-                  value={saleQuantities[p.id_product] ?? 1}
-                  onChange={(e) =>
-                    handleQuantityChange(p.id_product, Number(e.target.value))
-                  }
-                  min={1}
-                  max={Number(p.quantity)}
-                />
-                <span>disponível: {p.quantity}</span>
+              <div className="border-t pt-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-500">Dinheiro</span>
+                  <span className="font-medium">{formatCurrency(resumoCaixa.totalCache)}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-500">TPA</span>
+                  <span className="font-medium">{formatCurrency(resumoCaixa.totalTPA)}</span>
+                </div>
               </div>
-            ))}
-            <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
-                Cancelar
-              </Button>
-              <Button
-                onClick={() => {
-                  const invalid = selectedProducts.some((p) => {
-                    const qty = saleQuantities[p.id_product] || 0;
-                    const available = Number(p.quantity);
-                    return qty < 1 || qty > available;
-                  });
 
-                  if (invalid) {
-                    toast.error("Quantidade inválida ou insuficiente!");
-                    return;
-                  }
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-500">Faturas Emitidas</span>
+                <Badge variant="outline">{resumoCaixa.totalFaturas}</Badge>
+              </div>
 
-                  printInvoiceAll();
-                  handleSell(selectedProducts[0]);
-                }}
-              >
-                Confirmar
-              </Button>
+              <div className="border-t pt-2">
+                <div className="flex justify-between font-semibold text-base">
+                  <span>Saldo Final</span>
+                  <span className="text-violet-700">{formatCurrency(resumoCaixa.saldoFinal)}</span>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+
+          <div className="flex gap-2 justify-end">
+            <Button variant="outline" onClick={() => setShowFecharCaixaModal(false)}>
+              Cancelar
+            </Button>
+            <Button onClick={handleFecharCaixa} className="bg-red-600 hover:bg-red-700">
+              <Lock className="w-4 h-4 mr-2" />
+              Confirmar
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+
+      {productToDelete && (
+        <ConfirmDeleteModal
+          open={deleteModalOpen}
+          onClose={() => {
+            setDeleteModalOpen(false);
+            setProductToDelete(null);
+          }}
+          onConfirm={confirmDeleteProduct}
+          product={productToDelete as any}
+          userRole={user?.user?.id_funcao || "OPERADOR"}
+          userName={user?.user?.name || "Operador"}
+        />
       )}
-    </div>
+    </div >
   );
 };

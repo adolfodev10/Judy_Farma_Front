@@ -3,7 +3,6 @@ import { Menu, X } from "lucide-react";
 import { Outlet } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Picture } from "@/components/picture";
-import { Toaster } from "sonner";
 import { useAuthStore } from "@/modules/services/store/auth-store";
 import { userRoutes } from "@/modules/services/api/routes/user";
 import { SideBar } from "@/components/sidebar";
@@ -23,23 +22,20 @@ export const HomeLayout = () => {
   return (
     <div className="flex h-screen overflow-hidden">
       {/* Sidebar para telas grandes */}
-      <Toaster position="top-right" richColors />
       <div className="hidden lg:block w-64 text-white">
         <SideBar />
       </div>
 
       <div
-        className={`fixed inset-0 z-40 bg-[#00000091] bg-opacity-50 transition-opacity lg:hidden ${
-          sidebarOpen
+        className={`fixed inset-0 z-40 bg-[#00000091] bg-opacity-50 transition-opacity lg:hidden ${sidebarOpen
             ? "opacity-100 pointer-events-auto"
             : "opacity-0 pointer-events-none"
-        }`}
+          }`}
         onClick={() => setSidebarOpen(false)}
       >
         <div
-          className={`relative h-full w-64 text-white transform transition-transform ${
-            sidebarOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
+          className={`relative h-full w-64 text-white transform transition-transform ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
           onClick={(e) => e.stopPropagation()}
         >
           <button

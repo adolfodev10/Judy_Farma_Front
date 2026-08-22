@@ -1,6 +1,6 @@
 import Routing from "./router/routing";
 
-export const App = () => {
+export default function App() {
   return (
     <>
       <Routing />

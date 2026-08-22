@@ -1,14 +1,17 @@
-import * as ReactDOM from "react-dom/client";
-import "./index.css";
-import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { App } from "./App";
 import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App.tsx";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+import { Toaster } from "sonner";
+
 
 const queryClient = new QueryClient();
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
+      <Toaster position="top-center" richColors />
       <App />
     </QueryClientProvider>
   </StrictMode>,
