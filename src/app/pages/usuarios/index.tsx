@@ -428,7 +428,7 @@ export const Usuarios = () => {
                     >
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <Avatar className="h-8 w-8 bg-gradient-to-br from-teal-500 to-purple-500">
+                          <Avatar className="h-8 w-8 bg-gradient-to-br from-teal-500 to-cyan-500">
                             <AvatarFallback className="text-white text-xs">
                               {getInitials(user.name)}
                             </AvatarFallback>

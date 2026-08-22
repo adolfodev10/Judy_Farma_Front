@@ -1020,9 +1020,9 @@ export const Clientes = () => {
                           )}
                         </p>
                       </div>
-                      <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                        <p className="text-xs text-purple-600">Quantidade</p>
-                        <p className="text-lg font-bold text-purple-700">
+                      <div className="bg-cyan-50 rounded-lg p-3 border border-cyan-200">
+                        <p className="text-xs text-cyan-600">Quantidade</p>
+                        <p className="text-lg font-bold text-cyan-700">
                           {clientInvoices.length} dívida(s)
                         </p>
                       </div>
