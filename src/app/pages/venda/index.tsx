@@ -10,7 +10,6 @@ import {
 } from "@/components/shadcn/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcn/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-// import QRCode from "qrcode";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { AgtDocumento, submitDocumentoToAGT } from "@/modules/services/api/agt";
@@ -22,17 +21,53 @@ import { useAuthStore } from "@/modules/services/store/auth-store";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
-import { AlertTriangle, Archive, ArrowRight, BadgePercent, Banknote, Box, Calendar, Check, CreditCard, Download, Eye, FileText, History, LoaderCircle, Lock, MinusCircle, Package, PlusCircle, Printer, Receipt, Search, ShoppingBag, ShoppingCart, Trash2Icon, Unlock, User, Users, X } from "lucide-react";
+import {
+  AlertTriangle,
+  Archive,
+  ArrowRight,
+  BadgePercent,
+  Banknote,
+  Box,
+  Calendar,
+  Check,
+  CreditCard,
+  Download,
+  Eye,
+  FileText,
+  History,
+  LoaderCircle,
+  Lock,
+  MinusCircle,
+  Package,
+  PlusCircle,
+  Printer,
+  Receipt,
+  Search,
+  ShoppingBag,
+  ShoppingCart,
+  Trash2Icon,
+  Unlock,
+  User,
+  Users,
+  X,
+  Clock,
+  DollarSign,
+  CheckCircle,
+  HelpCircle,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDeleteModal } from "@/components/confirm-delete-modal";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shadcn/ui/tootip";
+
+// ============================================
+// INTERFACES
+// ============================================
 
 interface CartItem {
   product: IProduct;
   quantity: number;
 }
-
-
 
 interface FaturaItem {
   codigo?: string;
@@ -99,7 +134,6 @@ interface FaturaData {
   };
 }
 
-
 interface IProduct {
   id_product: string;
   name_product?: string;
@@ -124,7 +158,14 @@ interface IClient {
   id: string;
   name: string;
   telefone: string;
+  nif?: string;
+  email?: string;
+  endereco?: string;
 }
+
+// ============================================
+// UTILITY FUNCTIONS
+// ============================================
 
 const formatCurrency = (value: number): string => {
   return value?.toLocaleString("pt-PT", {
@@ -135,11 +176,9 @@ const formatCurrency = (value: number): string => {
   });
 };
 
-
 const formatDate = (date: Date): string => {
   return format(new Date(date), "dd/MM/yyyy - HH:mm", { locale: pt });
 };
-
 
 const EMPRESA_INFO = {
   nome: "JUDY FARMA - FARMÁCIA (SU), LDA",
@@ -150,6 +189,10 @@ const EMPRESA_INFO = {
   regimeIVA: "Regime Normal",
   codigoEstabelecimento: "001",
 };
+
+// ============================================
+// MODAL DE ABERTURA DE CAIXA
+// ============================================
 
 const ModalAberturaCaixa = ({
   open,
@@ -167,6 +210,10 @@ const ModalAberturaCaixa = ({
 
   const handleConfirm = () => {
     const valor = parseFloat(valorInicial);
+    if (isNaN(valor) || valor < 0) {
+      toast.error("Digite um valor válido!");
+      return;
+    }
     setIsLoading(true);
     setTimeout(() => {
       onConfirm(valor);
@@ -179,46 +226,66 @@ const ModalAberturaCaixa = ({
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100 mb-4">
-            <Banknote className="w-6 h-6 text-yellow-600" />
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 shadow-lg shadow-yellow-500/30">
+            <Banknote className="w-7 h-7 text-white" />
           </div>
-          <DialogTitle className="text-center text-xl">Abrir Caixa</DialogTitle>
-          <DialogDescription className="text-center">
+          <DialogTitle className="text-center text-2xl font-bold mt-3">
+            Abrir Caixa
+          </DialogTitle>
+          <DialogDescription className="text-center text-gray-500">
             Informe o valor inicial do troco para iniciar o turno de vendas
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">
-              Data de Abertura
-            </label>
-            <Input
-              value={format(new Date(), "dd/MM/yyyy - HH:mm", { locale: pt })}
-              disabled
-              className="bg-gray-50"
-            />
+        <div className="space-y-5 py-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-gray-600">
+                Data de Abertura
+              </label>
+              <Input
+                value={format(new Date(), "dd/MM/yyyy - HH:mm", { locale: pt })}
+                disabled
+                className="bg-gray-50 h-9 text-sm"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-gray-600">
+                Operador
+              </label>
+              <Input value={operador} disabled className="bg-gray-50 h-9 text-sm" />
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">
-              Operador
-            </label>
-            <Input value={operador} disabled className="bg-gray-50" />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium text-gray-700 flex items-center gap-1">
               Valor Inicial (Troco) <span className="text-red-500">*</span>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <HelpCircle className="w-3.5 h-3.5 text-gray-400 cursor-help" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p className="text-xs">Este valor será usado como troco inicial do caixa</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </label>
             <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-500">
+                AOA
+              </span>
               <Input
                 type="text"
                 inputMode="decimal"
-                placeholder="Ex: 50.000,00"
+                placeholder="0,00"
                 value={valorInicial}
                 onChange={(e) => {
                   const rawValue = e.target.value.replace(/[^\d.,]/g, "");
+                  if (rawValue === "" || rawValue === "." || rawValue === ",") {
+                    setValorInicial("");
+                    return;
+                  }
                   const normalizedValue = rawValue.replace(/,/g, ".");
                   const parts = normalizedValue.split(".");
                   if (parts.length > 2) return;
@@ -227,28 +294,24 @@ const ModalAberturaCaixa = ({
                   }
                   setValorInicial(parts.join("."));
                 }}
-                className="pl-10"
+                className="pl-12 h-10 text-right font-mono text-base"
                 autoFocus
-                disabled
               />
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">
-                AOA
-              </span>
             </div>
-            <p className="text-xs text-gray-500">
-              Este valor será usado como troco inicial do caixa
+            <p className="text-xs text-gray-400">
+              Valor mínimo recomendado: 5.000,00 AOA
             </p>
           </div>
         </div>
 
-        <div className="flex gap-2 justify-end">
-          <Button variant="outline" onClick={onClose}>
+        <div className="flex gap-3 justify-end">
+          <Button variant="outline" onClick={onClose} className="h-10">
             Cancelar
           </Button>
           <Button
             onClick={handleConfirm}
-            disabled={isLoading}
-            className="bg-yellow-600 hover:bg-yellow-700"
+            disabled={isLoading || !valorInicial}
+            className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-white shadow-lg shadow-yellow-500/30 h-10 px-6"
           >
             {isLoading ? (
               <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
@@ -263,6 +326,9 @@ const ModalAberturaCaixa = ({
   );
 };
 
+// ============================================
+// VISUALIZADOR DE FATURA PROFISSIONAL
+// ============================================
 
 const VisualizarFatura = ({
   open,
@@ -283,54 +349,14 @@ const VisualizarFatura = ({
   useEffect(() => {
     const generateQRCode = async () => {
       if (!faturaData) return;
-
       try {
-        const nifEmitente = faturaData.empresa.nif;
-        const nifCliente = faturaData.cliente.nif || "999999999";
-        const numeroFatura = faturaData.numero;
-        const dataEmissao = format(
-          faturaData.dataEmissao,
-          "yyyy-MM-dd HH:mm:ss",
-        );
-        const hashAGT = faturaData.hashFiscal || "";
-        const total = Math.round(faturaData.totais.totalPagar * 100).toString();
-
-        const dadosConcatenados = [
-          faturaData.empresa.nif,
-          faturaData.cliente.nif || "999999999",
-          faturaData.numero,
-          dataEmissao,
-          faturaData.totais.totalPagar.toFixed(2),
-          faturaData.itens
-            .map(
-              (i) =>
-                `${i.codigo || "-"}|${i.quantidade}|${i.precoUnitario}|${i.total}`,
-            )
-            .join(";"),
-        ].join("|");
-
-        const encoder = new TextEncoder();
-        const data = encoder.encode(dadosConcatenados);
-        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        const hashSoftware = hashArray
-          .map((b) => b.toString(16).padStart(2, "0"))
-          .join("");
-
-        const qrString = `${nifEmitente}*${nifCliente}*${numeroFatura}*${dataEmissao}*${hashAGT}*${total}*${hashSoftware}`;
-
-        // const url = await QrCode.toDataURL(qrString, {
-        //   width: 200,
-        //   margin: 2,
-        // });
-        const url = qrString + ""
-
-        setQrCodeUrl(url);
+        // Simulação de geração de QR Code
+        const qrString = `${faturaData.empresa.nif}*${faturaData.cliente.nif || "999999999"}*${faturaData.numero}*${format(faturaData.dataEmissao, "yyyy-MM-dd HH:mm:ss")}*${faturaData.hashFiscal || ""}*${Math.round(faturaData.totais.totalPagar * 100)}*`;
+        setQrCodeUrl(qrString);
       } catch (error) {
         console.error("Erro ao gerar QR Code:", error);
       }
     };
-
     generateQRCode();
   }, [faturaData]);
 
@@ -378,7 +404,6 @@ const VisualizarFatura = ({
     setIsPrinting(true);
     try {
       const printContent = generateThermalPrintContent();
-
       const iframe = document.createElement("iframe");
       iframe.style.cssText = "position:absolute;width:0;height:0;border:none;";
       document.body.appendChild(iframe);
@@ -390,17 +415,15 @@ const VisualizarFatura = ({
         iframeDoc.close();
 
         setTimeout(() => {
-
           iframe.contentWindow?.focus();
           iframe.contentWindow?.print();
-
           setTimeout(() => {
             document.body.removeChild(iframe);
             setIsPrinting(false);
             onPrintComplete?.();
             toast.success("Fatura enviada para impressão!");
           }, 1000);
-        }, 500)
+        }, 500);
       }
     } catch {
       toast.error("Erro ao imprimir fatura!");
@@ -411,13 +434,15 @@ const VisualizarFatura = ({
   const generateThermalPrintContent = () => {
     const qrCodeHtml = qrCodeUrl
       ? `<div style="text-align:center; margin:10px 0;">
-        <img src="${qrCodeUrl}" style="width:120px; height:120px;" alt="QR Code" />
-        <p style="font-size:8px;">QR Code Fiscal - AGT</p>
+        <div style="width:120px; height:120px; margin:0 auto; background:#000; color:#fff; display:flex; align-items:center; justify-content:center; font-size:10px; font-family:monospace; word-break:break-all; padding:10px;">
+          ${qrCodeUrl.substring(0, 50)}...
+        </div>
+        <p style="font-size:8px; margin-top:5px;">QR Code Fiscal - AGT</p>
       </div>`
       : "";
 
     const hashFiscalHtml = faturaData.hashFiscal
-      ? `<div style="text-align:center; font-size:7px; word-break:break-all; margin:5px 0;">
+      ? `<div style="text-align:center; font-size:7px; word-break:break-all; margin:5px 0; background:#f9f9f9; padding:5px; border-radius:3px;">
         <strong>Hash:</strong> ${faturaData.hashFiscal}
       </div>`
       : "";
@@ -429,10 +454,10 @@ const VisualizarFatura = ({
 
       return `
       <tr>
-        <td style="text-align:left; font-size:10px;">${descricao}</td>
-        <td style="text-align:center; font-size:10px;">${item.quantidade}</td>
-        <td style="text-align:right; font-size:10px;">${formatCurrency(item.precoUnitario)}</td>
-        <td style="text-align:right; font-size:10px;">${formatCurrency(item.total)}</td>
+        <td style="text-align:left; font-size:10px; padding:2px 0;">${descricao}</td>
+        <td style="text-align:center; font-size:10px; padding:2px 0;">${item.quantidade}</td>
+        <td style="text-align:right; font-size:10px; padding:2px 0;">${formatCurrency(item.precoUnitario)}</td>
+        <td style="text-align:right; font-size:10px; padding:2px 0; font-weight:bold;">${formatCurrency(item.total)}</td>
       </tr>
     `;
     }).join("");
@@ -443,152 +468,47 @@ const VisualizarFatura = ({
   <meta charset="UTF-8">
   <title>Fatura - ${faturaData.numero}</title>
   <style>
-    @page {
-      size: 80mm auto;
-      margin: 0;
-    }
-    
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    
+    @page { size: 80mm auto; margin: 0; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: 'Courier New', 'Consolas', monospace;
       font-size: 9px;
       width: 80mm;
-      padding: 5mm;
+      padding: 5mm 4mm;
       background: white;
       color: #000;
     }
-    
-    .header {
-      text-align: center;
-      margin-bottom: 5mm;
-      border-bottom: 1px dashed #000;
-      padding-bottom: 3mm;
-    }
-    
-    .company-name {
-      font-size: 12px;
-      font-weight: bold;
-      text-transform: uppercase;
-    }
-    
-    .company-info {
-      font-size: 8px;
-      line-height: 1.3;
-    }
-    
-    .divider {
-      border-top: 1px dashed #000;
-      margin: 3mm 0;
-    }
-    
-    .divider-double {
-      border-top: 2px solid #000;
-      margin: 3mm 0;
-    }
-    
-    .section-title {
-      font-weight: bold;
-      font-size: 10px;
-      text-align: center;
-      margin: 3mm 0;
-    }
-    
-    .info-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9px;
-      margin: 1mm 0;
-    }
-    
-    .label {
-      font-weight: bold;
-    }
-    
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 3mm 0;
-    }
-    
-    th {
-      font-size: 8px;
-      font-weight: bold;
-      border-bottom: 1px solid #000;
-      padding: 1mm 0;
-      text-align: left;
-    }
-    
-    td {
-      font-size: 9px;
-      padding: 1mm 0;
-      border-bottom: 1px dotted #ccc;
-    }
-    
-    .totals {
-      margin: 3mm 0;
-    }
-    
-    .total-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      margin: 1mm 0;
-    }
-    
-    .total-final {
-      font-size: 14px;
-      font-weight: bold;
-      margin-top: 2mm;
-    }
-    
-    .footer {
-      text-align: center;
-      font-size: 8px;
-      margin-top: 5mm;
-      border-top: 1px dashed #000;
-      padding-top: 3mm;
-    }
-    
-    .agt-info {
-      text-align: center;
-      font-size: 7px;
-      margin: 3mm 0;
-      padding: 2mm;
-      border: 1px solid #ccc;
-    }
-    
-    @media print {
-      body {
-        width: 80mm;
-        padding: 2mm;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-    }
+    .header { text-align: center; margin-bottom: 4mm; border-bottom: 2px solid #000; padding-bottom: 3mm; }
+    .company-name { font-size: 14px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+    .company-info { font-size: 8px; line-height: 1.4; color: #333; }
+    .divider { border-top: 1px dashed #000; margin: 3mm 0; }
+    .divider-double { border-top: 2px solid #000; margin: 3mm 0; }
+    .section-title { font-weight: bold; font-size: 11px; text-align: center; margin: 3mm 0; letter-spacing: 2px; }
+    .info-row { display: flex; justify-content: space-between; font-size: 9px; margin: 1.5mm 0; }
+    .label { font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; margin: 3mm 0; }
+    th { font-size: 8px; font-weight: bold; border-bottom: 1px solid #000; padding: 1.5mm 0; text-align: left; text-transform: uppercase; }
+    td { font-size: 9px; padding: 1.5mm 0; border-bottom: 1px dotted #ddd; }
+    .totals { margin: 3mm 0; }
+    .total-row { display: flex; justify-content: space-between; font-size: 10px; margin: 1.5mm 0; }
+    .total-final { font-size: 16px; font-weight: bold; margin-top: 2mm; color: #1a7a5a; }
+    .footer { text-align: center; font-size: 8px; margin-top: 5mm; border-top: 1px dashed #000; padding-top: 3mm; }
+    .agt-info { text-align: center; font-size: 7px; margin: 3mm 0; padding: 2mm; border: 1px solid #ccc; border-radius: 3px; background: #fafafa; }
+    @media print { body { width: 80mm; padding: 2mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
   </style>
 </head>
 <body>
-  <!-- CABEÇALHO -->
   <div class="header">
     <div class="company-name">${faturaData.empresa.nome}</div>
     <div class="company-info">
       ${faturaData.empresa.endereco}<br>
-      Tel: ${faturaData.empresa.telefone}<br>
-      NIF: ${faturaData.empresa.nif}
+      Tel: ${faturaData.empresa.telefone} | NIF: ${faturaData.empresa.nif}
     </div>
   </div>
 
-  <!-- TIPO DE DOCUMENTO -->
   <div class="section-title">FACTURA RECIBO</div>
-  
   <div class="divider-double"></div>
 
-  <!-- DADOS DA FATURA -->
   <div class="info-row">
     <span class="label">Fatura nº:</span>
     <span>${faturaData.numero}</span>
@@ -600,7 +520,6 @@ const VisualizarFatura = ({
   
   <div class="divider"></div>
 
-  <!-- DADOS DO CLIENTE -->
   <div class="info-row">
     <span class="label">Cliente:</span>
     <span>${faturaData.cliente.nome}</span>
@@ -614,24 +533,20 @@ const VisualizarFatura = ({
 
   <div class="divider-double"></div>
 
-  <!-- ITENS -->
   <table>
     <thead>
       <tr>
         <th style="width:40%;">Descrição</th>
-        <th style="width:10%;text-align:center;">Qtd</th>
-        <th style="width:25%;text-align:right;">Preço</th>
-        <th style="width:25%;text-align:right;">Total</th>
+        <th style="width:12%;text-align:center;">Qtd</th>
+        <th style="width:24%;text-align:right;">Preço</th>
+        <th style="width:24%;text-align:right;">Total</th>
       </tr>
     </thead>
-    <tbody>
-      ${itensHtml}
-    </tbody>
+    <tbody>${itensHtml}</tbody>
   </table>
 
   <div class="divider-double"></div>
 
-  <!-- TOTAIS -->
   <div class="totals">
     <div class="total-row">
       <span>Subtotal (sem IVA):</span>
@@ -641,6 +556,12 @@ const VisualizarFatura = ({
       <span>IVA (14%):</span>
       <span>${formatCurrency(faturaData.totais.impostos)}</span>
     </div>
+    ${faturaData.totais.descontos > 0 ? `
+    <div class="total-row" style="color:#d97706;">
+      <span>Desconto:</span>
+      <span>-${formatCurrency(faturaData.totais.descontos)}</span>
+    </div>
+    ` : ''}
     <div class="total-row total-final">
       <span>TOTAL:</span>
       <span>${formatCurrency(faturaData.totais.totalPagar)}</span>
@@ -649,7 +570,6 @@ const VisualizarFatura = ({
 
   <div class="divider"></div>
 
-  <!-- PAGAMENTO -->
   <div class="info-row">
     <span class="label">Pagamento:</span>
     <span>${faturaData.formaPagamento}</span>
@@ -660,25 +580,16 @@ const VisualizarFatura = ({
   </div>
 
   ${hashFiscalHtml}
+  ${qrCodeHtml}
 
-  ${qrCodeUrl ? `
-  <div class="divider"></div>
-  <div style="text-align:center;">
-    ${qrCodeHtml}
-  </div>
-  ` : ''}
-
-  <!-- RODAPÉ -->
   <div class="footer">
-    <div>Obrigado pela preferência!</div>
-    <div>Volte sempre</div>
-    <div style="margin-top:2mm; font-size:7px;">
+    <div style="font-weight:bold;">Obrigado pela preferência!</div>
+    <div style="font-size:7px; margin-top:2mm;">
       Documento processado por computador<br>
       Válido para efeitos fiscais
     </div>
   </div>
 
-  <!-- ESPAÇO PARA CORTE -->
   <div style="height: 10mm;"></div>
 </body>
 </html>`;
@@ -686,22 +597,29 @@ const VisualizarFatura = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 bg-gray-100">
-        <div className="sticky top-0 z-10 bg-white border-b px-6 py-4 flex justify-between items-center shadow-sm">
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto p-0 bg-gray-100">
+        <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b px-6 py-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
           <DialogHeader className="p-0">
             <DialogTitle className="flex items-center gap-2 text-xl">
               <FileText className="w-5 h-5 text-teal-600" />
               Fatura - {faturaData.numero}
             </DialogTitle>
-            <DialogDescription>
-              Documento fiscal válido conforme legislação angolana
+            <DialogDescription className="flex items-center gap-2 text-sm">
+              <Badge variant="outline" className="border-teal-200 text-teal-700">
+                {faturaData.status || "EMITIDA"}
+              </Badge>
+              <span className="text-gray-400">•</span>
+              <span className="text-gray-500">
+                {formatDate(faturaData.dataEmissao)}
+              </span>
             </DialogDescription>
           </DialogHeader>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               onClick={generatePDF}
               disabled={isGeneratingPDF}
-              className="bg-green-600 hover:bg-green-700"
+              className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 shadow-lg shadow-green-500/20"
+              size="sm"
             >
               {isGeneratingPDF ? (
                 <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
@@ -713,7 +631,8 @@ const VisualizarFatura = ({
             <Button
               onClick={handlePrint}
               disabled={isPrinting}
-              className="bg-teal-600 hover:bg-teal-700"
+              className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 shadow-lg shadow-teal-500/20"
+              size="sm"
             >
               {isPrinting ? (
                 <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
@@ -722,7 +641,7 @@ const VisualizarFatura = ({
               )}
               Imprimir
             </Button>
-            <Button variant="outline" onClick={onClose}>
+            <Button variant="outline" onClick={onClose} size="sm">
               <X className="w-4 h-4 mr-2" />
               Fechar
             </Button>
@@ -734,66 +653,57 @@ const VisualizarFatura = ({
           className="p-8 bg-white m-6 shadow-lg rounded-lg"
           style={{ fontFamily: "'Courier New', monospace", fontSize: "11px" }}
         >
-          <div className="text-center mb-5">
-            <div className="font-bold text-base">{faturaData.empresa.nome}</div>
-            <div className="text-xs">{faturaData.empresa.endereco}</div>
-            <div className="text-xs">
-              Contacto: {faturaData.empresa.telefone}
+          <div className="text-center mb-6">
+            <div className="font-bold text-lg text-teal-700">{faturaData.empresa.nome}</div>
+            <div className="text-xs text-gray-600">{faturaData.empresa.endereco}</div>
+            <div className="text-xs text-gray-600">
+              Contacto: {faturaData.empresa.telefone} | NIF: {faturaData.empresa.nif}
             </div>
-            <div className="text-xs">NIF: {faturaData.empresa.nif}</div>
           </div>
 
-          <div className="flex gap-3 mb-4">
-            <div className="border border-black p-2 flex-1">
-              <span className="font-bold">Factura nº</span> {faturaData.numero}
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            <div className="border border-gray-300 p-2 rounded">
+              <span className="font-bold text-xs">Factura nº</span>
+              <span className="ml-2 font-mono">{faturaData.numero}</span>
             </div>
-            <div className="border border-black p-2 flex-1">
-              <span className="font-bold">Data de emissão:</span>{" "}
-              {formatDate(faturaData.dataEmissao)}
+            <div className="border border-gray-300 p-2 rounded">
+              <span className="font-bold text-xs">Data de emissão:</span>
+              <span className="ml-2">{formatDate(faturaData.dataEmissao)}</span>
+            </div>
+          </div>
+
+          <div className="mb-4 p-3 bg-gray-50 rounded border border-gray-200">
+            <div className="text-xs font-bold text-gray-600 uppercase">Cliente</div>
+            <div className="flex flex-wrap gap-3 text-sm">
+              <span><strong>Nome:</strong> {faturaData.cliente.nome}</span>
+              {faturaData.cliente.nif && <span><strong>NIF:</strong> {faturaData.cliente.nif}</span>}
+              {faturaData.cliente.telefone && <span><strong>Tel:</strong> {faturaData.cliente.telefone}</span>}
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse border border-black text-xs">
+            <table className="w-full border-collapse border border-gray-300 text-xs">
               <thead>
                 <tr className="bg-gray-100">
-                  <th className="border border-black p-1 text-left">Código</th>
-                  <th className="border border-black p-1 text-left">
-                    Descrição
-                  </th>
-                  <th className="border border-black p-1 text-center">Qt</th>
-                  <th className="border border-black p-1 text-right">
-                    Preço Unit
-                  </th>
-                  <th className="border border-black p-1 text-right">Valor</th>
-                  <th className="border border-black p-1 text-right">IVA</th>
-                  <th className="border border-black p-1 text-right">Total</th>
+                  <th className="border border-gray-300 p-2 text-left">Código</th>
+                  <th className="border border-gray-300 p-2 text-left">Descrição</th>
+                  <th className="border border-gray-300 p-2 text-center">Qtd</th>
+                  <th className="border border-gray-300 p-2 text-right">Preço Unit</th>
+                  <th className="border border-gray-300 p-2 text-right">Valor</th>
+                  <th className="border border-gray-300 p-2 text-right">IVA</th>
+                  <th className="border border-gray-300 p-2 text-right">Total</th>
                 </tr>
               </thead>
               <tbody>
                 {faturaData.itens.map((item, idx) => (
-                  <tr key={idx}>
-                    <td className="border border-black p-1">
-                      {item.codigo || "-"}
-                    </td>
-                    <td className="border border-black p-1">
-                      {item.descricao}
-                    </td>
-                    <td className="border border-black p-1 text-center">
-                      {item.quantidade}
-                    </td>
-                    <td className="border border-black p-1 text-right">
-                      {formatCurrency(item.precoUnitario)}
-                    </td>
-                    <td className="border border-black p-1 text-right">
-                      {formatCurrency(item.valor)}
-                    </td>
-                    <td className="border border-black p-1 text-right">
-                      {formatCurrency(item.imposto)}
-                    </td>
-                    <td className="border border-black p-1 text-right font-medium">
-                      {formatCurrency(item.total)}
-                    </td>
+                  <tr key={idx} className="hover:bg-gray-50">
+                    <td className="border border-gray-300 p-2">{item.codigo || "-"}</td>
+                    <td className="border border-gray-300 p-2">{item.descricao}</td>
+                    <td className="border border-gray-300 p-2 text-center">{item.quantidade}</td>
+                    <td className="border border-gray-300 p-2 text-right">{formatCurrency(item.precoUnitario)}</td>
+                    <td className="border border-gray-300 p-2 text-right">{formatCurrency(item.valor)}</td>
+                    <td className="border border-gray-300 p-2 text-right">{formatCurrency(item.imposto)}</td>
+                    <td className="border border-gray-300 p-2 text-right font-bold">{formatCurrency(item.total)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -801,49 +711,76 @@ const VisualizarFatura = ({
           </div>
 
           <div className="mt-5">
-            <div className="font-bold text-xs mb-1">
-              Totais do documento (valores em kwanzas)
-            </div>
-            <div className="border border-black p-3">
-              <div className="flex justify-between text-xs">
+            <div className="font-bold text-xs text-gray-600 uppercase mb-1">Totais do documento</div>
+            <div className="border border-gray-300 p-4 rounded bg-gray-50">
+              <div className="flex justify-between text-sm">
                 <span>Totais sem impostos</span>
                 <span>{formatCurrency(faturaData.totais.semImpostos)}</span>
               </div>
-              <div className="flex justify-between text-xs mt-1">
-                <span>Valor de impostos</span>
+              <div className="flex justify-between text-sm mt-1">
+                <span>Valor de impostos (14%)</span>
                 <span>{formatCurrency(faturaData.totais.impostos)}</span>
               </div>
-              <div className="flex justify-between font-bold text-sm mt-2 pt-2 border-t border-black">
+              {faturaData.totais.descontos > 0 && (
+                <div className="flex justify-between text-sm mt-1 text-orange-600">
+                  <span>Descontos</span>
+                  <span>-{formatCurrency(faturaData.totais.descontos)}</span>
+                </div>
+              )}
+              <div className="flex justify-between font-bold text-base mt-2 pt-2 border-t border-gray-300">
                 <span>Valor total a pagar</span>
-                <span className="text-teal-700">
-                  {formatCurrency(faturaData.totais.totalPagar)}
-                </span>
+                <span className="text-teal-700">{formatCurrency(faturaData.totais.totalPagar)}</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-3 text-xs">
-            <div>Forma de Pagamento: {faturaData.formaPagamento}</div>
-            <div>Operador: {faturaData.operador}</div>
+          <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <span className="font-bold">Forma de Pagamento:</span>
+              <span className="ml-2">{faturaData.formaPagamento}</span>
+            </div>
+            <div>
+              <span className="font-bold">Operador:</span>
+              <span className="ml-2">{faturaData.operador}</span>
+            </div>
           </div>
+
+          {faturaData.descontoInfo && (
+            <div className="mt-3 p-3 bg-orange-50 rounded border border-orange-200 text-xs">
+              <div className="font-bold text-orange-700">Informação de Desconto</div>
+              <div className="grid grid-cols-2 gap-2 mt-1">
+                <span>Tipo: {faturaData.descontoInfo.tipo}</span>
+                <span>Valor: {faturaData.descontoInfo.tipo === "PERCENTUAL" ? `${faturaData.descontoInfo.valor}%` : formatCurrency(faturaData.descontoInfo.valor)}</span>
+                <span className="col-span-2">Autorizado por: {faturaData.descontoInfo.autorizadoPor}</span>
+                {faturaData.descontoInfo.justificativa && (
+                  <span className="col-span-2">Justificativa: {faturaData.descontoInfo.justificativa}</span>
+                )}
+              </div>
+            </div>
+          )}
 
           {qrCodeUrl && (
             <div className="flex flex-col items-center mt-6 border rounded-lg p-4 bg-gray-50">
               <p className="text-xs text-gray-500 mb-2 font-medium">
                 QR Code Fiscal - AGT
               </p>
-              <img src={qrCodeUrl} alt="QR Code Fiscal" className="w-36 h-36" />
+              <div className="w-32 h-32 bg-black/5 rounded-lg flex items-center justify-center border border-gray-200">
+                <span className="text-[10px] text-gray-400 text-center px-2">
+                  QR Code
+                  <br />
+                  <span className="text-[8px]">{qrCodeUrl.substring(0, 30)}...</span>
+                </span>
+              </div>
               <p className="text-[10px] text-gray-400 mt-2 text-center">
                 Digitalize para validar a autenticidade da fatura
               </p>
             </div>
           )}
 
-          <div className="mt-5 pt-3 border-t border-dashed text-center text-xs text-gray-600">
-            <div>Obrigado pela preferência! Volte sempre.</div>
-            <div className="mt-1">
-              Documento processado por computador - Fatura válida para efeitos
-              fiscais
+          <div className="mt-5 pt-3 border-t border-dashed text-center text-xs text-gray-500">
+            <div className="font-medium">Obrigado pela preferência! Volte sempre.</div>
+            <div className="mt-1 text-[10px]">
+              Documento processado por computador - Fatura válida para efeitos fiscais
             </div>
           </div>
         </div>
@@ -852,6 +789,9 @@ const VisualizarFatura = ({
   );
 };
 
+// ============================================
+// HISTÓRICO DE FATURAS
+// ============================================
 
 const HistoricoFaturas = ({
   onSelectFatura,
@@ -863,6 +803,7 @@ const HistoricoFaturas = ({
   const [faturas, setFaturas] = useState<FaturaData[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("todos");
+  const [filterPeriod, setFilterPeriod] = useState<string>("todos");
 
   useEffect(() => {
     const savedInvoices = JSON.parse(localStorage.getItem("invoices") || "[]");
@@ -875,122 +816,174 @@ const HistoricoFaturas = ({
   const filteredFaturas = faturas.filter((fatura) => {
     const matchesSearch =
       fatura.numero.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      fatura.cliente.nome.toLowerCase().includes(searchTerm.toLowerCase());
+      fatura.cliente.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (fatura.cliente.nif && fatura.cliente.nif.includes(searchTerm));
+    
     const matchesStatus =
       filterStatus === "todos" || fatura.status === filterStatus;
-    return matchesSearch && matchesStatus;
+    
+    let matchesPeriod = true;
+    if (filterPeriod !== "todos") {
+      const now = new Date();
+      const faturaDate = new Date(fatura.dataEmissao);
+      const diffDays = Math.floor((now.getTime() - faturaDate.getTime()) / (1000 * 60 * 60 * 24));
+      if (filterPeriod === "hoje") matchesPeriod = diffDays === 0;
+      else if (filterPeriod === "semana") matchesPeriod = diffDays <= 7;
+      else if (filterPeriod === "mes") matchesPeriod = diffDays <= 30;
+    }
+    
+    return matchesSearch && matchesStatus && matchesPeriod;
   });
 
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "EMITIDA": return "bg-blue-100 text-blue-700 border-blue-200";
+      case "PAGA": return "bg-green-100 text-green-700 border-green-200";
+      case "CANCELADA": return "bg-red-100 text-red-700 border-red-200";
+      default: return "bg-gray-100 text-gray-700 border-gray-200";
+    }
+  };
+
   return (
-    <Card className="border-0 shadow-lg">
-      <CardHeader className="bg-gradient-to-r from-teal-600 to-emerald-600 text-white">
-        <CardTitle className="flex items-center gap-2">
+    <Card className="border-0 shadow-xl">
+      <CardHeader className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-t-xl">
+        <CardTitle className="flex items-center gap-2 text-xl">
           <History className="w-5 h-5" />
           Histórico de Faturas
         </CardTitle>
+        <p className="text-sm text-teal-100 mt-1">
+          Visualize e gerencie todas as faturas emitidas
+        </p>
       </CardHeader>
       <CardContent className="p-6">
-        <div className="space-y-4">
-          <div className="flex gap-4">
+        <div className="space-y-5">
+          <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
               <Input
-                placeholder="Pesquisar por número ou cliente..."
+                placeholder="Pesquisar por número, cliente ou NIF..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+                className="pl-10 h-10"
               />
             </div>
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger className="w-36 h-10">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todos</SelectItem>
                 <SelectItem value="EMITIDA">Emitidas</SelectItem>
                 <SelectItem value="PAGA">Pagas</SelectItem>
+                <SelectItem value="CANCELADA">Canceladas</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={filterPeriod} onValueChange={setFilterPeriod}>
+              <SelectTrigger className="w-36 h-10">
+                <SelectValue placeholder="Período" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todos">Todos</SelectItem>
+                <SelectItem value="hoje">Hoje</SelectItem>
+                <SelectItem value="semana">Última semana</SelectItem>
+                <SelectItem value="mes">Último mês</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <User className="w-4 h-4" />
-            <span>
-              Operador: <strong>{operadorNome}</strong>
-            </span>
-            <Badge variant="outline" className="ml-2">
+          <div className="flex items-center gap-3 text-sm text-gray-500">
+            <div className="flex items-center gap-1">
+              <User className="w-4 h-4" />
+              <span>Operador: <strong className="text-gray-700">{operadorNome}</strong></span>
+            </div>
+            <Badge variant="outline" className="bg-teal-50 text-teal-700 border-teal-200">
               {faturas.length} fatura(s)
             </Badge>
+            {filteredFaturas.length !== faturas.length && (
+              <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                {filteredFaturas.length} filtrado(s)
+              </Badge>
+            )}
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-xl border border-gray-200">
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-gray-50">
                 <TableRow>
-                  <TableHead>Nº Fatura</TableHead>
-                  <TableHead>Data</TableHead>
-                  <TableHead>Cliente</TableHead>
-                  <TableHead>NIF</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
+                  <TableHead className="font-semibold">Nº Fatura</TableHead>
+                  <TableHead className="font-semibold">Data</TableHead>
+                  <TableHead className="font-semibold">Cliente</TableHead>
+                  <TableHead className="font-semibold">NIF</TableHead>
+                  <TableHead className="font-semibold text-right">Total</TableHead>
+                  <TableHead className="font-semibold">Status</TableHead>
+                  <TableHead className="font-semibold text-right">Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredFaturas.length === 0 ? (
                   <TableRow>
-                    <TableCell
-                      colSpan={7}
-                      className="text-center py-8 text-gray-500"
-                    >
+                    <TableCell colSpan={7} className="text-center py-12 text-gray-500">
+                      <FileText className="w-12 h-12 mx-auto mb-3 text-gray-300" />
                       Nenhuma fatura encontrada
                     </TableCell>
                   </TableRow>
                 ) : (
                   filteredFaturas.map((fatura) => (
-                    <TableRow key={fatura.numero} className="hover:bg-gray-50">
-                      <TableCell className="font-mono font-medium">
+                    <TableRow key={fatura.numero} className="hover:bg-gray-50 transition-colors">
+                      <TableCell className="font-mono font-medium text-sm">
                         {fatura.numero}
                       </TableCell>
                       <TableCell className="text-sm">
                         {formatDate(fatura.dataEmissao)}
                       </TableCell>
-                      <TableCell>{fatura.cliente.nome}</TableCell>
-                      <TableCell>{fatura.cliente.nif || "---"}</TableCell>
-                      <TableCell className="text-right font-medium">
+                      <TableCell className="font-medium">
+                        {fatura.cliente.nome}
+                      </TableCell>
+                      <TableCell className="text-sm text-gray-600">
+                        {fatura.cliente.nif || "---"}
+                      </TableCell>
+                      <TableCell className="text-right font-semibold text-teal-700">
                         {formatCurrency(fatura.totais.totalPagar)}
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          className={
-                            fatura.status === "EMITIDA"
-                              ? "bg-blue-100 text-blue-700"
-                              : "bg-green-100 text-green-700"
-                          }
-                        >
+                        <Badge className={getStatusColor(fatura.status || "EMITIDA")}>
                           {fatura.status || "EMITIDA"}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => onSelectFatura(fatura)}
-                            className="h-8"
-                          >
-                            <Eye className="w-3 h-3 mr-1" />
-                            Visualizar
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => onSelectFatura(fatura)}
-                            className="h-8 bg-teal-50 hover:bg-teal-100"
-                          >
-                            <Printer className="w-3 h-3 mr-1" />
-                            Reimprimir
-                          </Button>
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => onSelectFatura(fatura)}
+                                  className="h-8 bg-teal-50 hover:bg-teal-100 border-teal-200"
+                                >
+                                  <Eye className="w-3.5 h-3.5 mr-1" />
+                                  Ver
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>Visualizar fatura</TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => onSelectFatura(fatura)}
+                                  className="h-8 bg-gray-50 hover:bg-gray-100"
+                                >
+                                  <Printer className="w-3.5 h-3.5 mr-1" />
+                                  Imprimir
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>Reimprimir fatura</TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -1005,12 +998,16 @@ const HistoricoFaturas = ({
   );
 };
 
+// ============================================
+// COMPONENTE PRINCIPAL DE VENDAS
+// ============================================
+
 export const Vendas = () => {
   const user = useAuthStore();
   const queryClient = useQueryClient();
 
+  // ===== STATE =====
   const [discountReason, setDiscountReason] = useState("");
-
   const MAX_DISCOUNT_PERCENT_OPERATOR = 10;
   const MAX_DISCOUNT_PERCENT_MANAGER = 50;
   const MAX_DISCOUNT_VALUE_OPERATOR = 5000;
@@ -1021,7 +1018,6 @@ export const Vendas = () => {
   const [applyDiscount, setApplyDiscount] = useState(false);
 
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
-
   const [caixaAberto, setCaixaAberto] = useState(false);
   const [showCaixaModal, setShowCaixaModal] = useState(false);
   const [showFecharCaixaModal, setShowFecharCaixaModal] = useState(false);
@@ -1042,18 +1038,15 @@ export const Vendas = () => {
   const [selectedProduct, setSelectedProduct] = useState<IProduct | null>(null);
   const [productQuantity, setProductQuantity] = useState<number>(1);
   const [visualizerOpen, setVisualizerOpen] = useState(false);
-
-
   const [paymentSplits, setPaymentSplits] = useState({ CACHE: 0, TPA: 0 });
   const [isNewClient, setIsNewClient] = useState(false);
-  const [newClientData, setNewClientData] = useState({ name: "" });
+  const [newClientData, setNewClientData] = useState({ name: "", telefone: "", nif: "" });
   const [customerSearch, setCustomerSearch] = useState("");
   const [currentFaturaData, setCurrentFaturaData] = useState<FaturaData | null>(null);
-
-
   const [productToDelete, setProductToDelete] = useState<IProduct | null>(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
+  // ===== QUERIES =====
   const { data: clients = [] } = useQuery({
     queryKey: ["clients"],
     queryFn: async () => await clientRoutes.getAll(),
@@ -1064,10 +1057,10 @@ export const Vendas = () => {
     queryFn: async () => await productRoutes.getAll(),
   });
 
+  // ===== FUNCTIONS =====
   const checkDiscountLimits = () => {
     const userRole = user?.user?.id_funcao || "OPERADOR";
     const isManager = userRole === "GERENTE" || userRole === "ADMINISTRADOR";
-
 
     if (discountType === "PERCENTUAL") {
       const maxPercent = isManager ? MAX_DISCOUNT_PERCENT_MANAGER : MAX_DISCOUNT_PERCENT_OPERATOR;
@@ -1111,8 +1104,6 @@ export const Vendas = () => {
     setShowCaixaModal(false);
     toast.success("Caixa aberto com sucesso! Pode começar a vender.");
   };
-
-
 
   const addToCart = (product?: IProduct) => {
     const productToAdd = product || selectedProduct;
@@ -1184,7 +1175,6 @@ export const Vendas = () => {
     setProductQuantity(1);
   };
 
-
   const handleFecharCaixa = () => {
     const userId = user?.user?.id_user || user?.user?.email;
     const dataHoje = new Date()?.toLocaleDateString("pt-PT");
@@ -1200,7 +1190,6 @@ export const Vendas = () => {
     setShowFecharCaixaModal(false);
     toast.success("Caixa fechado com sucesso! Até a próxima.");
   };
-
 
   const prepararFechamentoCaixa = () => {
     const userId = user?.user?.id_user || user?.user?.email;
@@ -1262,46 +1251,14 @@ export const Vendas = () => {
     setShowFecharCaixaModal(true);
   };
 
-  const handleDeleteClick = (product: IProduct) => {
-    const isExpired = new Date(product.date_validate as any) < new Date();
-    setProductToDelete({
-      id_product: product.id_product,
-      name_product: product.name_product,
-      price: product.price,
-      quantity: product.quantity,
-      date_validate: product.date_validate,
-      description: product.description || "Sem Descrição",
-      status: isExpired ? "EXPIRADO" : "NAO_VENDIDO",
-      logo: product.logo,
-      created_at: product.created_at,
-      methodPayment: product.methodPayment,
-      payment_details: {
-        cache: product.payment_details.cache,
-        tpa: product.payment_details.tpa,
-        total: product.payment_details.total
-      }
-    });
-    setDeleteModalOpen(true);
-  };
-
-  const confirmDeleteProduct = async () => {
-    if (!productToDelete) return;
-    try {
-      await productRoutes.deleteProduct(productToDelete.id_product);
-      toast.success("Produto excluído com sucesso!");
-      queryClient.invalidateQueries({ queryKey: ["produtos-vendidos"] });
-    } catch (error) {
-      toast.error("Erro ao eliminar produto!");
-      throw error;
-    }
-  };
-
   const getFormaPagamento = (): string => {
     const temNumerario = (paymentSplits.CACHE || 0) > 0;
     const temTPA = (paymentSplits.TPA || 0) > 0;
-    if (temNumerario && temTPA) return "MISTO";
-    if (temNumerario) return "CACHE";
-    if (temTPA) return "TPA";
+    if (temNumerario && temTPA) {
+      return `MISTO (Numerário: ${formatCurrency(paymentSplits.CACHE)} + TPA: ${formatCurrency(paymentSplits.TPA)})`;
+    }
+    if (temNumerario) return `CACHE (${formatCurrency(paymentSplits.CACHE)})`;
+    if (temTPA) return `TPA (${formatCurrency(paymentSplits.TPA)})`;
     return "Não definido";
   };
 
@@ -1321,10 +1278,9 @@ export const Vendas = () => {
   const generateFaturaData = (cliente: IClient): FaturaData => {
     const invoiceNumber = getNextInvoiceNumber();
     const clienteInfo = cliente || {
-      id_client: "999",
+      id: "999",
       name: "Consumidor Final",
-      nif: "999999999",
-      endereco: "Não informado",
+      telefone: "999999999",
     };
 
     let totalDesconto = 0;
@@ -1337,8 +1293,7 @@ export const Vendas = () => {
       if (applyDiscount && discountValue > 0) {
         if (discountType === "PERCENTUAL") {
           descontoItem = valor * (discountValue / 100);
-        }
-        else {
+        } else {
           const totalSemDesconto = cartItems.reduce((sum, i) =>
             sum + parseFloat(i.product.price || "0") * i.quantity, 0);
           descontoItem = (valor / totalSemDesconto) * discountValue;
@@ -1371,7 +1326,7 @@ export const Vendas = () => {
       dataEmissao: new Date(),
       cliente: {
         nome: clienteInfo.name,
-        nif: clienteInfo.telefone,
+        nif: clienteInfo.nif || clienteInfo.telefone,
         telefone: clienteInfo.telefone,
         codigoCliente: clienteInfo.id,
       },
@@ -1420,21 +1375,6 @@ export const Vendas = () => {
       return;
     }
 
-    if (applyDiscount && discountValue <= 0) {
-      toast.error("Informe um valor de desconto válido!");
-      return;
-    }
-
-    if (discountType === "PERCENTUAL" && discountValue > 100) {
-      toast.error("Desconto percentual não pode exceder 100%");
-      return;
-    }
-
-    if (discountType === "VALOR" && discountValue > totalCartValue) {
-      toast.error("Desconto não pode exceder o valor total");
-      return;
-    }
-
     let clientToUse = selectedClient;
     if (isNewClient) {
       if (!newClientData.name) {
@@ -1444,7 +1384,8 @@ export const Vendas = () => {
       clientToUse = {
         id: `new_${Date.now()}`,
         name: newClientData.name,
-        telefone: "Não informado",
+        telefone: newClientData.telefone || "Não informado",
+        nif: newClientData.nif,
       };
     }
     if (!clientToUse) {
@@ -1592,7 +1533,7 @@ export const Vendas = () => {
       setPaymentSplits({ CACHE: 0, TPA: 0 });
       setSelectedClient(null);
       setIsNewClient(false);
-      setNewClientData({ name: "" });
+      setNewClientData({ name: "", telefone: "", nif: "" });
 
       if (totalPaid > totalWithIVA) {
         const troco = totalPaid - totalWithIVA;
@@ -1600,8 +1541,9 @@ export const Vendas = () => {
       } else {
         toast.success("Venda realizada com sucesso!");
       }
-    } catch {
+    } catch (error) {
       toast.error("Erro ao finalizar venda!");
+      console.error(error);
     }
   };
 
@@ -1631,18 +1573,92 @@ export const Vendas = () => {
       p?.name_product?.toLowerCase().includes(searchTerm?.toLowerCase())
     );
 
+  const handleDeleteClick = (product: IProduct) => {
+    const isExpired = new Date(product.date_validate as any) < new Date();
+    setProductToDelete({
+      id_product: product.id_product,
+      name_product: product.name_product,
+      price: product.price,
+      quantity: product.quantity,
+      date_validate: product.date_validate,
+      description: product.description || "Sem Descrição",
+      status: isExpired ? "EXPIRADO" : "NAO_VENDIDO",
+      logo: product.logo,
+      created_at: product.created_at,
+      methodPayment: product.methodPayment,
+      payment_details: {
+        cache: product.payment_details.cache,
+        tpa: product.payment_details.tpa,
+        total: product.payment_details.total
+      }
+    });
+    setDeleteModalOpen(true);
+  };
+
+  const confirmDeleteProduct = async () => {
+    if (!productToDelete) return;
+    try {
+      await productRoutes.deleteProduct(productToDelete.id_product);
+      toast.success("Produto excluído com sucesso!");
+      queryClient.invalidateQueries({ queryKey: ["produtos-vendidos"] });
+    } catch (error) {
+      toast.error("Erro ao eliminar produto!");
+      throw error;
+    }
+  };
+
   if (loadingProducts) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LoaderCircle className="h-8 w-8 animate-spin text-teal-600" />
+        <div className="text-center">
+          <LoaderCircle className="h-12 w-12 animate-spin text-teal-600 mx-auto" />
+          <p className="mt-4 text-gray-500">Carregando produtos...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 p-4 md:p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-teal-50/20 to-cyan-50/20 p-4 md:p-6">
+      {/* Header */}
+      <div className="mb-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent flex items-center gap-2">
+              <ShoppingBag className="w-7 h-7 text-teal-600" />
+              Vendas
+            </h1>
+            <p className="text-sm text-gray-500 mt-1">
+              Gerencie suas vendas de forma rápida e eficiente
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setHistoricoOpen(true)}
+              className="border-teal-200 text-teal-600 hover:bg-teal-50"
+            >
+              <History className="w-4 h-4 mr-2" />
+              Histórico
+            </Button>
+            {cartItems.length > 0 && caixaAberto && (
+              <Button
+                onClick={() => setIsModalOpen(true)}
+                size="sm"
+                className="bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-lg shadow-green-500/20"
+              >
+                <ShoppingCart className="w-4 h-4 mr-2" />
+                Finalizar ({cartItems.length})
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Caixa Status */}
       {caixaAberto ? (
-        <Card className="border-2 border-green-300 bg-green-50 shadow-sm">
+        <Card className="border-2 border-green-300 bg-gradient-to-r from-green-50 to-emerald-50 shadow-lg mb-6">
           <CardContent className="p-3 md:p-4">
             <div className="flex items-center justify-between flex-wrap gap-3">
               <div className="flex items-center gap-3">
@@ -1650,7 +1666,7 @@ export const Vendas = () => {
                   <Unlock className="w-4 h-4 md:w-5 md:h-5 text-green-600" />
                 </div>
                 <div>
-                  <span className="font-medium text-green-800 text-sm md:text-base">
+                  <span className="font-semibold text-green-800 text-sm md:text-base">
                     Caixa Aberto
                   </span>
                   <span className="text-xs md:text-sm text-green-600 ml-2 hidden sm:inline">
@@ -1658,25 +1674,31 @@ export const Vendas = () => {
                   </span>
                 </div>
               </div>
-              <Button
-                onClick={prepararFechamentoCaixa}
-                variant="outline"
-                size="sm"
-                className="border-red-300 text-red-600 hover:bg-red-50 hover:text-red-700"
-              >
-                <Lock className="w-4 h-4 mr-2" />
-                Fechar
-              </Button>
+              <div className="flex items-center gap-3">
+                <Badge className="bg-green-200 text-green-800 border-0">
+                  <Clock className="w-3 h-3 mr-1" />
+                  {format(new Date(), "HH:mm")}
+                </Badge>
+                <Button
+                  onClick={prepararFechamentoCaixa}
+                  variant="outline"
+                  size="sm"
+                  className="border-red-300 text-red-600 hover:bg-red-50 hover:text-red-700"
+                >
+                  <Lock className="w-4 h-4 mr-2" />
+                  Fechar Caixa
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>
       ) : (
-        <Card className="border-2 border-yellow-300 bg-yellow-50 shadow-sm">
-          <CardContent className="p-4 md:p-6">
-            <div className="flex items-center justify-between flex-wrap gap-4">
+        <Card className="border-2 border-yellow-300 bg-gradient-to-r from-yellow-50 to-amber-50 shadow-lg mb-6">
+          <CardContent className="p-3 md:p-4">
+            <div className="flex items-center justify-between flex-wrap gap-3">
               <div className="flex items-center gap-3">
-                <div className="p-2 md:p-3 bg-yellow-200 rounded-full">
-                  <Lock className="w-5 h-5 md:w-6 md:h-6 text-yellow-700" />
+                <div className="p-2 bg-yellow-200 rounded-full">
+                  <Lock className="w-4 h-4 md:w-5 md:h-5 text-yellow-700" />
                 </div>
                 <div>
                   <h3 className="font-semibold text-yellow-800 text-sm md:text-base">
@@ -1689,7 +1711,7 @@ export const Vendas = () => {
               </div>
               <Button
                 onClick={() => setShowCaixaModal(true)}
-                className="bg-yellow-600 hover:bg-yellow-700"
+                className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-white shadow-lg shadow-yellow-500/30"
                 size="sm"
               >
                 <Banknote className="w-4 h-4 mr-2" />
@@ -1700,57 +1722,27 @@ export const Vendas = () => {
         </Card>
       )}
 
-
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
-        <div>
-          <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
-            Vendas
-          </h1>
-          <p className="text-xs md:text-sm text-gray-600 mt-0.5">
-            Adicione produtos ao carrinho e finalize a venda
-          </p>
-        </div>
-        <div className="flex gap-2 flex-wrap">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setHistoricoOpen(true)}
-            className="border-teal-200 text-teal-600 hover:bg-teal-50"
-          >
-            <History className="w-4 h-4 mr-2" />
-            Histórico
-          </Button>
-
-          {cartItems.length > 0 && caixaAberto && (
-            <Button
-              onClick={() => setIsModalOpen(true)}
-              size="sm"
-              className="bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-lg"
-            >
-              <ShoppingCart className="w-4 h-4 mr-2" />
-              Finalizar ({cartItems.length})
-            </Button>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+      {/* Main Content */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Products Section */}
         <div className="lg:col-span-2 space-y-4">
+          {/* Search Bar */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
             <Input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Pesquisar produtos..."
-              className="pl-10 border-0 shadow-sm bg-white"
+              placeholder="Pesquisar produtos por nome..."
+              className="pl-10 h-11 border-0 shadow-lg bg-white/80 backdrop-blur-sm"
             />
           </div>
 
-          <Card className="border-0 shadow-sm">
-            <CardContent className="p-3 md:p-4">
+          {/* Quick Add Section */}
+          <Card className="border-0 shadow-lg">
+            <CardContent className="p-4">
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="flex-1">
-                  <label className="text-xs md:text-sm font-medium text-gray-700 mb-1 block">
+                  <label className="text-sm font-medium text-gray-700 mb-1.5 block">
                     Produto
                   </label>
                   <Select
@@ -1760,7 +1752,7 @@ export const Vendas = () => {
                       setSelectedProduct(product || null);
                     }}
                   >
-                    <SelectTrigger className="h-9 md:h-10">
+                    <SelectTrigger className="h-10">
                       <SelectValue placeholder="Selecione um produto" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1778,19 +1770,19 @@ export const Vendas = () => {
                   </Select>
                 </div>
 
-                <div className="w-28 md:w-32">
-                  <label className="text-xs md:text-sm font-medium text-gray-700 mb-1 block">
-                    Qtd
+                <div className="w-32">
+                  <label className="text-sm font-medium text-gray-700 mb-1.5 block">
+                    Quantidade
                   </label>
-                  <div className="flex items-center gap-1 md:gap-2">
+                  <div className="flex items-center gap-1">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-8 w-8 md:h-10 md:w-10 p-0"
+                      className="h-10 w-10 p-0"
                       onClick={() => setProductQuantity(Math.max(1, productQuantity - 1))}
                     >
-                      <MinusCircle className="w-3 h-3 md:w-4 md:h-4" />
+                      <MinusCircle className="w-4 h-4" />
                     </Button>
                     <Input
                       type="number"
@@ -1798,13 +1790,13 @@ export const Vendas = () => {
                       max={selectedProduct ? Number(selectedProduct.quantity) : 999}
                       value={productQuantity}
                       onChange={(e) => setProductQuantity(Math.max(1, Number(e.target.value) || 1))}
-                      className="w-12 md:w-16 text-center h-8 md:h-10"
+                      className="w-14 text-center h-10"
                     />
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-8 w-8 md:h-10 md:w-10 p-0"
+                      className="h-10 w-10 p-0"
                       onClick={() => {
                         if (selectedProduct) {
                           setProductQuantity(Math.min(
@@ -1814,53 +1806,50 @@ export const Vendas = () => {
                         }
                       }}
                     >
-                      <PlusCircle className="w-3 h-3 md:w-4 md:h-4" />
+                      <PlusCircle className="w-4 h-4" />
                     </Button>
                   </div>
                 </div>
 
                 <div className="flex items-end">
                   <Button
-                    variant="outline"
-                    size="sm"
                     onClick={() => {
                       setProductQuantity(1);
                       if (selectedProduct) addToCart(selectedProduct);
                     }}
-                    className="h-7 text-xs"
-                    disabled={selectedProduct ? cartItems.some(item => item.product.id_product === selectedProduct.id_product) : false}
+                    className="h-10 px-6 bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-lg shadow-teal-500/20"
+                    disabled={!selectedProduct || cartItems.some(item => item.product.id_product === selectedProduct.id_product)}
                   >
-                    <ShoppingCart className="w-3 h-3 mr-1" />
+                    <ShoppingCart className="w-4 h-4 mr-2" />
                     {selectedProduct && cartItems.some(item => item.product.id_product === selectedProduct.id_product) ? "Adicionado" : "Adicionar"}
                   </Button>
                 </div>
               </div>
 
               {selectedProduct && (
-                <div className="mt-3 text-xs md:text-sm text-gray-600 bg-gray-50 p-2 rounded">
-                  <span className="font-medium">{selectedProduct.name_product}</span>
-                  <span className="ml-3">
-                    Preço: {formatCurrency(parseFloat(selectedProduct.price))}
-                  </span>
-                  <span className="ml-3">
-                    Estoque: {selectedProduct.quantity}
-                  </span>
+                <div className="mt-3 p-3 bg-gradient-to-r from-teal-50 to-cyan-50 rounded-lg border border-teal-100">
+                  <div className="flex flex-wrap items-center gap-4 text-sm">
+                    <span className="font-medium text-teal-800">{selectedProduct.name_product}</span>
+                    <span className="text-gray-600">Preço: <strong>{formatCurrency(parseFloat(selectedProduct.price))}</strong></span>
+                    <span className="text-gray-600">Estoque: <strong>{selectedProduct.quantity}</strong></span>
+                    <span className="text-gray-600">Validade: <strong>{new Date(selectedProduct.date_validate as any).toLocaleDateString("pt-PT")}</strong></span>
+                  </div>
                 </div>
               )}
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-sm overflow-hidden">
+          {/* Products Table */}
+          <Card className="border-0 shadow-lg overflow-hidden">
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader className="bg-gray-50">
+                <TableHeader className="bg-gradient-to-r from-gray-50 to-gray-100">
                   <TableRow>
-                    <TableHead className="text-xs font-semibold">Produto</TableHead>
-                    <TableHead className="text-xs font-semibold">Qtd</TableHead>
-                    <TableHead className="text-xs font-semibold">Validade</TableHead>
-                    <TableHead className="text-xs font-semibold text-right">
-                      Ações
-                    </TableHead>
+                    <TableHead className="font-semibold">Produto</TableHead>
+                    <TableHead className="font-semibold">Preço</TableHead>
+                    <TableHead className="font-semibold">Estoque</TableHead>
+                    <TableHead className="font-semibold">Validade</TableHead>
+                    <TableHead className="font-semibold text-right">Ação</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1870,22 +1859,27 @@ export const Vendas = () => {
                     );
                     const isExpired = new Date(e.date_validate as any) < new Date();
                     return (
-                      <TableRow key={e.id_product} className="hover:bg-gray-50">
+                      <TableRow key={e.id_product} className="hover:bg-gray-50 transition-colors">
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <div className="p-1 bg-teal-100 rounded-lg hidden sm:block">
-                              <Box className="w-3 h-3 md:w-4 md:h-4 text-teal-600" />
+                            <div className="p-1.5 bg-teal-100 rounded-lg hidden sm:block">
+                              <Box className="w-4 h-4 text-teal-600" />
                             </div>
-                            <span className="font-medium text-sm">{e.name_product}</span>
+                            <span className="font-medium">{e.name_product}</span>
                             {isInCart && (
-                              <Badge className="bg-green-100 text-green-700 border-0 text-[10px]">
+                              <Badge className="bg-green-100 text-green-700 border-0 text-xs">
                                 No carrinho
                               </Badge>
                             )}
                           </div>
                         </TableCell>
+                        <TableCell className="font-semibold text-teal-700">
+                          {formatCurrency(parseFloat(e.price))}
+                        </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className="text-xs">{e.quantity}</Badge>
+                          <Badge variant="outline" className="text-xs">
+                            {e.quantity}
+                          </Badge>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1 text-xs text-gray-600">
@@ -1899,9 +1893,10 @@ export const Vendas = () => {
                               onClick={() => handleDeleteClick(e)}
                               variant="ghost"
                               size="sm"
-                              className="h-7 w-7 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                              className="h-8 text-red-500 hover:text-red-700 hover:bg-red-50"
                             >
-                              <Trash2Icon className="w-3 h-3 md:w-4 md:h-4" />
+                              <Trash2Icon className="w-4 h-4 mr-1" />
+                              Excluir
                             </Button>
                           ) : (
                             <Button
@@ -1912,10 +1907,10 @@ export const Vendas = () => {
                                 setProductQuantity(1);
                                 addToCart(e);
                               }}
-                              className="h-7 text-xs"
+                              className="h-8 border-teal-200 text-teal-600 hover:bg-teal-50"
                               disabled={isInCart}
                             >
-                              <ShoppingCart className="w-3 h-3 mr-1" />
+                              <ShoppingCart className="w-3.5 h-3.5 mr-1" />
                               {isInCart ? "Adicionado" : "Adicionar"}
                             </Button>
                           )}
@@ -1929,31 +1924,32 @@ export const Vendas = () => {
           </Card>
         </div>
 
+        {/* Cart Section */}
         <div className="lg:col-span-1">
-          <Card className="border-0 shadow-sm sticky top-6">
-            <CardHeader className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white p-3 md:p-4">
-              <CardTitle className="flex items-center justify-between text-sm md:text-base">
+          <Card className="border-0 shadow-lg sticky top-6">
+            <CardHeader className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white p-4">
+              <CardTitle className="flex items-center justify-between">
                 <span className="flex items-center gap-2">
-                  <ShoppingBag className="w-4 h-4 md:w-5 md:h-5" />
+                  <ShoppingBag className="w-5 h-5" />
                   Carrinho
                 </span>
-                <Badge variant="secondary" className="bg-white/20 text-white text-xs">
+                <Badge className="bg-white/20 text-white text-xs">
                   {cartItems.length} itens
                 </Badge>
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-3 md:p-4 max-h-[400px] md:max-h-[500px] overflow-y-auto">
+            <CardContent className="p-4 max-h-[500px] overflow-y-auto">
               {cartItems.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
-                  <Archive className="w-10 h-10 md:w-12 md:h-12 mx-auto mb-3 text-gray-300" />
-                  <p className="text-sm">Carrinho vazio</p>
-                  <p className="text-xs">Adicione produtos para começar</p>
+                <div className="text-center py-12 text-gray-500">
+                  <Archive className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+                  <p className="font-medium">Carrinho vazio</p>
+                  <p className="text-sm">Adicione produtos para começar</p>
                 </div>
               ) : (
                 <div className="space-y-3">
                   {cartItems.map((item) => (
-                    <Card key={item.product.id_product} className="border border-gray-200">
-                      <CardContent className="p-2 md:p-3">
+                    <Card key={item.product.id_product} className="border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                      <CardContent className="p-3">
                         <div className="flex items-start justify-between">
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-sm truncate">{item.product.name_product}</p>
@@ -1971,27 +1967,27 @@ export const Vendas = () => {
                           </Button>
                         </div>
                         <div className="flex items-center justify-between mt-2">
-                          <div className="flex items-center gap-1 md:gap-2">
+                          <div className="flex items-center gap-1">
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-6 w-6 md:h-7 md:w-7 p-0"
+                              className="h-7 w-7 p-0"
                               onClick={() => updateCartQuantity(item.product.id_product, item.quantity - 1)}
                             >
                               <MinusCircle className="w-3 h-3" />
                             </Button>
-                            <span className="w-6 md:w-8 text-center font-medium text-sm">{item.quantity}</span>
+                            <span className="w-8 text-center font-medium text-sm">{item.quantity}</span>
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-6 w-6 md:h-7 md:w-7 p-0"
+                              className="h-7 w-7 p-0"
                               onClick={() => updateCartQuantity(item.product.id_product, item.quantity + 1)}
                               disabled={item.quantity >= Number(item.product.quantity)}
                             >
                               <PlusCircle className="w-3 h-3" />
                             </Button>
                           </div>
-                          <span className="font-semibold text-teal-600 text-xs md:text-sm">
+                          <span className="font-semibold text-teal-600 text-sm">
                             {formatCurrency(parseFloat(item.product.price) * item.quantity * 1.14)}
                           </span>
                         </div>
@@ -2000,16 +1996,22 @@ export const Vendas = () => {
                   ))}
 
                   <div className="border-t pt-3 mt-3">
-                    <div className="flex justify-between text-xs md:text-sm">
-                      <span className="text-gray-600">Subtotal (sem IVA)</span>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Subtotal</span>
                       <span className="font-medium">{formatCurrency(totalCartValue)}</span>
                     </div>
-                    <div className="flex justify-between text-xs md:text-sm">
+                    <div className="flex justify-between text-sm">
                       <span className="text-gray-600">IVA (14%)</span>
                       <span className="font-medium">{formatCurrency(totalCartValue * 0.14)}</span>
                     </div>
-                    <div className="flex justify-between font-semibold text-sm md:text-base mt-2 pt-2 border-t">
-                      <span>Total a Pagar</span>
+                    {applyDiscount && discountAmount > 0 && (
+                      <div className="flex justify-between text-sm text-orange-600">
+                        <span>Desconto</span>
+                        <span>-{formatCurrency(discountAmount)}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between font-bold text-base mt-2 pt-2 border-t">
+                      <span>Total</span>
                       <span className="text-teal-600">{formatCurrency(totalCartWithIVA)}</span>
                     </div>
                   </div>
@@ -2019,18 +2021,18 @@ export const Vendas = () => {
                       variant="outline"
                       size="sm"
                       onClick={clearCart}
-                      className="flex-1 text-red-600 hover:text-red-700 hover:bg-red-50 text-xs md:text-sm"
+                      className="flex-1 text-red-600 hover:text-red-700 hover:bg-red-50"
                     >
-                      <X className="w-3 h-3 md:w-4 md:h-4 mr-1" />
+                      <X className="w-4 h-4 mr-1" />
                       Limpar
                     </Button>
                     <Button
                       onClick={() => setIsModalOpen(true)}
                       disabled={cartItems.length === 0 || !caixaAberto}
-                      className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 text-xs md:text-sm"
+                      className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-lg shadow-green-500/20"
                       size="sm"
                     >
-                      <ArrowRight className="w-3 h-3 md:w-4 md:h-4 mr-1" />
+                      <ArrowRight className="w-4 h-4 mr-1" />
                       Finalizar
                     </Button>
                   </div>
@@ -2041,13 +2043,47 @@ export const Vendas = () => {
         </div>
       </div>
 
+      {/* Modals */}
+      <ModalAberturaCaixa
+        open={showCaixaModal}
+        onClose={() => setShowCaixaModal(false)}
+        onConfirm={handleAbrirCaixa}
+        operador={user?.user?.name || "Operador"}
+      />
+
+      <Dialog open={historicoOpen} onOpenChange={setHistoricoOpen}>
+        <DialogContent className="max-w-5xl min-h-[80vh] max-h-[90vh] overflow-y-auto p-0">
+          <HistoricoFaturas
+            operadorNome={user?.user?.name || "Operador"}
+            onSelectFatura={(fatura) => {
+              setCurrentFaturaData(fatura);
+              setVisualizerOpen(true);
+              setHistoricoOpen(false);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      {currentFaturaData && (
+        <VisualizarFatura
+          open={visualizerOpen}
+          onClose={() => {
+            setVisualizerOpen(false);
+            setCurrentFaturaData(null);
+          }}
+          faturaData={currentFaturaData}
+          onPrintComplete={() => toast.success("Fatura impressa!")}
+        />
+      )}
+
+      {/* Checkout Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex justify-center items-center p-4 overflow-y-auto">
-          <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <CardHeader className="bg-gradient-to-r from-cyan-600 to-teal-600 text-white sticky top-0 z-10 p-4">
+          <Card className="w-full max-w-3xl max-h-[90vh] overflow-y-auto border-0 shadow-2xl">
+            <CardHeader className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white sticky top-0 z-10 p-4">
               <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-2 text-base md:text-lg">
-                  <ShoppingCart className="w-4 h-4 md:w-5 md:h-5" />
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  <ShoppingCart className="w-5 h-5" />
                   Finalizar Venda
                 </CardTitle>
                 <Button
@@ -2059,125 +2095,152 @@ export const Vendas = () => {
                   <X className="w-4 h-4" />
                 </Button>
               </div>
+              <p className="text-sm text-teal-100 mt-1">
+                Preencha os dados do cliente e forma de pagamento
+              </p>
             </CardHeader>
-            <CardContent className="p-4 md:p-6 space-y-4 md:space-y-6">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+            <CardContent className="p-6 space-y-6">
+              {/* Cliente Section */}
+              <div className="space-y-3">
+                <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                   <Users className="w-4 h-4 text-teal-600" />
                   Cliente
                 </label>
                 {!isNewClient ? (
-                  <Select
-                    value={selectedClient?.id || ""}
-                    onValueChange={(value) => {
-                      if (value === "new") {
-                        setIsNewClient(true);
-                        setSelectedClient(null);
-                      }
-                      else if (value === "999") {
-                        setSelectedClient({
-                          id: "999",
-                          name: "Consumidor Final",
-                          telefone: "99999999",
-                        });
-                      }
-                      else {
-                        const client = clients.find((c: IClient) => c.id === value,
-                        );
-                        if (client) setSelectedClient(client);
-                      }
-                    }
-                    }
-                  >
-                    <SelectTrigger className="h-9 md:h-10">
-                      <SelectValue placeholder="Selecione um Cliente" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <div className="p-2">
-                        <Input
-                          placeholder="Pesquisar cliente..."
-                          value={customerSearch}
-                          onChange={(e) => setCustomerSearch(e.target.value)}
-                        />
-                      </div>
-                      {clients.filter((c: IClient) =>
-                        !customerSearch || c.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
-                        (c.telefone && c.telefone.includes(customerSearch)),
-                      ).map((client: IClient) => (
-                        <SelectItem key={client.id} value={client.name}>
+                  <div className="space-y-2">
+                    <Select
+                      value={selectedClient?.id || ""}
+                      onValueChange={(value) => {
+                        if (value === "new") {
+                          setIsNewClient(true);
+                          setSelectedClient(null);
+                        } else if (value === "999") {
+                          setSelectedClient({
+                            id: "999",
+                            name: "Consumidor Final",
+                            telefone: "999999999",
+                          });
+                        } else {
+                          const client = clients.find((c: IClient) => c.id === value);
+                          if (client) setSelectedClient(client);
+                        }
+                      }}
+                    >
+                      <SelectTrigger className="h-10">
+                        <SelectValue placeholder="Selecione um Cliente" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <div className="p-2">
+                          <Input
+                            placeholder="Pesquisar cliente..."
+                            value={customerSearch}
+                            onChange={(e) => setCustomerSearch(e.target.value)}
+                            className="h-8"
+                          />
+                        </div>
+                        {clients.filter((c: IClient) =>
+                          !customerSearch || c.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
+                          (c.telefone && c.telefone.includes(customerSearch))
+                        ).map((client: IClient) => (
+                          <SelectItem key={client.id} value={client.id}>
+                            <div className="flex items-center gap-2">
+                              <User className="w-4 h-4" />
+                              <span className="text-sm">{client.name}</span>
+                              {client.telefone && (
+                                <span className="text-xs text-gray-500">({client.telefone})</span>
+                              )}
+                            </div>
+                          </SelectItem>
+                        ))}
+                        <SelectItem value="new" className="text-teal-600 font-medium">
+                          <div className="flex items-center gap-2">
+                            <PlusCircle className="w-4 h-4" />
+                            Novo Cliente
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="999">
                           <div className="flex items-center gap-2">
                             <User className="w-4 h-4" />
-                            <span className="text-sm">{client.name}</span>
-                            {client.telefone && (
-                              <span className="text-xs text-gray-500">({client.telefone})</span>
-                            )}
+                            Consumidor Final
+                            <span className="text-xs text-gray-500">(999999999)</span>
                           </div>
-
                         </SelectItem>
-                      ))}
-                      <SelectItem value="new" className="text-teal-600 font-medium">
-                        <div className="flex items-center gap-2">
-                          <PlusCircle className="w-4 h-4" />
-                          Novo Cliente
-                        </div>
-                      </SelectItem>
-                      <SelectItem value="999">
-                        <div className="flex items-center gap-2">
-                          <User className="w-4 h-4" />
-                          Consumidor Final{" "}
-                          <span className="text-xs text-gray-500">(999999999)</span>
-                        </div>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                      </SelectContent>
+                    </Select>
+
+                    {selectedClient && selectedClient.id !== "999" && (
+                      <div className="flex items-center gap-2 text-sm text-gray-600 bg-teal-50 p-2 rounded-lg">
+                        <CheckCircle className="w-4 h-4 text-teal-600" />
+                        <span>Cliente selecionado: <strong>{selectedClient.name}</strong></span>
+                      </div>
+                    )}
+                  </div>
                 ) : (
                   <Card className="border border-teal-200 bg-teal-50">
                     <CardContent className="p-4 space-y-3">
                       <div className="flex items-center justify-between">
-                        <h4 className="font-medium text-teal-800 text-sm">Novo Cliente</h4>
+                        <h4 className="font-medium text-teal-800">Novo Cliente</h4>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => {
                             setIsNewClient(false);
-                            setNewClientData({ name: "" });
+                            setNewClientData({ name: "", telefone: "", nif: "" });
                           }}
                           className="text-teal-600 h-8 w-8 p-0"
                         >
                           <X className="w-4 h-4" />
                         </Button>
                       </div>
-                      <div>
-                        <label className="text-xs text-gray-600 mb-1 block">
-                          Nome do Cliente *
-                        </label>
-                        <Input
-                          value={newClientData.name}
-                          onChange={(e) =>
-                            setNewClientData((prev) => ({ ...prev, name: e.target.value }))
-                          }
-                          placeholder="Nome completo"
-                          className="h-9"
-                        />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-xs text-gray-600 mb-1 block">
+                            Nome do Cliente *
+                          </label>
+                          <Input
+                            value={newClientData.name}
+                            onChange={(e) =>
+                              setNewClientData((prev) => ({ ...prev, name: e.target.value }))
+                            }
+                            placeholder="Nome completo"
+                            className="h-9"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-xs text-gray-600 mb-1 block">
+                            Telefone
+                          </label>
+                          <Input
+                            value={newClientData.telefone}
+                            onChange={(e) =>
+                              setNewClientData((prev) => ({ ...prev, telefone: e.target.value }))
+                            }
+                            placeholder="Nº de telefone"
+                            className="h-9"
+                          />
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
                 )}
               </div>
 
+              {/* Resumo do Carrinho */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                   <Package className="w-4 h-4 text-teal-600" />
-                  Itens
+                  Itens do Carrinho
                 </label>
-                <div className="max-h-48 overflow-y-auto space-y-1">
+                <div className="max-h-40 overflow-y-auto space-y-1 bg-gray-50 rounded-lg p-3">
                   {cartItems.map((item) => (
-                    <div key={item.product.id_product} className="flex justify-between items-center border-b pb-1">
+                    <div key={item.product.id_product} className="flex justify-between items-center border-b border-gray-100 py-1.5">
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-sm">{item.product.name_product}</span>
-                        <span className="text-xs text-gray-500">x{item.quantity}</span>
+                        <Badge variant="outline" className="text-xs">
+                          x{item.quantity}
+                        </Badge>
                       </div>
-                      <span className="font-medium text-sm">
+                      <span className="font-medium text-sm text-teal-700">
                         {formatCurrency(parseFloat(item.product.price) * item.quantity * 1.14)}
                       </span>
                     </div>
@@ -2185,8 +2248,9 @@ export const Vendas = () => {
                 </div>
               </div>
 
+              {/* Desconto */}
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                   <BadgePercent className="w-4 h-4 text-orange-600" />
                   Desconto (Opcional)
                 </label>
@@ -2199,15 +2263,16 @@ export const Vendas = () => {
                       setApplyDiscount(e.target.checked);
                       if (!e.target.checked) {
                         setDiscountValue(0);
+                        setDiscountReason("");
                       }
                     }}
-                    className="w-4 h-4"
+                    className="w-4 h-4 rounded border-gray-300 text-teal-600 focus:ring-teal-500"
                   />
                   <span className="text-sm">Aplicar desconto</span>
                 </div>
 
                 {applyDiscount && (
-                  <div className="space-y-3 p-3 bg-orange-50 rounded-lg border border-orange-200">
+                  <div className="space-y-3 p-4 bg-orange-50 rounded-lg border border-orange-200">
                     <div className="flex gap-2">
                       <Button
                         variant={discountType === "PERCENTUAL" ? "default" : "outline"}
@@ -2225,25 +2290,18 @@ export const Vendas = () => {
                       >
                         AOA
                       </Button>
+                    </div>
 
-                      <div>
-                        <label className="text-xs text-gray-600 mb-1 block">
-                          Justificativa do Desconto {discountType === "PERCENTUAL" && discountValue > 5 ? "*" : "(opcional)"}
-                        </label>
-                        <Input
-                          value={discountReason}
-                          onChange={(e) => setDiscountReason(e.target.value)}
-                          placeholder="Ex: Cliente preferencial, produto próximo da validade..."
-                          className="h-9"
-                        />
-                      </div>
-                      <div className="text-xs text-gray-500">
-                        Limite máximo: {
-                          discountType === "PERCENTUAL"
-                            ? `${user?.user?.id_funcao === "GERENTE" || user?.user?.id_funcao === "ADMINISTRADOR" ? "50%" : "10%"}`
-                            : formatCurrency(user?.user?.id_funcao === "GERENTE" || user?.user?.id_funcao === "ADMINISTRADOR" ? 50000 : 5000)
-                        }
-                      </div>
+                    <div>
+                      <label className="text-xs text-gray-600 mb-1 block">
+                        Justificativa do Desconto {discountType === "PERCENTUAL" && discountValue > 5 ? "*" : "(opcional)"}
+                      </label>
+                      <Input
+                        value={discountReason}
+                        onChange={(e) => setDiscountReason(e.target.value)}
+                        placeholder="Ex: Cliente preferencial, produto próximo da validade..."
+                        className="h-9"
+                      />
                     </div>
 
                     <div className="relative">
@@ -2277,7 +2335,7 @@ export const Vendas = () => {
                           }
                           setDiscountValue(numValue);
                         }}
-                        className="pl-10"
+                        className="pl-10 h-9"
                         placeholder={discountType === "PERCENTUAL" ? "Ex: 10%" : "Ex: 5000,00"}
                       />
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">
@@ -2291,21 +2349,30 @@ export const Vendas = () => {
                         {formatCurrency(discountAmount)}
                       </span>
                     </div>
+
+                    <div className="text-xs text-gray-500 bg-white/50 p-2 rounded">
+                      Limite máximo: {
+                        discountType === "PERCENTUAL"
+                          ? `${user?.user?.id_funcao === "GERENTE" || user?.user?.id_funcao === "ADMINISTRADOR" ? "50%" : "10%"}`
+                          : formatCurrency(user?.user?.id_funcao === "GERENTE" || user?.user?.id_funcao === "ADMINISTRADOR" ? 50000 : 5000)
+                      }
+                    </div>
                   </div>
                 )}
               </div>
 
+              {/* Pagamento */}
               <div className="space-y-3">
-                <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                   <CreditCard className="w-4 h-4 text-teal-600" />
                   Pagamento
                 </label>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 border rounded-lg space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-4 border-2 rounded-lg space-y-2 hover:border-teal-300 transition-colors">
                     <div className="flex items-center gap-2">
                       <Banknote className="w-5 h-5 text-green-600" />
-                      <span className="font-medium text-sm">Numerário</span>
+                      <span className="font-medium">Numerário</span>
                     </div>
                     <Input
                       type="text"
@@ -2333,10 +2400,10 @@ export const Vendas = () => {
                     />
                   </div>
 
-                  <div className="p-3 border rounded-lg space-y-2">
+                  <div className="p-4 border-2 rounded-lg space-y-2 hover:border-teal-300 transition-colors">
                     <div className="flex items-center gap-2">
                       <CreditCard className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium text-sm">TPA</span>
+                      <span className="font-medium">TPA</span>
                     </div>
                     <Input
                       type="text"
@@ -2365,12 +2432,12 @@ export const Vendas = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 p-3 bg-gray-50 rounded-lg">
-                  <div>
+                <div className="grid grid-cols-3 gap-2 p-3 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg">
+                  <div className="text-center">
                     <div className="text-xs text-gray-600">Pago</div>
                     <div className="font-semibold text-sm">{formatCurrency(totalPaid)}</div>
                   </div>
-                  <div>
+                  <div className="text-center">
                     <div className="text-xs text-gray-600">
                       {totalPaid >= totalCartWithIVA ? "Troco" : "Falta"}
                     </div>
@@ -2380,7 +2447,7 @@ export const Vendas = () => {
                         : formatCurrency(totalCartWithIVA - totalPaid)}
                     </div>
                   </div>
-                  <div>
+                  <div className="text-center">
                     <div className="text-xs text-gray-600">Total</div>
                     <div className="font-semibold text-sm text-teal-600">
                       {formatCurrency(totalCartWithIVA)}
@@ -2389,112 +2456,82 @@ export const Vendas = () => {
                 </div>
               </div>
 
-              <Card className="bg-gradient-to-r from-gray-50 to-gray-100 border-0">
-                <CardContent className="p-3 md:p-4">
+              {/* Resumo Final */}
+              <Card className="bg-gradient-to-r from-teal-50 to-cyan-50 border-0">
+                <CardContent className="p-4">
                   <h3 className="font-medium text-sm mb-2 flex items-center gap-2">
                     <Receipt className="w-4 h-4 text-teal-600" />
-                    Resumo
+                    Resumo da Venda
                   </h3>
                   <div className="space-y-1 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Subtotal (sem IVA)</span>
+                      <span className="text-gray-600">Subtotal</span>
                       <span className="font-medium">{formatCurrency(totalCartValue)}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-600">IVA (14%)</span>
                       <span className="font-medium">{formatCurrency(totalCartValue * 0.14)}</span>
                     </div>
+                    {applyDiscount && discountAmount > 0 && (
+                      <div className="flex justify-between text-orange-600">
+                        <span>Desconto</span>
+                        <span>-{formatCurrency(discountAmount)}</span>
+                      </div>
+                    )}
                     <div className="border-t pt-2 mt-2">
-                      <div className="flex justify-between font-semibold">
+                      <div className="flex justify-between font-bold">
                         <span>Total a Pagar</span>
-                        <span className="text-teal-600">{formatCurrency(totalCartWithIVA)}</span>
+                        <span className="text-teal-700">{formatCurrency(totalCartWithIVA)}</span>
                       </div>
                     </div>
+                    {discountReason && (
+                      <div className="text-xs text-gray-500 mt-1">
+                        Justificativa: {discountReason}
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
 
-              <div className="flex justify-end gap-2 pt-4">
-                <Button variant="outline" onClick={() => setIsModalOpen(false)} size="sm">
+              <div className="flex justify-end gap-3 pt-4 border-t">
+                <Button variant="outline" onClick={() => setIsModalOpen(false)}>
                   Cancelar
                 </Button>
                 <Button
-                  className="bg-gradient-to-r from-green-600 to-emerald-600"
+                  className="bg-gradient-to-r from-green-600 to-emerald-600 text-white shadow-lg shadow-green-500/20 px-6"
                   onClick={handleFinalizeSale}
                   disabled={
                     cartItems.length === 0 ||
                     (paymentSplits.CACHE === 0 && paymentSplits.TPA === 0) ||
-                    totalPaid < totalCartWithIVA
+                    totalPaid < totalCartWithIVA ||
+                    !selectedClient
                   }
-                  size="sm"
                 >
                   <Check className="w-4 h-4 mr-2" />
                   Emitir Fatura
                 </Button>
               </div>
-
             </CardContent>
           </Card>
-
         </div>
       )}
 
-      <ModalAberturaCaixa
-        open={showCaixaModal}
-        onClose={() => setShowCaixaModal(false)}
-        onConfirm={handleAbrirCaixa}
-        operador={user?.user?.name || "Operador"}
-      />
-
-      <Dialog open={historicoOpen} onOpenChange={setHistoricoOpen}>
-        <DialogContent className="max-w-5xl min-h-[80vh] max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl">
-              <History className="w-5 h-5 text-teal-600" />
-              Minhas Faturas
-            </DialogTitle>
-            <DialogDescription>
-              Visualize o histórico de faturas emitidas
-            </DialogDescription>
-          </DialogHeader>
-
-          <HistoricoFaturas
-            operadorNome={user?.user?.name || "Operador"}
-            onSelectFatura={(fatura) => {
-              setCurrentFaturaData(fatura);
-              setVisualizerOpen(true);
-              setHistoricoOpen(false);
-            }}
-          />
-        </DialogContent>
-      </Dialog>
-
-      {currentFaturaData && (
-        <VisualizarFatura
-          open={visualizerOpen}
-          onClose={() => {
-            setVisualizerOpen(false);
-            setCurrentFaturaData(null);
-          }}
-          faturaData={currentFaturaData}
-          onPrintComplete={() => toast.success("Fatura impressa!")}
-        />
-      )}
-
-
+      {/* Fechar Caixa Modal */}
       <Dialog open={showFecharCaixaModal} onOpenChange={setShowFecharCaixaModal}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <div className="mx-auto flex h-8 w-8 items-center justify-center rounded-full bg-red-100 mb-4">
-              <Lock className="w-4 h-4 text-red-600" />
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-red-500 to-rose-600 shadow-lg shadow-red-500/30">
+              <Lock className="w-7 h-7 text-white" />
             </div>
-            <DialogTitle className="text-center text-xl">Fechar Caixa</DialogTitle>
-            <DialogDescription className="text-center">
-              Confirme o fechamento do caixa.
+            <DialogTitle className="text-center text-2xl font-bold mt-3">
+              Fechar Caixa
+            </DialogTitle>
+            <DialogDescription className="text-center text-gray-500">
+              Confirme o fechamento do caixa e veja o resumo do turno
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex items-start gap-2 p-3 bg-red-50 rounded-lg text-sm text-red-700">
+          <div className="flex items-start gap-2 p-3 bg-red-50 rounded-lg text-sm text-red-700 border border-red-200">
             <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-medium">Atenção!</p>
@@ -2503,92 +2540,56 @@ export const Vendas = () => {
           </div>
 
           <div className="space-y-4 py-4">
-            <div className="bg-gray-50 rounded-lg p-4 space-y-3">
-              <h4 className="font-medium text-gray-700 text-sm">Resumo do Turno</h4>
+            <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-5 space-y-3">
+              <h4 className="font-semibold text-gray-700 text-sm flex items-center gap-2">
+                <DollarSign className="w-4 h-4 text-teal-600" />
+                Resumo do Turno
+              </h4>
 
-              {/* Na seção Resumo do modal */}
-              <div className="space-y-1 text-sm">
+              <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Subtotal (sem IVA)</span>
-                  <span className="font-medium">{formatCurrency(totalCartValue)}</span>
-                </div>
-                {discountAmount > 0 && (
-                  <div className="flex justify-between">
-                    <span className="text-orange-600 flex items-center gap-1">
-                      <BadgePercent className="w-3 h-3" />
-                      Desconto ({discountType === "PERCENTUAL" ? `${discountValue}%` : formatCurrency(discountValue)})
-                    </span>
-                    <span className="font-medium text-orange-600">
-                      -{formatCurrency(discountAmount)}
-                    </span>
-                  </div>
-                )}
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Subtotal com desconto</span>
-                  <span className="font-medium">{formatCurrency(totalAfterDiscount)}</span>
+                  <span className="text-gray-600">Valor Inicial</span>
+                  <span className="font-medium">{formatCurrency(resumoCaixa.valorInicial)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">IVA (14%)</span>
-                  <span className="font-medium">{formatCurrency(totalAfterDiscount * 0.14)}</span>
+                  <span className="text-gray-600">Total em Vendas</span>
+                  <span className="font-medium text-green-600">{formatCurrency(resumoCaixa.totalVendas)}</span>
                 </div>
-                <div className="border-t pt-2 mt-2">
-                  <div className="flex justify-between font-semibold">
-                    <span>Total a Pagar</span>
-                    <span className="text-teal-600">{formatCurrency(totalCartWithIVA)}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Valor Inicial</span>
-                <span className="font-medium">{formatCurrency(resumoCaixa.valorInicial)}</span>
-              </div>
-
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Total em Vendas</span>
-                <span className="font-medium text-green-600">
-                  {formatCurrency(resumoCaixa.totalVendas)}
-                </span>
-              </div>
-
-              <div className="border-t pt-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">Dinheiro</span>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Total em Numerário</span>
                   <span className="font-medium">{formatCurrency(resumoCaixa.totalCache)}</span>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-500">TPA</span>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Total em TPA</span>
                   <span className="font-medium">{formatCurrency(resumoCaixa.totalTPA)}</span>
                 </div>
-              </div>
-
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Faturas Emitidas</span>
-                <Badge variant="outline">{resumoCaixa.totalFaturas}</Badge>
-              </div>
-
-              <div className="border-t pt-2">
-                <div className="flex justify-between font-semibold text-base">
-                  <span>Saldo Final</span>
-                  <span className="text-teal-700">{formatCurrency(resumoCaixa.saldoFinal)}</span>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Faturas Emitidas</span>
+                  <Badge variant="outline">{resumoCaixa.totalFaturas}</Badge>
+                </div>
+                <div className="border-t pt-2 mt-2">
+                  <div className="flex justify-between font-bold text-base">
+                    <span>Saldo Final</span>
+                    <span className="text-teal-700">{formatCurrency(resumoCaixa.saldoFinal)}</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="flex gap-2 justify-end">
+          <div className="flex gap-3 justify-end">
             <Button variant="outline" onClick={() => setShowFecharCaixaModal(false)}>
               Cancelar
             </Button>
-            <Button onClick={handleFecharCaixa} className="bg-red-600 hover:bg-red-700">
+            <Button onClick={handleFecharCaixa} className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 shadow-lg shadow-red-500/30">
               <Lock className="w-4 h-4 mr-2" />
-              Confirmar
+              Confirmar Fechamento
             </Button>
           </div>
         </DialogContent>
       </Dialog>
 
-
+      {/* Confirm Delete Modal */}
       {productToDelete && (
         <ConfirmDeleteModal
           open={deleteModalOpen}
@@ -2602,6 +2603,6 @@ export const Vendas = () => {
           userName={user?.user?.name || "Operador"}
         />
       )}
-    </div >
+    </div>
   );
 };
