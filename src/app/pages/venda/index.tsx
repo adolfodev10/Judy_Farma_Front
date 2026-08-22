@@ -2079,7 +2079,7 @@ export const Vendas = () => {
       {/* Checkout Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex justify-center items-center p-4 overflow-y-auto">
-          <Card className="w-full max-w-3xl max-h-[90vh] overflow-y-auto border-0 shadow-2xl">
+          <Card className="w-full max-w-3xl bg-white max-h-[90vh] overflow-y-auto border-0 shadow-2xl">
             <CardHeader className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white sticky top-0 z-10 p-4">
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2 text-lg">
@@ -2176,7 +2176,7 @@ export const Vendas = () => {
                     )}
                   </div>
                 ) : (
-                  <Card className="border border-teal-200 bg-teal-50">
+                  <Card className="border bg-white border-teal-200">
                     <CardContent className="p-4 space-y-3">
                       <div className="flex items-center justify-between">
                         <h4 className="font-medium text-teal-800">Novo Cliente</h4>
