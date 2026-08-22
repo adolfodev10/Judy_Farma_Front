@@ -209,8 +209,7 @@ export const ProductRegisterPage = () => {
       await queryClient.invalidateQueries();
       setIsEditModalOpen(false);
     },
-    onError: (error) => {
-      console.log(error);
+    onError: () => {
       toast.error("Erro ao editar produto!");
     },
   });

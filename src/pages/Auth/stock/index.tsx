@@ -71,7 +71,7 @@ export const StockPage = () => {
     setIsModalProductOpen(true);
   };
 
-  function mapStockToProduct(stock: Stock): Product {
+  function mapStockToProduct(stock: Stock): IProduct {
     const expired = new Date(stock.date_validate) < new Date();
     return {
       id_product: stock.id_stock ?? "",
@@ -123,18 +123,28 @@ export const StockPage = () => {
     Estoque?.reduce((acc: number, s: Stock) => {
       const price = Number(s.price) || 0;
       const quantity = Number(s.quantity) || 0;
-      const quantityOut = Number(s.quantity_out ?? "0") || 0;
+      const quantityOut =
+        Number(
+          (s as Stock & { quantity_out?: string | number }).quantity_out ??
+            "0",
+        ) || 0;
       return acc + price * (quantity - quantityOut);
     }, 0) ?? 0;
 
   const totalSaida =
     Estoque?.reduce((acc: number, s: Stock) => {
       const price = Number(s.price) || 0;
-      const quantityOut = parseFloat(s.quantity_out ?? "0") || 0;
+      const quantityOut =
+        parseFloat(
+          String(
+            (s as Stock & { quantity_out?: string | number }).quantity_out ??
+              "0",
+          ),
+        ) || 0;
       return acc + price * quantityOut;
     }, 0) ?? 0;
 
-  const total = Estoque?.reduce((acc: number, s: StockTotal) => {
+  const total = Estoque?.reduce((acc: number, s: Stock) => {
     const price: number = parseFloat(s.price) || 0;
     const quantity: number = parseFloat(s.quantity) || 0;
     return acc + price * quantity;
@@ -181,7 +191,7 @@ export const StockPage = () => {
   };
 
   const handleSaveEdit = useMutation({
-    mutationFn: async (p: Product) => {
+    mutationFn: async (p: IProduct) => {
       const { id_product, ...data } = p;
       return await stockRoutes.updateProduct(id_product, data);
     },
@@ -190,8 +200,7 @@ export const StockPage = () => {
       await queryClient.invalidateQueries();
       setIsEditModalOpen(false);
     },
-    onError: (error) => {
-      console.log("Erro: ", error);
+    onError: () => {
       toast.error("Erro ao editar produto e estoque");
     },
   });
@@ -199,7 +208,7 @@ export const StockPage = () => {
   const handlePrint = () => {
     if (!Estoque || Estoque.length === 0) return;
 
-    const total = Estoque?.reduce((acc: number, s: StockTotal) => {
+    const total = Estoque?.reduce((acc: number, s: Stock) => {
       const price: number = parseFloat(s.price) || 0;
       const quantity: number = parseFloat(s.quantity) || 0;
       return acc + price * quantity;

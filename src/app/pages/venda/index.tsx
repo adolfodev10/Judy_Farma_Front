@@ -1049,7 +1049,21 @@ export const Vendas = () => {
   // ===== QUERIES =====
   const { data: clients = [] } = useQuery({
     queryKey: ["clients"],
-    queryFn: async () => await clientRoutes.getAll(),
+    queryFn: async () => {
+      const response = await clientRoutes.getAll();
+
+      const normalized = response.map((client: any) => ({
+        id: client.id_client || client.id,
+        id_user: client.id_client,
+        name: client.name,
+        telefone: client.telefone,
+        nif: client.nif,
+        email: client.email,
+        endereco: client.endereco,
+        ...client,
+      }));
+      return normalized;
+    } 
   });
 
   const { data: products = [], isLoading: loadingProducts } = useQuery({
@@ -1087,8 +1101,6 @@ export const Vendas = () => {
   };
 
   useEffect(() => {
-    console.log("Clientes carregados:", clients);
-    console.log("Cliente selecionado:", selectedClient);
   }, [clients, selectedClient]);
 
   const handleAbrirCaixa = (valorInicial: number) => {
@@ -2116,8 +2128,6 @@ export const Vendas = () => {
                     <Select
                       value={selectedClient?.id || ""}
                       onValueChange={(value) => {
-                        console.log("Valor selecionado:", value);
-                        console.log("Clientes disponíveis:", clients);
 
                         if (value === "new") {
                           setIsNewClient(true);
@@ -2133,12 +2143,10 @@ export const Vendas = () => {
                           return;
                         }
                         const client = clients.find((c: IClient) => c.id === value);
-                        console.log("Cliente encontrado:", client);
                         if (client) {
                           setSelectedClient(client);
-                          console.log("Cliente selecionado:", client.name); // Debug
                         } else {
-                          console.log("Cliente não encontrado para ID:", value);
+                          toast.error("Cliente não encontrado!");
                         }
                       }}
                     >
@@ -2180,7 +2188,7 @@ export const Vendas = () => {
                                 </div>
                               </SelectItem>
                             ))
-                          )}
+                        )}
                         <SelectItem value="new" className="text-teal-600 font-medium">
                           <div className="flex items-center gap-2">
                             <PlusCircle className="w-4 h-4" />
