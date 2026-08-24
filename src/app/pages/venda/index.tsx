@@ -59,6 +59,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDeleteModal } from "@/components/confirm-delete-modal";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shadcn/ui/tootip";
+import QRCode from "qrcode";
 
 // ============================================
 // INTERFACES
@@ -360,15 +361,36 @@ const VisualizarFatura = ({
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [isPrinting, setIsPrinting] = useState(false);
   const [qrCodeUrl, setQrCodeUrl] = useState<string>("");
+  const [qrCodeImage, setQrCodeImage] = useState<string>("");
 
   useEffect(() => {
     const generateQRCode = async () => {
       if (!faturaData) return;
       try {
-        const qrString = `${faturaData.empresa.nif}*${faturaData.cliente.nif || "999999999"}*${faturaData.numero}*${format(faturaData.dataEmissao, "yyyy-MM-dd HH:mm:ss")}*${faturaData.hashFiscal || ""}*${Math.round(faturaData.totais.totalPagar * 100)}*`;
+        const qrData = {
+          nifEmitente: faturaData.empresa.nif,
+          nifAdquirente: faturaData.cliente.nif || "999999999",
+          numeroDocumento: faturaData.numero,
+          dataEmissao: format(faturaData.dataEmissao, "yyyy-MM-dd HH:mm:ss"),
+          hashFiscal: faturaData.hashFiscal || "",
+          total: Math.round(faturaData.totais.totalPagar * 100),
+        };
+
+        const qrString = `${qrData.nifEmitente}*${qrData.nifAdquirente}*${qrData.numeroDocumento}*${qrData.dataEmissao}*${qrData.hashFiscal}*${qrData.total}*`;
+        const qrCodeDataURL = await QRCode.toDataURL(qrString, {
+          width:200,
+          margin:2,
+          color: {
+            dark: "#000000",
+            light: "#ffffff",
+          },
+        });
+        setQrCodeImage(qrCodeDataURL);
         setQrCodeUrl(qrString);
+         console.log("✅ QR Code gerado com sucesso!");
       } catch (error) {
         console.error("Erro ao gerar QR Code:", error);
+         setQrCodeUrl(`${faturaData.empresa.nif}*${faturaData.cliente.nif || "999999999"}*${faturaData.numero}*...`);
       }
     };
     generateQRCode();
@@ -773,21 +795,37 @@ const VisualizarFatura = ({
             </div>
           )}
 
-          {qrCodeUrl && (
+          {qrCodeImage ? (
             <div className="flex flex-col items-center mt-6 border rounded-lg p-4 bg-gray-50">
               <p className="text-xs text-gray-500 mb-2 font-medium">
                 QR Code Fiscal - AGT
               </p>
-              <div className="w-32 h-32 bg-black/5 rounded-lg flex items-center justify-center border border-gray-200">
-                <span className="text-[10px] text-gray-400 text-center px-2">
-                  QR Code
-                  <br />
-                  <span className="text-[8px]">{qrCodeUrl.substring(0, 30)}...</span>
-                </span>
-              </div>
+               <img
+                src={qrCodeImage}
+                alt="QR Code Fiscal"
+                className="w-32 h-32"
+                onDragStart={(e) => e.preventDefault()}
+              />
               <p className="text-[10px] text-gray-400 mt-2 text-center">
                 Digitalize para validar a autenticidade da fatura
               </p>
+               {faturaData.hashFiscal && (
+                <p className="text-[8px] text-gray-400 mt-1 text-center break-all">
+                  Hash: {faturaData.hashFiscal.substring(0, 20)}...
+                </p>
+              )}
+            </div>
+          ):(
+              <div className="flex flex-col items-center mt-6 border rounded-lg p-4 bg-gray-50">
+              <p className="text-xs text-gray-500 mb-2 font-medium">
+                QR Code Fiscal - AGT
+              </p>
+              <div className="w-32 h-32 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
+                <div className="text-center">
+                  <LoaderCircle className="w-8 h-8 text-gray-400 animate-spin mx-auto" />
+                  <p className="text-[10px] text-gray-400 mt-2">A gerar...</p>
+                </div>
+              </div>
             </div>
           )}
 
