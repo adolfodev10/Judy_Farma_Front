@@ -421,7 +421,7 @@ export const Relatorios = () => {
           {!cashierStatus.isOpen ? (
             <Button
               onClick={() => setShowCashierModal(true)}
-              className="bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700"
+              className="bg-gradient-to-r text-white from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700"
             >
               <DollarSign className="w-4 h-4 mr-2" />
               Abrir Caixa
@@ -439,7 +439,7 @@ export const Relatorios = () => {
           {products?.length > 0 && (
             <Button
               onClick={handlePrintPDF}
-              className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-teal-700"
+              className="bg-gradient-to-r text-white from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-teal-700"
             >
               <Printer className="size-4 mr-2" />
               Imprimir

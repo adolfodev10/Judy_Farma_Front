@@ -90,19 +90,49 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 // COMPONENTES DE GRÁFICOS PERSONALIZADOS
 // ============================================
 
-// Gráfico de Pizza Animado
+// Gráfico de Pizza Animado - CORRIGIDO
 const AnimatedPieChart = ({ data, size = 200 }: { data: any[]; size?: number }) => {
   const colors = [
     "#0ea5e9", "#8b5cf6", "#f59e0b", "#10b981", 
     "#ef4444", "#ec4899", "#f97316", "#14b8a6"
   ];
-  const total = data.reduce((acc, item) => acc + item.value, 0);
+
+  // Verifica se há dados válidos
+  const validData = data.filter(item => item.value > 0);
+  const total = validData.reduce((acc, item) => acc + item.value, 0);
+
+  // Se não houver dados válidos, mostra um placeholder
+  if (validData.length === 0 || total === 0) {
+    return (
+      <div className="relative" style={{ width: size, height: size }}>
+        <svg viewBox={`0 0 ${size} ${size}`} className="transform -rotate-90">
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={size / 2 - 20}
+            fill="none"
+            stroke="#e5e7eb"
+            strokeWidth="2"
+          />
+          <text
+            x={size / 2}
+            y={size / 2 + 5}
+            textAnchor="middle"
+            className="text-sm text-gray-400"
+          >
+            Sem dados
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
   let startAngle = 0;
 
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg viewBox={`0 0 ${size} ${size}`} className="transform -rotate-90">
-        {data.map((item, index) => {
+        {validData.map((item, index) => {
           const percentage = (item.value / total) * 100;
           const angle = (percentage / 100) * 360;
           const endAngle = startAngle + angle;
@@ -110,17 +140,21 @@ const AnimatedPieChart = ({ data, size = 200 }: { data: any[]; size?: number }) 
           const startRad = (startAngle * Math.PI) / 180;
           const endRad = (endAngle * Math.PI) / 180;
           
-          const x1 = size / 2 + (size / 2 - 20) * Math.cos(startRad);
-          const y1 = size / 2 + (size / 2 - 20) * Math.sin(startRad);
-          const x2 = size / 2 + (size / 2 - 20) * Math.cos(endRad);
-          const y2 = size / 2 + (size / 2 - 20) * Math.sin(endRad);
+          const radius = size / 2 - 20;
+          const center = size / 2;
+          
+          const x1 = center + radius * Math.cos(startRad);
+          const y1 = center + radius * Math.sin(startRad);
+          const x2 = center + radius * Math.cos(endRad);
+          const y2 = center + radius * Math.sin(endRad);
           
           const largeArc = angle > 180 ? 1 : 0;
           
+          // Garante que os valores são números válidos
           const pathData = `
-            M ${size / 2} ${size / 2}
-            L ${x1} ${y1}
-            A ${size / 2 - 20} ${size / 2 - 20} 0 ${largeArc} 1 ${x2} ${y2}
+            M ${center} ${center}
+            L ${x1 || center} ${y1 || center}
+            A ${radius || 1} ${radius || 1} 0 ${largeArc} 1 ${x2 || center} ${y2 || center}
             Z
           `;
           
@@ -149,9 +183,25 @@ const AnimatedPieChart = ({ data, size = 200 }: { data: any[]; size?: number }) 
   );
 };
 
-// Gráfico de Barras Horizontal
+// Gráfico de Barras Horizontal - CORRIGIDO
 const HorizontalBarChart = ({ data, colors }: { data: any[]; colors?: string[] }) => {
-  const maxValue = Math.max(...data.map(item => item.value));
+  // Filtra dados válidos
+  const validData = data.filter(item => 
+    item && 
+    typeof item.value === 'number' && 
+    !isNaN(item.value) && 
+    isFinite(item.value)
+  );
+
+  if (validData.length === 0) {
+    return (
+      <div className="text-center py-4">
+        <p className="text-sm text-gray-400">Sem dados para exibir</p>
+      </div>
+    );
+  }
+
+  const maxValue = Math.max(...validData.map(item => item.value), 1);
   const defaultColors = [
     "bg-gradient-to-r from-blue-500 to-cyan-500",
     "bg-gradient-to-r from-purple-500 to-pink-500",
@@ -162,36 +212,56 @@ const HorizontalBarChart = ({ data, colors }: { data: any[]; colors?: string[] }
 
   return (
     <div className="space-y-4">
-      {data.map((item, index) => (
-        <div key={index} className="space-y-1">
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-600 dark:text-gray-400">{item.name}</span>
-            <span className="font-medium">{item.value}</span>
+      {validData.map((item, index) => {
+        const width = Math.max((item.value / maxValue) * 100, 5); // Mínimo 5% para visibilidade
+        return (
+          <div key={index} className="space-y-1">
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-600 dark:text-gray-400">{item.name || 'Item'}</span>
+              <span className="font-medium">{item.value}</span>
+            </div>
+            <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+              <div
+                className={`h-full ${colors?.[index] || defaultColors[index % defaultColors.length]} rounded-full transition-all duration-1000`}
+                style={{ width: `${width}%` }}
+              />
+            </div>
           </div>
-          <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
-            <div
-              className={`h-full ${colors?.[index] || defaultColors[index % defaultColors.length]} rounded-full transition-all duration-1000`}
-              style={{ width: `${(item.value / maxValue) * 100}%` }}
-            />
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };
 
-// Gráfico de Linha Simples
+// Gráfico de Linha Simples - CORRIGIDO
 const SimpleLineChart = ({ data, color = "#0ea5e9" }: { data: number[]; color?: string }) => {
-  const max = Math.max(...data, 1);
-  const min = Math.min(...data, 0);
+  // Filtra dados válidos e garante que há pelo menos 2 pontos
+  const validData = data.filter(v => typeof v === 'number' && !isNaN(v) && isFinite(v));
+  
+  if (validData.length < 2) {
+    return (
+      <div className="relative h-32 w-full flex items-center justify-center">
+        <p className="text-xs text-gray-400">Dados insuficientes</p>
+      </div>
+    );
+  }
+
+  const max = Math.max(...validData, 1);
+  const min = Math.min(...validData, 0);
   const range = max - min || 1;
-  const points = data.map((value, index) => ({
-    x: (index / (data.length - 1)) * 100,
+  
+  const points = validData.map((value, index) => ({
+    x: (index / (validData.length - 1)) * 100,
     y: 100 - ((value - min) / range) * 80,
   }));
 
+  // Garante que os valores são números válidos
   const pathData = points
-    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`)
+    .map((p, i) => {
+      const x = isNaN(p.x) ? 0 : p.x;
+      const y = isNaN(p.y) ? 0 : p.y;
+      return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
+    })
     .join(' ');
 
   return (
@@ -205,7 +275,7 @@ const SimpleLineChart = ({ data, color = "#0ea5e9" }: { data: number[]; color?: 
           className="filter drop-shadow-sm"
         />
         <path
-          d={`${pathData} L ${points[points.length - 1].x} 100 L ${points[0].x} 100 Z`}
+          d={`${pathData} L ${points[points.length - 1]?.x || 0} 100 L ${points[0]?.x || 0} 100 Z`}
           fill={`${color}20`}
           opacity="0.5"
         />
@@ -714,15 +784,15 @@ export const Landing = () => {
 
   // ========== DADOS PARA GRÁFICOS ==========
   const statusData = [
-    { name: "Pagas", value: paidInvoices.length },
-    { name: "Não Pagas", value: unpaidInvoices.length },
+    { name: "Pagas", value: paidInvoices.length || 0 },
+    { name: "Não Pagas", value: unpaidInvoices.length || 0 },
     { name: "Pendentes", value: invoices?.filter(i => i.approval === "PENDENTE").length || 0 },
-  ];
+  ].filter(item => item.value > 0 || item.name === "Pagas");
   
   const clientDistribution = [
-    { name: "Com dívidas", value: unpaidInvoices.length },
+    { name: "Com dívidas", value: unpaidInvoices.length || 0 },
     { name: "Sem dívidas", value: Math.max(0, Clients - unpaidInvoices.length) },
-  ];
+  ].filter(item => item.value > 0 || item.name === "Com dívidas");
 
   // ========== ATIVIDADES ==========
   useEffect(() => {

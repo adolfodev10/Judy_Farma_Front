@@ -43,19 +43,20 @@ const monthNamesPT = {
 
 const chartConfig = {
   desktop: {
-    label: "Desktop",
+    label: "Lucro",
     color: "#14b8a6",
   },
 } satisfies ChartConfig;
 
 export default function CardTotalLucroByMonth() {
-  const  lucroPorMes = useQuery({
+  const lucroPorMes = useQuery({
     queryKey: ["lucro-por-mes"],
     queryFn: async () => {
       const response = await productRoutes.getProfitByMonth();
       return response;
     },
   });
+
   const lastFiveMonths = useMemo(() => {
     const months: string[] = [];
     const today = new Date();
@@ -77,7 +78,6 @@ export default function CardTotalLucroByMonth() {
         ?.filter((item: any) => item.month === monthKey)
         ?.reduce((acc: number, item: any) => {
           const raw = item.totalLucro;
-
           const amount = Number(
             typeof raw === "string" ? raw.replace(",", ".") : raw
           );
@@ -91,15 +91,15 @@ export default function CardTotalLucroByMonth() {
     });
   }, [lastFiveMonths, lucroPorMes.data]);
 
-
   return (
     <Card className="flex flex-col h-auto mb-2 max-w-full w-full sm:w-[500px] m-auto md:w-full lg:w-full xl:w-full 2xl:w-full">
       <CardHeader className="items-center pb-0">
         <CardTitle className="text-xl">Lucros por mês</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 pb-0">
-        <ChartContainer config={chartConfig}>
-          <ResponsiveContainer width="100%" height={300}>
+        <ChartContainer config={chartConfig} className="h-[300px] w-full">
+          {/* ✅ REMOVI O PIE CHART QUE ESTAVA SOBRANDO */}
+          <ResponsiveContainer width="100%" height="100%">
             <BarChart
               accessibilityLayer
               data={chartData}
@@ -129,10 +129,21 @@ export default function CardTotalLucroByMonth() {
                 radius={8}
               >
                 <LabelList
-                  points="top"
+                  dataKey="Lucro Por Mês"
+                  position="top"
                   offset={8}
                   className="fill-foreground"
                   fontSize={12}
+                  formatter={(value) => {
+                    const numericValue =
+                      typeof value === "number" ? value : Number(value ?? 0);
+
+                    return new Intl.NumberFormat("pt-AO", {
+                      style: "currency",
+                      currency: "AOA",
+                      maximumFractionDigits: 0,
+                    }).format(numericValue);
+                  }}
                 />
               </Bar>
             </BarChart>
