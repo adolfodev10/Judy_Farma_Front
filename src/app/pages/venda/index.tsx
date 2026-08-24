@@ -191,6 +191,21 @@ const EMPRESA_INFO = {
 };
 
 // ============================================
+// FUNÇÃO PARA CONVERTER MÉTODO DE PAGAMENTO
+// ============================================
+
+const getMethodPaymentEnum = (payment: string): "MULTICAIXA_EXPRESS" | "CACHE" | "TPA" => {
+  const paymentLower = payment.toLowerCase();
+  const hasCache = paymentLower.includes("cache") || paymentLower.includes("numerário");
+  const hasTpa = paymentLower.includes("tpa");
+  
+  if (hasCache && hasTpa) return "MULTICAIXA_EXPRESS";
+  if (hasCache) return "CACHE";
+  if (hasTpa) return "TPA";
+  return "CACHE"; // fallback
+};
+
+// ============================================
 // MODAL DE ABERTURA DE CAIXA
 // ============================================
 
@@ -350,7 +365,6 @@ const VisualizarFatura = ({
     const generateQRCode = async () => {
       if (!faturaData) return;
       try {
-        // Simulação de geração de QR Code
         const qrString = `${faturaData.empresa.nif}*${faturaData.cliente.nif || "999999999"}*${faturaData.numero}*${format(faturaData.dataEmissao, "yyyy-MM-dd HH:mm:ss")}*${faturaData.hashFiscal || ""}*${Math.round(faturaData.totais.totalPagar * 100)}*`;
         setQrCodeUrl(qrString);
       } catch (error) {
@@ -618,7 +632,7 @@ const VisualizarFatura = ({
             <Button
               onClick={generatePDF}
               disabled={isGeneratingPDF}
-              className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 shadow-lg shadow-green-500/20"
+              className="bg-gradient-to-r text-white from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 shadow-lg shadow-green-500/20"
               size="sm"
             >
               {isGeneratingPDF ? (
@@ -631,7 +645,7 @@ const VisualizarFatura = ({
             <Button
               onClick={handlePrint}
               disabled={isPrinting}
-              className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 shadow-lg shadow-teal-500/20"
+              className="bg-gradient-to-r text-white from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 shadow-lg shadow-teal-500/20"
               size="sm"
             >
               {isPrinting ? (
@@ -1063,7 +1077,7 @@ export const Vendas = () => {
         ...client,
       }));
       return normalized;
-    } 
+    }
   });
 
   const { data: products = [], isLoading: loadingProducts } = useQuery({
@@ -1276,7 +1290,7 @@ export const Vendas = () => {
     }
     if (temNumerario) return `CACHE (${formatCurrency(paymentSplits.CACHE)})`;
     if (temTPA) return `TPA (${formatCurrency(paymentSplits.TPA)})`;
-    return "Não definido";
+    return "CACHE";
   };
 
   const getNextInvoiceNumber = () => {
@@ -1368,6 +1382,9 @@ export const Vendas = () => {
     };
   };
 
+  // ============================================
+  // ⭐ FUNÇÃO CORRIGIDA - handleFinalizeSale
+  // ============================================
   const handleFinalizeSale = async () => {
     const totalPaid = (paymentSplits.CACHE || 0) + (paymentSplits.TPA || 0);
     const totalWithoutDiscount = totalCartValue - discountAmount;
@@ -1428,26 +1445,28 @@ export const Vendas = () => {
           price: item.product.price,
         });
 
-        await vendaRoutes.createVenda({
-          name_product: item.product.name_product,
-          description: item.product.description ?? "Sem categoria",
-          methodPayment: methodPayment as any,
-          date_validate: new Date(),
-          price: item.product.price,
+        // ✅ CORREÇÃO: Dados no formato exato do schema
+        const vendaData = {
+          name_product: item.product.name_product || "Produto sem nome",
+          description: item.product.description || "Sem categoria",
+          methodPayment: getMethodPaymentEnum(methodPayment),
+          date_validate: new Date(item.product.date_validate as any),
+          price: String(item.product.price ?? "0"),
           quantity: String(item.quantity),
-          status: "VENDIDO" as any,
+          status: "VENDIDO" as const,
           date_venda: new Date(),
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
-          id: item.product.id_product,
-          client_name: clientToUse?.name || "Consumidor Final",
-          client_telefone: clientToUse?.telefone || "999999999",
           payment_details: {
             cache: paymentSplits.CACHE || 0,
             tpa: paymentSplits.TPA || 0,
             total: totalPaid,
           },
-        });
+        };
+
+        console.log('📦 Enviando venda (formato correto):', JSON.stringify(vendaData, null, 2));
+
+        await vendaRoutes.createVenda(vendaData);
       }
 
       const faturaData = generateFaturaData(clientToUse);
@@ -1527,7 +1546,7 @@ export const Vendas = () => {
           },
           formaPagamento: faturaData.formaPagamento,
           operador: faturaData.operador,
-          operadorId: user?.user?.id_user || user?.user?.email || "Desconecido",
+          operadorId: user?.user?.id_user || user?.user?.email || "Desconhecido",
           hashFiscal: faturaData.hashFiscal,
           qrCodeData: faturaData.qrCodeData,
           statusAGT: faturaData.statusAGT || "PENDENTE",
@@ -1558,9 +1577,28 @@ export const Vendas = () => {
       } else {
         toast.success("Venda realizada com sucesso!");
       }
-    } catch (error) {
-      toast.error("Erro ao finalizar venda!");
-      console.error(error);
+    } catch (error: any) {
+      console.error('❌ Erro detalhado:', error);
+      
+      if (error.response) {
+        console.log('📄 Dados da resposta:', error.response.data);
+        console.log('📄 Status:', error.response.status);
+        
+        const mensagem = error.response.data?.message || 
+                         error.response.data?.error || 
+                         'Erro ao finalizar venda';
+        toast.error(mensagem);
+        
+        if (error.response.data?.errors) {
+          Object.entries(error.response.data.errors).forEach(([campo, erro]) => {
+            toast.error(`${campo}: ${erro}`);
+          });
+        }
+      } else if (error.request) {
+        toast.error("Servidor não respondeu. Verifique sua conexão.");
+      } else {
+        toast.error("Erro ao finalizar venda!");
+      }
     }
   };
 

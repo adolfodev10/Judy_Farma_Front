@@ -1,7 +1,7 @@
 import { api } from "../../axios";
 
 interface IVendaToCreate {
-    id: string;
+    id?: string;
     name_product?: string;
     description?: string;
     methodPayment?: "MULTICAIXA_EXPRESS" | "CACHE" | "TPA";
