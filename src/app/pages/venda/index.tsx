@@ -59,6 +59,8 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDeleteModal } from "@/components/confirm-delete-modal";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shadcn/ui/tootip";
+
+// @ts-ignore
 import QRCode from "qrcode";
 
 // ============================================
