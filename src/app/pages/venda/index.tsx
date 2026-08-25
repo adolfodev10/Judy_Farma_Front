@@ -199,7 +199,7 @@ const getMethodPaymentEnum = (payment: string): "MULTICAIXA_EXPRESS" | "CACHE" |
   const paymentLower = payment.toLowerCase();
   const hasCache = paymentLower.includes("cache") || paymentLower.includes("numerário");
   const hasTpa = paymentLower.includes("tpa");
-  
+
   if (hasCache && hasTpa) return "MULTICAIXA_EXPRESS";
   if (hasCache) return "CACHE";
   if (hasTpa) return "TPA";
@@ -378,8 +378,8 @@ const VisualizarFatura = ({
 
         const qrString = `${qrData.nifEmitente}*${qrData.nifAdquirente}*${qrData.numeroDocumento}*${qrData.dataEmissao}*${qrData.hashFiscal}*${qrData.total}*`;
         const qrCodeDataURL = await QRCode.toDataURL(qrString, {
-          width:200,
-          margin:2,
+          width: 200,
+          margin: 2,
           color: {
             dark: "#000000",
             light: "#ffffff",
@@ -387,10 +387,9 @@ const VisualizarFatura = ({
         });
         setQrCodeImage(qrCodeDataURL);
         setQrCodeUrl(qrString);
-         console.log("✅ QR Code gerado com sucesso!");
       } catch (error) {
         console.error("Erro ao gerar QR Code:", error);
-         setQrCodeUrl(`${faturaData.empresa.nif}*${faturaData.cliente.nif || "999999999"}*${faturaData.numero}*...`);
+        setQrCodeUrl(`${faturaData.empresa.nif}*${faturaData.cliente.nif || "999999999"}*${faturaData.numero}*...`);
       }
     };
     generateQRCode();
@@ -800,7 +799,7 @@ const VisualizarFatura = ({
               <p className="text-xs text-gray-500 mb-2 font-medium">
                 QR Code Fiscal - AGT
               </p>
-               <img
+              <img
                 src={qrCodeImage}
                 alt="QR Code Fiscal"
                 className="w-32 h-32"
@@ -809,14 +808,14 @@ const VisualizarFatura = ({
               <p className="text-[10px] text-gray-400 mt-2 text-center">
                 Digitalize para validar a autenticidade da fatura
               </p>
-               {faturaData.hashFiscal && (
+              {faturaData.hashFiscal && (
                 <p className="text-[8px] text-gray-400 mt-1 text-center break-all">
                   Hash: {faturaData.hashFiscal.substring(0, 20)}...
                 </p>
               )}
             </div>
-          ):(
-              <div className="flex flex-col items-center mt-6 border rounded-lg p-4 bg-gray-50">
+          ) : (
+            <div className="flex flex-col items-center mt-6 border rounded-lg p-4 bg-gray-50">
               <p className="text-xs text-gray-500 mb-2 font-medium">
                 QR Code Fiscal - AGT
               </p>
@@ -1502,7 +1501,6 @@ export const Vendas = () => {
           },
         };
 
-        console.log('📦 Enviando venda (formato correto):', JSON.stringify(vendaData, null, 2));
 
         await vendaRoutes.createVenda(vendaData);
       }
@@ -1617,16 +1615,13 @@ export const Vendas = () => {
       }
     } catch (error: any) {
       console.error('❌ Erro detalhado:', error);
-      
+
       if (error.response) {
-        console.log('📄 Dados da resposta:', error.response.data);
-        console.log('📄 Status:', error.response.status);
-        
-        const mensagem = error.response.data?.message || 
-                         error.response.data?.error || 
-                         'Erro ao finalizar venda';
+        const mensagem = error.response.data?.message ||
+          error.response.data?.error ||
+          'Erro ao finalizar venda';
         toast.error(mensagem);
-        
+
         if (error.response.data?.errors) {
           Object.entries(error.response.data.errors).forEach(([campo, erro]) => {
             toast.error(`${campo}: ${erro}`);
