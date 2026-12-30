@@ -20,7 +20,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
 import { Textarea } from "@/components/ui/textarea";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/modules/services/store/auth-store";
@@ -91,7 +90,6 @@ export const Fornecedores = () => {
       return response.data.data || [];
     },
   });
-
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -173,34 +171,13 @@ export const Fornecedores = () => {
     <html>
     <head>
     <meta charset="UTF-8">
-    <title>EKO - Sistema de Manufaturação - ${new Date().toLocaleDateString()}</title>
+    <title>SysFarma - Lista de Fornecedores - ${new Date().toLocaleDateString()}</title>
      <style>
-  *{
-     margin:0;
-     }
-     body{
-     width:100%;
-     font-family: Courier New, monospace;
-     }
-     h1{
-     text-align:center;
-     position:relative;
-     top:50px;
-     }
-     table {
-     margin-top:80px;
-     width:100%;
-     border-collapse: collapse;
-     padding:6px;
-     text-align:center;
-     font-size:14px;
-     }
-     th {
-     background:gray;
-     border-collapse: collapse;
-     padding:6px;
-     }
-     
+  *{ margin:0; }
+     body{ width:100%; font-family: Courier New, monospace; }
+     h1{ text-align:center; position:relative; top:50px; }
+     table { margin-top:80px; width:100%; border-collapse: collapse; padding:6px; text-align:center; font-size:14px; }
+     th { background:gray; border-collapse: collapse; padding:6px; }
      </style>
      </head>
      <body>
@@ -212,9 +189,7 @@ export const Fornecedores = () => {
         <th>NIF</th>
         <th>Endereço</th>
         </tr>
-        
         <tr>
-        
         ${filteredFornecedores.map((f: Fornecedor) => (`
         <tbody>
         <td>${f.nome}</td>
@@ -224,10 +199,7 @@ export const Fornecedores = () => {
         </tbody>
         `))}
         </tr>
-
 </table>
-
-
      </body>
      </html>
     `;
@@ -257,8 +229,7 @@ export const Fornecedores = () => {
       toast.error("Erro ao imprimir ficheiro!");
       setIsPrinting(false);
     }
-
-  }
+  };
 
   const handleSaveEdit = async () => {
     if (!selectedFornecedor) return;
@@ -284,25 +255,29 @@ export const Fornecedores = () => {
     <div className="space-y-6 p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
             Fornecedores
           </h1>
           <p className="text-sm text-gray-600 mt-1">
-            Gerencie os fornecedores da sua empresa
+            Gerencie os fornecedores da sua farmácia
           </p>
         </div>
         {canEdit && (
           <div className="flex gap-4 justify-between">
             <Button
               onClick={handleAdd}
-              className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-lg shadow-violet-200"
+              className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white shadow-lg shadow-teal-200"
             >
               <PlusCircle className="w-4 h-4 mr-2" />
               Novo Fornecedor
             </Button>
 
             <Button onClick={handlePrint}>
-              {isPrinting ? <LoaderCircle className="size-4 mr-2 animate-spin" /> : <Printer />}
+              {isPrinting ? (
+                <LoaderCircle className="size-4 mr-2 animate-spin" />
+              ) : (
+                <Printer />
+              )}
               Imprimir
             </Button>
           </div>
@@ -310,17 +285,17 @@ export const Fornecedores = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-violet-50">
+        <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-teal-50">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-gray-600">Total</p>
-                <p className="text-2xl font-bold text-violet-700">
+                <p className="text-2xl font-bold text-teal-700">
                   {fornecedores?.length || 0}
                 </p>
               </div>
-              <div className="p-2 bg-violet-100 rounded-lg">
-                <Truck className="w-5 h-5 text-violet-600" />
+              <div className="p-2 bg-teal-100 rounded-lg">
+                <Truck className="w-5 h-5 text-teal-600" />
               </div>
             </div>
           </CardContent>
@@ -356,7 +331,7 @@ export const Fornecedores = () => {
           placeholder="Pesquisar por nome, email, telefone, NIF ou contato..."
           value={search}
           onChange={handleSearchChange}
-          className="pl-10 border-0 shadow-sm bg-white focus-visible:ring-violet-500"
+          className="pl-10 border-0 shadow-sm bg-white focus-visible:ring-teal-500"
         />
       </div>
 
@@ -400,8 +375,8 @@ export const Fornecedores = () => {
                   >
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-violet-100 rounded-lg">
-                          <Building2 className="w-4 h-4 text-violet-600" />
+                        <div className="p-2 bg-teal-100 rounded-lg">
+                          <Building2 className="w-4 h-4 text-teal-600" />
                         </div>
                         <div>
                           <p className="font-medium text-sm">
@@ -469,7 +444,7 @@ export const Fornecedores = () => {
         <AlertDialogContent className="max-w-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-xl flex items-center gap-2">
-              <Truck className="w-5 h-5 text-violet-600" />
+              <Truck className="w-5 h-5 text-teal-600" />
               Novo Fornecedor
             </AlertDialogTitle>
             <AlertDialogDescription>
@@ -486,7 +461,7 @@ export const Fornecedores = () => {
                   setFormData({ ...formData, nome: e.target.value })
                 }
                 placeholder="Ex: Fornecedor XYZ, Lda"
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
             <div className="space-y-2">
@@ -498,7 +473,7 @@ export const Fornecedores = () => {
                   setFormData({ ...formData, email: e.target.value })
                 }
                 placeholder="contato@fornecedor.com"
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
             <div className="space-y-2">
@@ -509,7 +484,7 @@ export const Fornecedores = () => {
                   setFormData({ ...formData, telefone: e.target.value })
                 }
                 placeholder="(+244) 912 345 678"
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
             <div className="space-y-2">
@@ -520,7 +495,7 @@ export const Fornecedores = () => {
                   setFormData({ ...formData, nif: e.target.value })
                 }
                 placeholder="123456789"
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
             <div className="space-y-2">
@@ -536,7 +511,7 @@ export const Fornecedores = () => {
                     prazo_pagamento: parseInt(e.target.value),
                   })
                 }
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
             <div className="space-y-2 col-span-2">
@@ -548,7 +523,7 @@ export const Fornecedores = () => {
                 }
                 placeholder="Rua, número, bairro, cidade, província"
                 rows={2}
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
           </div>
@@ -557,7 +532,7 @@ export const Fornecedores = () => {
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <Button
               onClick={handleSaveAdd}
-              className="bg-gradient-to-r from-violet-600 to-purple-600"
+              className="bg-gradient-to-r from-teal-600 to-cyan-600"
             >
               Criar Fornecedor
             </Button>
@@ -585,7 +560,7 @@ export const Fornecedores = () => {
                 onChange={(e) =>
                   setFormData({ ...formData, nome: e.target.value })
                 }
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
             <div className="space-y-2">
@@ -596,7 +571,7 @@ export const Fornecedores = () => {
                 onChange={(e) =>
                   setFormData({ ...formData, email: e.target.value })
                 }
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
             <div className="space-y-2">
@@ -606,7 +581,7 @@ export const Fornecedores = () => {
                 onChange={(e) =>
                   setFormData({ ...formData, telefone: e.target.value })
                 }
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
             <div className="space-y-2">
@@ -616,10 +591,9 @@ export const Fornecedores = () => {
                 onChange={(e) =>
                   setFormData({ ...formData, nif: e.target.value })
                 }
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
-
             <div className="space-y-2">
               <Label className="text-xs font-medium">
                 Prazo de Pagamento (dias)
@@ -633,7 +607,7 @@ export const Fornecedores = () => {
                     prazo_pagamento: parseInt(e.target.value),
                   })
                 }
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
 
@@ -645,7 +619,7 @@ export const Fornecedores = () => {
                   setFormData({ ...formData, endereco: e.target.value })
                 }
                 rows={2}
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
           </div>
@@ -654,7 +628,7 @@ export const Fornecedores = () => {
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
             <Button
               onClick={handleSaveEdit}
-              className="bg-gradient-to-r from-violet-600 to-purple-600"
+              className="bg-gradient-to-r from-teal-600 to-cyan-600"
             >
               Salvar Alterações
             </Button>
@@ -677,8 +651,8 @@ export const Fornecedores = () => {
           {selectedFornecedor && (
             <div className="space-y-4 py-4">
               <div className="flex items-start gap-4 p-4 bg-gray-50 rounded-lg">
-                <div className="p-3 bg-violet-100 rounded-xl">
-                  <Building2 className="w-8 h-8 text-violet-600" />
+                <div className="p-3 bg-teal-100 rounded-xl">
+                  <Building2 className="w-8 h-8 text-teal-600" />
                 </div>
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold">

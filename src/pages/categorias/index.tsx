@@ -3,10 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -69,7 +66,7 @@ export default function CategoriasPage() {
 
   const { data: categorias = [], isLoading } = useQuery({
     queryKey: ["categorias", "all"],
-    queryFn: () => categoriasRoutes.getAll(true), 
+    queryFn: () => categoriasRoutes.getAll(true),
     enabled: canManage,
   });
 
@@ -82,9 +79,7 @@ export default function CategoriasPage() {
       queryClient.invalidateQueries({ queryKey: ["categorias"] });
     },
     onError: (e: any) =>
-      toast.error(
-        e?.response?.data?.error ?? "Erro ao criar categoria",
-      ),
+      toast.error(e?.response?.data?.error ?? "Erro ao criar categoria"),
   });
 
   const updateMutation = useMutation({
@@ -104,7 +99,7 @@ export default function CategoriasPage() {
       categoriasRoutes.update(cat.id, { ativo: !cat.ativo }),
     onSuccess: (_, cat) => {
       toast.success(
-        `Categoria "${cat.nome}" ${cat.ativo ? "desativada" : "activada"}!`,
+        `Categoria "${cat.nome}" ${cat.ativo ? "desactivada" : "activada"}!`,
       );
       queryClient.invalidateQueries({ queryKey: ["categorias"] });
     },
@@ -130,9 +125,9 @@ export default function CategoriasPage() {
 
   if (!canManage) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-200px)]">
+      <div className="flex items-center justify-center h-[calc(100vh-200px)] p-4">
         <Card className="max-w-md w-full">
-          <CardContent className="p-8 text-center">
+          <CardContent className="p-6 sm:p-8 text-center">
             <div className="inline-flex p-4 bg-red-100 rounded-full mb-4">
               <ShieldAlert className="w-12 h-12 text-red-600" />
             </div>
@@ -140,10 +135,7 @@ export default function CategoriasPage() {
             <p className="text-sm text-gray-500 mb-4">
               Esta página é exclusiva para GERENTES e ADMINISTRADORES.
             </p>
-            <Button
-              variant="outline"
-              onClick={() => window.history.back()}
-            >
+            <Button variant="outline" onClick={() => window.history.back()}>
               Voltar
             </Button>
           </CardContent>
@@ -153,13 +145,13 @@ export default function CategoriasPage() {
   }
 
   return (
-    <div className="space-y-6 p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div className="space-y-4 sm:space-y-6 p-3 sm:p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
+          <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
             Categorias
           </h1>
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-xs sm:text-sm text-gray-600 mt-1">
             Gira as categorias usadas nos produtos e no estoque
           </p>
         </div>
@@ -168,22 +160,24 @@ export default function CategoriasPage() {
             setFormData({ nome: "", descricao: "" });
             setIsCreateOpen(true);
           }}
-          className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white"
+          className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white text-xs sm:text-sm w-full sm:w-auto"
+          size="sm"
         >
-          <PlusCircle className="w-4 h-4 mr-2" />
-          Nova Categoria
+          <PlusCircle className="w-4 h-4 sm:mr-2" />
+          <span className="hidden sm:inline">Nova Categoria</span>
+          <span className="sm:hidden">Nova</span>
         </Button>
       </div>
 
       <Card className="border-0 shadow-sm">
-        <CardContent className="p-4">
+        <CardContent className="p-3 sm:p-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <Input
               placeholder="Pesquisar categoria..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
+              className="pl-10 text-sm"
             />
           </div>
         </CardContent>
@@ -191,163 +185,177 @@ export default function CategoriasPage() {
 
       <Card className="border-0 shadow-lg overflow-hidden">
         <CardContent className="p-0">
-          <Table>
-            <TableHeader className="bg-gray-50">
-              <TableRow>
-                <TableHead className="text-xs font-semibold text-gray-600">
-                  Nome
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-gray-600">
-                  Descrição
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-gray-600 text-center">
-                  Produtos
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-gray-600 text-center">
-                  Estoque
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-gray-600">
-                  Estado
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-gray-600 text-right">
-                  Acções
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading ? (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader className="bg-gray-50">
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-12">
-                    <LoaderCircle className="w-6 h-6 animate-spin text-violet-600 mx-auto" />
-                  </TableCell>
+                  <TableHead className="text-xs font-semibold text-gray-600">
+                    Nome
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600 hidden md:table-cell">
+                    Descrição
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600 text-center hidden sm:table-cell">
+                    Produtos
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600 text-center hidden sm:table-cell">
+                    Estoque
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600">
+                    Estado
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600 text-right">
+                    Acções
+                  </TableHead>
                 </TableRow>
-              ) : filtered.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={6}
-                    className="text-center py-12 text-gray-500"
-                  >
-                    <Layers className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                    <p>Nenhuma categoria encontrada</p>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filtered.map((cat) => {
-                  return (
-                    <TableRow key={cat.id} className="hover:bg-gray-50">
-                      <TableCell className="font-medium">{cat.nome}</TableCell>
-                      <TableCell className="text-sm text-gray-600">
-                        {cat.descricao || "—"}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Badge variant="outline">{cat._count?.produtos ?? 0}</Badge>
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <Badge variant="outline">{cat._count?.estoque ?? 0}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        {cat.ativo ? (
-                          <Badge className="bg-green-100 text-green-700 border-0">
-                            Activa
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center py-12">
+                      <LoaderCircle className="w-6 h-6 animate-spin text-teal-600 mx-auto" />
+                    </TableCell>
+                  </TableRow>
+                ) : filtered.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={6}
+                      className="text-center py-12 text-gray-500"
+                    >
+                      <Layers className="w-12 h-12 mx-auto mb-3 opacity-20" />
+                      <p className="text-sm">Nenhuma categoria encontrada</p>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filtered.map((cat) => {
+                    return (
+                      <TableRow key={cat.id} className="hover:bg-gray-50">
+                        <TableCell className="font-medium text-sm">
+                          {cat.nome}
+                        </TableCell>
+                        <TableCell className="text-sm text-gray-600 hidden md:table-cell">
+                          {cat.descricao || "—"}
+                        </TableCell>
+                        <TableCell className="text-center hidden sm:table-cell">
+                          <Badge variant="outline">
+                            {cat._count?.produtos ?? 0}
                           </Badge>
-                        ) : (
-                          <Badge className="bg-gray-100 text-gray-600 border-0">
-                            Inactiva
+                        </TableCell>
+                        <TableCell className="text-center hidden sm:table-cell">
+                          <Badge variant="outline">
+                            {cat._count?.estoque ?? 0}
                           </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            title="Editar"
-                            onClick={() => {
-                              setSelected(cat);
-                              setFormData({
-                                nome: cat.nome,
-                                descricao: cat.descricao ?? "",
-                              });
-                              setIsEditOpen(true);
-                            }}
-                            className="h-8 w-8 p-0 hover:bg-yellow-100"
-                          >
-                            <PencilIcon className="w-4 h-4 text-yellow-600" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            title={cat.ativo ? "Desactivar" : "Activar"}
-                            onClick={() => toggleAtivoMutation.mutate(cat)}
-                            className="h-8 w-8 p-0 hover:bg-blue-100"
-                          >
-                            {cat.ativo ? (
-                              <PowerOff className="w-4 h-4 text-blue-600" />
-                            ) : (
-                              <Power className="w-4 h-4 text-blue-600" />
-                            )}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            title="Eliminar"
-                            onClick={() => {
-                              setSelected(cat);
-                              setIsDeleteOpen(true);
-                            }}
-                            className="h-8 w-8 p-0 hover:bg-red-100"
-                          >
-                            <Trash2 className="w-4 h-4 text-red-600" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
+                        </TableCell>
+                        <TableCell>
+                          {cat.ativo ? (
+                            <Badge className="bg-green-100 text-green-700 border-0 text-xs">
+                              Activa
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-gray-100 text-gray-600 border-0 text-xs">
+                              Inactiva
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              title="Editar"
+                              onClick={() => {
+                                setSelected(cat);
+                                setFormData({
+                                  nome: cat.nome,
+                                  descricao: cat.descricao ?? "",
+                                });
+                                setIsEditOpen(true);
+                              }}
+                              className="h-8 w-8 p-0 hover:bg-yellow-100"
+                            >
+                              <PencilIcon className="w-4 h-4 text-yellow-600" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              title={cat.ativo ? "Desactivar" : "Activar"}
+                              onClick={() => toggleAtivoMutation.mutate(cat)}
+                              className="h-8 w-8 p-0 hover:bg-blue-100"
+                            >
+                              {cat.ativo ? (
+                                <PowerOff className="w-4 h-4 text-blue-600" />
+                              ) : (
+                                <Power className="w-4 h-4 text-blue-600" />
+                              )}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              title="Eliminar"
+                              onClick={() => {
+                                setSelected(cat);
+                                setIsDeleteOpen(true);
+                              }}
+                              className="h-8 w-8 p-0 hover:bg-red-100"
+                            >
+                              <Trash2 className="w-4 h-4 text-red-600" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[95vw] sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Nova Categoria</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-base sm:text-lg">
+              Nova Categoria
+            </DialogTitle>
+            <DialogDescription className="text-xs sm:text-sm">
               Adicione uma nova categoria ao sistema
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Nome *</Label>
+              <Label className="text-sm">Nome *</Label>
               <Input
                 value={formData.nome}
                 onChange={(e) =>
                   setFormData({ ...formData, nome: e.target.value })
                 }
-                placeholder="Ex: Bebidas"
+                placeholder="Ex: Analgésicos"
               />
             </div>
             <div className="space-y-2">
-              <Label>Descrição (opcional)</Label>
+              <Label className="text-sm">Descrição (opcional)</Label>
               <Input
                 value={formData.descricao}
                 onChange={(e) =>
                   setFormData({ ...formData, descricao: e.target.value })
                 }
-                placeholder="Ex: Bebidas em geral"
+                placeholder="Ex: Medicamentos para dor"
               />
             </div>
           </div>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setIsCreateOpen(false)}>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setIsCreateOpen(false)}
+              className="w-full sm:w-auto"
+            >
               Cancelar
             </Button>
             <Button
               onClick={() => createMutation.mutate()}
               disabled={!formData.nome.trim() || createMutation.isPending}
-              className="bg-violet-600 hover:bg-violet-700"
+              className="bg-teal-600 hover:bg-teal-700 w-full sm:w-auto"
             >
               {createMutation.isPending ? (
                 <LoaderCircle className="w-4 h-4 animate-spin mr-2" />
@@ -361,13 +369,15 @@ export default function CategoriasPage() {
       </Dialog>
 
       <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[95vw] sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Editar Categoria</DialogTitle>
+            <DialogTitle className="text-base sm:text-lg">
+              Editar Categoria
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Nome *</Label>
+              <Label className="text-sm">Nome *</Label>
               <Input
                 value={formData.nome}
                 onChange={(e) =>
@@ -376,7 +386,7 @@ export default function CategoriasPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Descrição</Label>
+              <Label className="text-sm">Descrição</Label>
               <Input
                 value={formData.descricao}
                 onChange={(e) =>
@@ -385,14 +395,18 @@ export default function CategoriasPage() {
               />
             </div>
           </div>
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setIsEditOpen(false)}>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setIsEditOpen(false)}
+              className="w-full sm:w-auto"
+            >
               Cancelar
             </Button>
             <Button
               onClick={() => updateMutation.mutate()}
               disabled={!formData.nome.trim() || updateMutation.isPending}
-              className="bg-violet-600 hover:bg-violet-700"
+              className="bg-teal-600 hover:bg-teal-700 w-full sm:w-auto"
             >
               {updateMutation.isPending ? (
                 <LoaderCircle className="w-4 h-4 animate-spin mr-2" />
@@ -404,31 +418,34 @@ export default function CategoriasPage() {
       </Dialog>
 
       <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-        <AlertDialogContent className="max-w-md">
+        <AlertDialogContent className="w-[95vw] sm:max-w-md">
           <AlertDialogHeader>
             <div className="flex items-center justify-center mb-4">
               <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
                 <AlertTriangle className="w-6 h-6 text-red-600" />
               </div>
             </div>
-            <AlertDialogTitle className="text-xl text-center">
+            <AlertDialogTitle className="text-lg sm:text-xl text-center">
               Eliminar Categoria
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-center">
+            <AlertDialogDescription className="text-center text-sm">
               Tem certeza que deseja eliminar{" "}
               <strong className="text-red-600">{selected?.nome}</strong>?
               <br />
               <span className="text-xs text-gray-500 mt-2 block">
-                Só é possível eliminar categorias sem produtos/estoque associados.
+                Só é possível eliminar categorias sem produtos/estoque
+                associados.
               </span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex flex-col sm:flex-row gap-2 mt-4">
-            <AlertDialogCancel className="flex-1">Cancelar</AlertDialogCancel>
+            <AlertDialogCancel className="w-full sm:flex-1">
+              Cancelar
+            </AlertDialogCancel>
             <Button
               onClick={() => deleteMutation.mutate()}
               disabled={deleteMutation.isPending}
-              className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+              className="w-full sm:flex-1 bg-red-600 hover:bg-red-700 text-white"
             >
               {deleteMutation.isPending ? (
                 <>

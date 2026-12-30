@@ -155,7 +155,7 @@ const CaixaOperador = ({
   if (loadingCaixa) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LoaderCircle className="w-8 h-8 animate-spin text-violet-600" />
+        <LoaderCircle className="w-8 h-8 animate-spin text-teal-600" />
       </div>
     );
   }
@@ -182,58 +182,65 @@ const CaixaOperador = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <Card
-        className={`border-2 ${caixaAberto
-          ? "border-green-300 bg-green-50"
-          : "border-yellow-300 bg-yellow-50"
-          }`}
+        className={`border-2 ${
+          caixaAberto
+            ? "border-green-300 bg-green-50"
+            : "border-yellow-300 bg-yellow-50"
+        }`}
       >
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div className="flex items-center gap-4">
+        <CardContent className="p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3 sm:gap-4">
               <div
-                className={`p-3 rounded-full ${caixaAberto ? "bg-green-200" : "bg-yellow-200"
-                  }`}
+                className={`p-2 sm:p-3 rounded-full ${
+                  caixaAberto ? "bg-green-200" : "bg-yellow-200"
+                }`}
               >
                 {caixaAberto ? (
-                  <Unlock className="w-8 h-8 text-green-700" />
+                  <Unlock className="w-6 h-6 sm:w-8 sm:h-8 text-green-700" />
                 ) : (
-                  <Lock className="w-8 h-8 text-yellow-700" />
+                  <Lock className="w-6 h-6 sm:w-8 sm:h-8 text-yellow-700" />
                 )}
               </div>
               <div>
                 <h3
-                  className={`text-xl font-bold ${caixaAberto ? "text-green-800" : "text-yellow-800"
-                    }`}
+                  className={`text-lg sm:text-xl font-bold ${
+                    caixaAberto ? "text-green-800" : "text-yellow-800"
+                  }`}
                 >
                   {caixaAberto ? "Caixa Aberto" : "Caixa Fechado"}
                 </h3>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-xs sm:text-sm text-gray-600 mt-1">
                   {caixaAberto
                     ? `Aberto em ${formatDate(caixa!.data_abertura)}`
                     : "Abra o caixa para iniciar o turno"}
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 w-full sm:w-auto">
               {!caixaAberto ? (
                 <Button
                   onClick={() => setShowAbrirModal(true)}
-                  className="bg-yellow-600 hover:bg-yellow-700"
+                  className="bg-yellow-600 hover:bg-yellow-700 w-full sm:w-auto text-sm"
+                  size="sm"
                 >
-                  <Unlock className="w-4 h-4 mr-2" />
-                  Abrir Caixa
+                  <Unlock className="w-4 h-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Abrir Caixa</span>
+                  <span className="sm:hidden">Abrir</span>
                 </Button>
               ) : (
                 <Button
                   onClick={prepararFechamento}
                   variant="outline"
-                  className="border-red-300 text-red-600 hover:bg-red-50"
+                  className="border-red-300 text-red-600 hover:bg-red-50 w-full sm:w-auto text-sm"
                   disabled={fecharMutation.isPending}
+                  size="sm"
                 >
-                  <Lock className="w-4 h-4 mr-2" />
-                  Fechar Caixa
+                  <Lock className="w-4 h-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Fechar Caixa</span>
+                  <span className="sm:hidden">Fechar</span>
                 </Button>
               )}
             </div>
@@ -242,43 +249,45 @@ const CaixaOperador = ({
       </Card>
 
       {caixaAberto && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           <Card className="border-0 shadow-lg bg-gradient-to-r from-blue-500 to-blue-600 text-white">
-            <CardContent className="p-4">
+            <CardContent className="p-3 sm:p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-white/80">Total em Vendas</p>
-                  <p className="text-2xl font-bold">
+                  <p className="text-xs sm:text-sm text-white/80">
+                    Total em Vendas
+                  </p>
+                  <p className="text-lg sm:text-2xl font-bold">
                     {formatCurrency(resumoView.totalVendas)}
                   </p>
                 </div>
-                <TrendingUp className="w-8 h-8 text-white/60" />
+                <TrendingUp className="w-6 h-6 sm:w-8 sm:h-8 text-white/60" />
               </div>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-lg bg-gradient-to-r from-green-500 to-green-600 text-white">
-            <CardContent className="p-4">
+            <CardContent className="p-3 sm:p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-white/80">Dinheiro</p>
-                  <p className="text-2xl font-bold">
+                  <p className="text-xs sm:text-sm text-white/80">Dinheiro</p>
+                  <p className="text-lg sm:text-2xl font-bold">
                     {formatCurrency(resumoView.totalDinheiro)}
                   </p>
                 </div>
-                <Banknote className="w-8 h-8 text-white/60" />
+                <Banknote className="w-6 h-6 sm:w-8 sm:h-8 text-white/60" />
               </div>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-lg bg-gradient-to-r from-blue-400 to-blue-500 text-white">
-            <CardContent className="p-4">
+            <CardContent className="p-3 sm:p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-white/80">TPA</p>
-                  <p className="text-2xl font-bold">
+                  <p className="text-xs sm:text-sm text-white/80">TPA</p>
+                  <p className="text-lg sm:text-2xl font-bold">
                     {formatCurrency(resumoView.totalTPA)}
                   </p>
                 </div>
-                <CreditCard className="w-8 h-8 text-white/60" />
+                <CreditCard className="w-6 h-6 sm:w-8 sm:h-8 text-white/60" />
               </div>
             </CardContent>
           </Card>
@@ -287,68 +296,72 @@ const CaixaOperador = ({
 
       <Card className="border-0 shadow-lg">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Clock className="w-5 h-5 text-violet-600" />
+          <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+            <Clock className="w-5 h-5 text-teal-600" />
             Últimas Faturas do Turno
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
-            <TableHeader className="bg-gray-50">
-              <TableRow>
-                <TableHead className="text-xs">Nº Fatura</TableHead>
-                <TableHead className="text-xs">Cliente</TableHead>
-                <TableHead className="text-xs">Pagamento</TableHead>
-                <TableHead className="text-xs text-right">Total</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {faturasTurno.length === 0 ? (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader className="bg-gray-50">
                 <TableRow>
-                  <TableCell
-                    colSpan={4}
-                    className="text-center py-8 text-gray-500"
-                  >
-                    Nenhuma venda realizada neste turno
-                  </TableCell>
+                  <TableHead className="text-xs">Nº Fatura</TableHead>
+                  <TableHead className="text-xs">Cliente</TableHead>
+                  <TableHead className="text-xs hidden sm:table-cell">
+                    Pagamento
+                  </TableHead>
+                  <TableHead className="text-xs text-right">Total</TableHead>
                 </TableRow>
-              ) : (
-                faturasTurno.slice(0, 5).map((f: any) => (
-                  <TableRow key={f.id_fatura}>
-                    <TableCell className="font-mono text-sm">
-                      {f.numero}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {f.clienteNome}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="text-xs">
-                        {f.formaPagamento?.length > 20
-                          ? "Misto"
-                          : f.formaPagamento}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right font-medium">
-                      {formatCurrency(f.totalPagar)}
+              </TableHeader>
+              <TableBody>
+                {faturasTurno.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={4}
+                      className="text-center py-8 text-gray-500 text-sm"
+                    >
+                      Nenhuma venda realizada neste turno
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+                ) : (
+                  faturasTurno.slice(0, 5).map((f: any) => (
+                    <TableRow key={f.id_fatura}>
+                      <TableCell className="font-mono text-sm">
+                        {f.numero}
+                      </TableCell>
+                      <TableCell className="text-sm truncate max-w-[120px]">
+                        {f.clienteNome}
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">
+                        <Badge variant="outline" className="text-xs">
+                          {f.formaPagamento?.length > 20
+                            ? "Misto"
+                            : f.formaPagamento}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right font-medium text-sm">
+                        {formatCurrency(f.totalPagar)}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 
       <Dialog open={showAbrirModal} onOpenChange={setShowAbrirModal}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[95vw] sm:max-w-md">
           <DialogHeader>
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100 mb-4">
               <Unlock className="w-6 h-6 text-yellow-600" />
             </div>
-            <DialogTitle className="text-center text-xl">
+            <DialogTitle className="text-center text-lg sm:text-xl">
               Abrir Caixa
             </DialogTitle>
-            <DialogDescription className="text-center">
+            <DialogDescription className="text-center text-sm">
               Informe o valor inicial do troco para iniciar o turno
             </DialogDescription>
           </DialogHeader>
@@ -381,18 +394,19 @@ const CaixaOperador = ({
               />
             </div>
           </div>
-          <div className="flex gap-2 justify-end">
+          <div className="flex flex-col sm:flex-row gap-2 justify-end">
             <Button
               variant="outline"
               onClick={() => setShowAbrirModal(false)}
               disabled={abrirMutation.isPending}
+              className="w-full sm:w-auto"
             >
               Cancelar
             </Button>
             <Button
               onClick={() => abrirMutation.mutate()}
               disabled={abrirMutation.isPending}
-              className="bg-yellow-600 hover:bg-yellow-700"
+              className="bg-yellow-600 hover:bg-yellow-700 w-full sm:w-auto"
             >
               {abrirMutation.isPending ? (
                 <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
@@ -406,20 +420,20 @@ const CaixaOperador = ({
       </Dialog>
 
       <Dialog open={showFecharModal} onOpenChange={setShowFecharModal}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100 mb-4">
               <Lock className="w-6 h-6 text-red-600" />
             </div>
-            <DialogTitle className="text-center text-xl">
+            <DialogTitle className="text-center text-lg sm:text-xl">
               Fechar Caixa
             </DialogTitle>
-            <DialogDescription className="text-center">
+            <DialogDescription className="text-center text-sm">
               Confirme o fechamento do caixa. Esta ação não pode ser desfeita.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+            <div className="bg-gray-50 rounded-lg p-3 sm:p-4 space-y-3">
               <h4 className="font-medium text-gray-700 text-sm">
                 Resumo do Turno
               </h4>
@@ -456,7 +470,7 @@ const CaixaOperador = ({
               <div className="border-t pt-2">
                 <div className="flex justify-between font-semibold text-base">
                   <span>Saldo Final</span>
-                  <span className="text-violet-700">
+                  <span className="text-teal-700">
                     {formatCurrency(resumoView.saldoFinal)}
                   </span>
                 </div>
@@ -473,17 +487,18 @@ const CaixaOperador = ({
               </div>
             </div>
           </div>
-          <div className="flex gap-2 justify-end">
+          <div className="flex flex-col sm:flex-row gap-2 justify-end">
             <Button
               variant="outline"
               onClick={() => setShowFecharModal(false)}
               disabled={fecharMutation.isPending}
+              className="w-full sm:w-auto"
             >
               Cancelar
             </Button>
             <Button
               onClick={handleConfirmarFechamento}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-red-600 hover:bg-red-700 w-full sm:w-auto"
               disabled={fecharMutation.isPending}
             >
               {fecharMutation.isPending ? (
@@ -500,13 +515,11 @@ const CaixaOperador = ({
   );
 };
 
-
 const CaixaAdmin = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("todos");
   const [selectedCaixa, setSelectedCaixa] = useState<CaixaResponse | null>(null);
   const [detalhesOpen, setDetalhesOpen] = useState(false);
-
 
   const { data: caixas = [], isLoading } = useQuery({
     queryKey: ["caixas"],
@@ -538,76 +551,84 @@ const CaixaAdmin = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LoaderCircle className="w-8 h-8 animate-spin text-violet-600" />
+        <LoaderCircle className="w-8 h-8 animate-spin text-teal-600" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="border-0 shadow-lg bg-gradient-to-r from-violet-600 to-purple-600 text-white">
-          <CardContent className="p-4">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Card className="border-0 shadow-lg bg-gradient-to-r from-teal-600 to-cyan-600 text-white">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-white/80">Total de Caixas</p>
-                <p className="text-2xl font-bold">{caixas.length}</p>
+                <p className="text-xs sm:text-sm text-white/80">
+                  Total de Caixas
+                </p>
+                <p className="text-lg sm:text-2xl font-bold">{caixas.length}</p>
               </div>
-              <Wallet className="w-8 h-8 text-white/60" />
+              <Wallet className="w-6 h-6 sm:w-8 sm:h-8 text-white/60" />
             </div>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-lg bg-gradient-to-r from-green-500 to-green-600 text-white">
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-white/80">Caixas Abertos</p>
-                <p className="text-2xl font-bold">{totalAberto}</p>
+                <p className="text-xs sm:text-sm text-white/80">
+                  Caixas Abertos
+                </p>
+                <p className="text-lg sm:text-2xl font-bold">{totalAberto}</p>
               </div>
-              <Unlock className="w-8 h-8 text-white/60" />
+              <Unlock className="w-6 h-6 sm:w-8 sm:h-8 text-white/60" />
             </div>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-lg bg-gradient-to-r from-red-500 to-red-600 text-white">
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-white/80">Caixas Fechados</p>
-                <p className="text-2xl font-bold">{totalFechado}</p>
+                <p className="text-xs sm:text-sm text-white/80">
+                  Caixas Fechados
+                </p>
+                <p className="text-lg sm:text-2xl font-bold">{totalFechado}</p>
               </div>
-              <Lock className="w-8 h-8 text-white/60" />
+              <Lock className="w-6 h-6 sm:w-8 sm:h-8 text-white/60" />
             </div>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-lg bg-gradient-to-r from-blue-500 to-blue-600 text-white">
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-white/80">Total Movimentado</p>
-                <p className="text-2xl font-bold">
+                <p className="text-xs sm:text-sm text-white/80">
+                  Total Movimentado
+                </p>
+                <p className="text-lg sm:text-2xl font-bold">
                   {formatCurrency(totalMovimentado)}
                 </p>
               </div>
-              <DollarSign className="w-8 h-8 text-white/60" />
+              <DollarSign className="w-6 h-6 sm:w-8 sm:h-8 text-white/60" />
             </div>
           </CardContent>
         </Card>
       </div>
 
       <Card className="border-0 shadow-lg">
-        <CardContent className="p-4">
-          <div className="flex gap-4">
+        <CardContent className="p-3 sm:p-4">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
               <Input
                 placeholder="Pesquisar por operador..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+                className="pl-10 text-sm"
               />
             </div>
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger className="w-full sm:w-40">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -622,110 +643,116 @@ const CaixaAdmin = () => {
 
       <Card className="border-0 shadow-lg overflow-hidden">
         <CardContent className="p-0">
-          <Table>
-            <TableHeader className="bg-gray-50">
-              <TableRow>
-                <TableHead className="text-xs">Operador</TableHead>
-                <TableHead className="text-xs">Abertura</TableHead>
-                <TableHead className="text-xs">Fechamento</TableHead>
-                <TableHead className="text-xs text-right">
-                  Valor Inicial
-                </TableHead>
-                <TableHead className="text-xs text-right">
-                  Total Vendas
-                </TableHead>
-                <TableHead className="text-xs text-right">
-                  Saldo Final
-                </TableHead>
-                <TableHead className="text-xs">Status</TableHead>
-                <TableHead className="text-xs text-right">Ações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredCaixas.length === 0 ? (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader className="bg-gray-50">
                 <TableRow>
-                  <TableCell
-                    colSpan={8}
-                    className="text-center py-8 text-gray-500"
-                  >
-                    Nenhum caixa encontrado
-                  </TableCell>
+                  <TableHead className="text-xs">Operador</TableHead>
+                  <TableHead className="text-xs hidden md:table-cell">
+                    Abertura
+                  </TableHead>
+                  <TableHead className="text-xs hidden lg:table-cell">
+                    Fechamento
+                  </TableHead>
+                  <TableHead className="text-xs text-right hidden sm:table-cell">
+                    Valor Inicial
+                  </TableHead>
+                  <TableHead className="text-xs text-right">
+                    Total Vendas
+                  </TableHead>
+                  <TableHead className="text-xs text-right hidden md:table-cell">
+                    Saldo Final
+                  </TableHead>
+                  <TableHead className="text-xs">Status</TableHead>
+                  <TableHead className="text-xs text-right">Ações</TableHead>
                 </TableRow>
-              ) : (
-                filteredCaixas.map((caixa) => (
-                  <TableRow key={caixa.id} className="hover:bg-gray-50">
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <User className="w-4 h-4 text-gray-400" />
-                        <span className="font-medium text-sm">
-                          {caixa.operador}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {formatDate(caixa.data_abertura)}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {caixa.data_fechadura
-                        ? formatDate(caixa.data_fechadura)
-                        : "—"}
-                    </TableCell>
-                    <TableCell className="text-sm text-right font-medium">
-                      {formatCurrency(caixa.valorInicial)}
-                    </TableCell>
-                    <TableCell className="text-sm text-right font-medium text-green-600">
-                      {formatCurrency(caixa.totalVendas)}
-                    </TableCell>
-                    <TableCell className="text-sm text-right font-semibold text-violet-600">
-                      {formatCurrency(caixa.valorFinal ?? caixa.valorInicial)}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        className={
-                          caixa.status === "ABERTA"
-                            ? "bg-green-100 text-green-700"
-                            : "bg-red-100 text-red-700"
-                        }
-                      >
-                        {caixa.status === "ABERTA" ? "Aberto" : "Fechado"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setSelectedCaixa(caixa);
-                          setDetalhesOpen(true);
-                        }}
-                        className="h-8"
-                      >
-                        <Eye className="w-3 h-3 mr-1" />
-                        Detalhes
-                      </Button>
+              </TableHeader>
+              <TableBody>
+                {filteredCaixas.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={8}
+                      className="text-center py-8 text-gray-500 text-sm"
+                    >
+                      Nenhum caixa encontrado
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+                ) : (
+                  filteredCaixas.map((caixa) => (
+                    <TableRow key={caixa.id} className="hover:bg-gray-50">
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <User className="w-4 h-4 text-gray-400" />
+                          <span className="font-medium text-sm truncate max-w-[100px] sm:max-w-none">
+                            {caixa.operador}
+                          </span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-sm hidden md:table-cell">
+                        {formatDate(caixa.data_abertura)}
+                      </TableCell>
+                      <TableCell className="text-sm hidden lg:table-cell">
+                        {caixa.data_fechadura
+                          ? formatDate(caixa.data_fechadura)
+                          : "—"}
+                      </TableCell>
+                      <TableCell className="text-sm text-right font-medium hidden sm:table-cell">
+                        {formatCurrency(caixa.valorInicial)}
+                      </TableCell>
+                      <TableCell className="text-sm text-right font-medium text-green-600">
+                        {formatCurrency(caixa.totalVendas)}
+                      </TableCell>
+                      <TableCell className="text-sm text-right font-semibold text-teal-600 hidden md:table-cell">
+                        {formatCurrency(caixa.valorFinal ?? caixa.valorInicial)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          className={`text-xs ${
+                            caixa.status === "ABERTA"
+                              ? "bg-green-100 text-green-700"
+                              : "bg-red-100 text-red-700"
+                          }`}
+                        >
+                          {caixa.status === "ABERTA" ? "Aberto" : "Fechado"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedCaixa(caixa);
+                            setDetalhesOpen(true);
+                          }}
+                          className="h-8 w-8 p-0"
+                          title="Detalhes"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 
       <Dialog open={detalhesOpen} onOpenChange={setDetalhesOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl">
-              <FileText className="w-5 h-5 text-violet-600" />
+            <DialogTitle className="flex items-center gap-2 text-base sm:text-xl">
+              <FileText className="w-5 h-5 text-teal-600" />
               Detalhes do Caixa
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-xs sm:text-sm">
               Resumo completo do turno de {selectedCaixa?.operador}
             </DialogDescription>
           </DialogHeader>
           {selectedCaixa && (
             <div className="space-y-4 py-4">
-              <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+              <div className="bg-gray-50 rounded-lg p-3 sm:p-4 space-y-3">
                 <div className="flex justify-between text-sm">
                   <span className="text-gray-500">Operador</span>
                   <span className="font-medium">{selectedCaixa.operador}</span>
@@ -797,7 +824,7 @@ const CaixaAdmin = () => {
                 <div className="border-t pt-2">
                   <div className="flex justify-between font-semibold text-base">
                     <span>Saldo Final</span>
-                    <span className="text-violet-700">
+                    <span className="text-teal-700">
                       {formatCurrency(
                         selectedCaixa.valorFinal ?? selectedCaixa.valorInicial,
                       )}
@@ -808,7 +835,11 @@ const CaixaAdmin = () => {
             </div>
           )}
           <div className="flex justify-end">
-            <Button variant="outline" onClick={() => setDetalhesOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setDetalhesOpen(false)}
+              className="w-full sm:w-auto"
+            >
               Fechar
             </Button>
           </div>
@@ -817,7 +848,6 @@ const CaixaAdmin = () => {
     </div>
   );
 };
-
 
 export const Caixa = () => {
   const { user } = useAuthStore();
@@ -832,9 +862,9 @@ export const Caixa = () => {
 
   if (!isAdmin && !isOperator) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-200px)]">
+      <div className="flex items-center justify-center h-[calc(100vh-200px)] p-4">
         <Card className="max-w-md w-full">
-          <CardContent className="p-8 text-center">
+          <CardContent className="p-6 sm:p-8 text-center">
             <div className="inline-flex p-4 bg-red-100 rounded-full mb-4">
               <Lock className="w-12 h-12 text-red-600" />
             </div>
@@ -854,12 +884,12 @@ export const Caixa = () => {
   }
 
   return (
-    <div className="space-y-6 p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div className="space-y-4 sm:space-y-6 p-3 sm:p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
       <div>
-        <h1 className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
+        <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
           {isAdmin ? "Gestão de Caixas" : "Meu Caixa"}
         </h1>
-        <p className="text-sm text-gray-600 mt-1">
+        <p className="text-xs sm:text-sm text-gray-600 mt-1">
           {isAdmin
             ? "Visualize e gerencie todos os caixas do sistema"
             : "Controle de abertura e fechamento do seu caixa"}

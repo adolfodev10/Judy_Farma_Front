@@ -341,7 +341,7 @@ const VisualizarFaturaDivida = ({
         <div className="sticky top-0 z-10 bg-white border-b px-6 py-4 flex justify-between items-center shadow-sm">
           <DialogHeader className="p-0">
             <DialogTitle className="flex items-center gap-2 text-xl">
-              <FileText className="w-5 h-5 text-violet-600" />
+              <FileText className="w-5 h-5 text-teal-600" />
               Fatura Dívida - {faturaData.numero}
             </DialogTitle>
             <DialogDescription>Documento fiscal de dívida</DialogDescription>
@@ -351,7 +351,7 @@ const VisualizarFaturaDivida = ({
               {isGeneratingPDF ? <LoaderCircle className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
               PDF
             </Button>
-            <Button onClick={handlePrint} disabled={isPrinting} className="bg-violet-600 hover:bg-violet-700">
+            <Button onClick={handlePrint} disabled={isPrinting} className="bg-teal-600 hover:bg-teal-700">
               {isPrinting ? <LoaderCircle className="w-4 h-4 mr-2 animate-spin" /> : <Printer className="w-4 h-4 mr-2" />}
               Imprimir
             </Button>
@@ -412,7 +412,7 @@ const VisualizarFaturaDivida = ({
               <div className="flex justify-between text-xs mt-1"><span>Valor de impostos</span><span>{formatCurrency(faturaData.totais.impostos)}</span></div>
               <div className="flex justify-between font-bold text-sm mt-2 pt-2 border-t border-black">
                 <span>Valor total a pagar</span>
-                <span className="text-violet-700">{formatCurrency(faturaData.totais.totalPagar)}</span>
+                <span className="text-teal-700">{formatCurrency(faturaData.totais.totalPagar)}</span>
               </div>
             </div>
           </div>
@@ -949,7 +949,7 @@ export const Clientes = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LoaderCircle className="h-8 w-8 animate-spin text-violet-600" />
+        <LoaderCircle className="h-8 w-8 animate-spin text-teal-600" />
       </div>
     );
   }
@@ -958,7 +958,7 @@ export const Clientes = () => {
     <div className="space-y-6 p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
       <div className="flex flex-col sm:flex-col items-center sm:justify-between gap-4">
         <div className="w-full">
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
             Clientes
           </h1>
           <p className="text-sm text-gray-600 mt-1">
@@ -976,7 +976,7 @@ export const Clientes = () => {
               variant={viewMode === "card" ? "default" : "ghost"}
               size="sm"
               onClick={() => setViewMode("card")}
-              className={`h-8 px-3 ${viewMode === "card" ? "bg-violet-600 text-white hover:bg-violet-700" : "hover:bg-gray-100 text-gray-600"}`}
+              className={`h-8 px-3 ${viewMode === "card" ? "bg-teal-600 text-white hover:bg-teal-700" : "hover:bg-gray-100 text-gray-600"}`}
             >
               <Grid className="w-4 h-4 mr-1" />Grelha
             </Button>
@@ -984,7 +984,7 @@ export const Clientes = () => {
               variant={viewMode === "table" ? "default" : "ghost"}
               size="sm"
               onClick={() => setViewMode("table")}
-              className={`h-8 px-3 ${viewMode === "table" ? "bg-violet-600 text-white hover:bg-violet-700" : "hover:bg-gray-100 text-gray-600"}`}
+              className={`h-8 px-3 ${viewMode === "table" ? "bg-teal-600 text-white hover:bg-teal-700" : "hover:bg-gray-100 text-gray-600"}`}
             >
               <List className="w-4 h-4 mr-1" />Tabela
             </Button>
@@ -1002,7 +1002,7 @@ export const Clientes = () => {
           {canCreate && (
             <Button
               onClick={() => setIsModalOpen(true)}
-              className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-lg shadow-violet-200"
+              className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white shadow-lg shadow-teal-200"
             >
               <UserPlus className="w-4 h-4 mr-2" />Novo Cliente
             </Button>
@@ -1018,11 +1018,11 @@ export const Clientes = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-violet-50">
+        <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-teal-50">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
-              <div><p className="text-xs text-gray-600">Total de Clientes</p><p className="text-2xl font-bold text-violet-700">{localClients?.length || 0}</p></div>
-              <div className="p-2 bg-violet-100 rounded-lg"><Users className="w-5 h-5 text-violet-600" /></div>
+              <div><p className="text-xs text-gray-600">Total de Clientes</p><p className="text-2xl font-bold text-teal-700">{localClients?.length || 0}</p></div>
+              <div className="p-2 bg-teal-100 rounded-lg"><Users className="w-5 h-5 text-teal-600" /></div>
             </div>
           </CardContent>
         </Card>
@@ -1046,7 +1046,7 @@ export const Clientes = () => {
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-        <Input placeholder="Pesquisar clientes por nome ou telefone..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 border-0 shadow-sm bg-white focus-visible:ring-violet-500" />
+        <Input placeholder="Pesquisar clientes por nome ou telefone..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 border-0 shadow-sm bg-white focus-visible:ring-teal-500" />
       </div>
 
       {viewMode === "card" && (
@@ -1064,7 +1064,7 @@ export const Clientes = () => {
                 const totalDividasClient = localDividas?.filter((d: Divida) => d.client_id === client.id_client && d.approval === "NAO_PAGAS").length || 0;
                 return (
                   <Card key={client.id_client} className="group relative overflow-hidden border-0 shadow-md hover:shadow-xl transition-all duration-300 bg-white rounded-2xl">
-                    <div className={`h-28 bg-gradient-to-br ${temDivida ? "from-red-500 to-red-600" : "from-violet-600 to-purple-600"} relative overflow-hidden`}>
+                    <div className={`h-28 bg-gradient-to-br ${temDivida ? "from-red-500 to-red-600" : "from-teal-600 to-cyan-600"} relative overflow-hidden`}>
                       <div className="absolute -top-8 -right-8 w-24 h-24 bg-white/10 rounded-full" />
                       <div className="absolute -bottom-6 -left-6 w-20 h-20 bg-white/10 rounded-full" />
                       <div className="absolute top-4 right-4 w-8 h-8 bg-white/10 rounded-full" />
@@ -1075,7 +1075,7 @@ export const Clientes = () => {
                       )}
                     </div>
                     <div className="absolute top-16 left-1/2 transform -translate-x-1/2">
-                      <div className={`w-16 h-16 rounded-2xl border-4 border-white shadow-lg flex items-center justify-center text-xl font-bold text-white ${temDivida ? "bg-red-500" : "bg-violet-600"}`}>
+                      <div className={`w-16 h-16 rounded-2xl border-4 border-white shadow-lg flex items-center justify-center text-xl font-bold text-white ${temDivida ? "bg-red-500" : "bg-teal-600"}`}>
                         {getInitials(client.name)}
                       </div>
                     </div>
@@ -1146,7 +1146,7 @@ export const Clientes = () => {
                     <TableRow key={client.id_client} className="hover:bg-gray-50 transition-colors group">
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <div className={`h-8 w-8 rounded-full flex items-center justify-center text-white text-xs font-medium ${localDividas?.some((d: Divida) => d.client_id === client.id_client && d.approval === "NAO_PAGAS") ? "bg-red-500" : "bg-gradient-to-br from-violet-500 to-purple-500"}`}>
+                          <div className={`h-8 w-8 rounded-full flex items-center justify-center text-white text-xs font-medium ${localDividas?.some((d: Divida) => d.client_id === client.id_client && d.approval === "NAO_PAGAS") ? "bg-red-500" : "bg-gradient-to-br from-teal-500 to-cyan-500"}`}>
                             {getInitials(client.name)}
                           </div>
                           <p className="font-medium text-sm">{client.name}</p>
@@ -1292,7 +1292,7 @@ export const Clientes = () => {
                         <Button
                           onClick={addToCart}
                           disabled={!selectedProduct || productQuantity < 1}
-                          className="bg-violet-600 hover:bg-violet-700 w-full sm:w-auto"
+                          className="bg-teal-600 hover:bg-teal-700 w-full sm:w-auto"
                         >
                           <Plus className="w-4 h-4 mr-2" />
                           Adicionar
@@ -1304,7 +1304,7 @@ export const Clientes = () => {
                   <div className="border rounded-lg p-4">
                     <div className="flex items-center justify-between mb-3">
                       <h4 className="font-medium flex items-center gap-2">
-                        <ShoppingBag className="w-4 h-4 text-violet-600" />
+                        <ShoppingBag className="w-4 h-4 text-teal-600" />
                         Carrinho
                         <Badge variant="outline">{cartItems.length} itens</Badge>
                       </h4>
@@ -1363,7 +1363,7 @@ export const Clientes = () => {
                                     <PlusCircle className="w-3 h-3" />
                                   </Button>
                                 </div>
-                                <span className="font-semibold text-violet-600 text-sm">
+                                <span className="font-semibold text-teal-600 text-sm">
                                   {formatCurrency(parseFloat(item.product.price) * item.quantity * 1.14)}
                                 </span>
                               </div>
@@ -1424,7 +1424,7 @@ export const Clientes = () => {
       {isModalOpen && canCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <Card className="w-full max-w-md">
-            <CardHeader className="bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-t-xl">
+            <CardHeader className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-t-xl">
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
                   <UserPlus className="w-5 h-5" />
@@ -1436,8 +1436,8 @@ export const Clientes = () => {
             <CardContent className="p-6">
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-700 flex items-center gap-2"><User className="w-4 h-4 text-violet-600" />Nome</label>
-                  <Input {...register("name", { required: "Nome é obrigatório" })} placeholder="Digite o nome do cliente" className="focus-visible:ring-violet-500" />
+                  <label className="text-sm font-medium text-gray-700 flex items-center gap-2"><User className="w-4 h-4 text-teal-600" />Nome</label>
+                  <Input {...register("name", { required: "Nome é obrigatório" })} placeholder="Digite o nome do cliente" className="focus-visible:ring-teal-500" />
                   {errors.name && <p className="text-xs text-red-500">{errors.name.message}</p>}
                 </div>
 
@@ -1445,17 +1445,17 @@ export const Clientes = () => {
                   <label className="text-sm font-medium text-gray-700 flex items-center gap-2">
                     NIF (Opcional)
                   </label>
-                  <Input {...register("nif")} placeholder="Digite o NIF" className="focus-visible:ring-violet-500" />
+                  <Input {...register("nif")} placeholder="Digite o NIF" className="focus-visible:ring-teal-500" />
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-700 flex items-center gap-2"><Phone className="w-4 h-4 text-violet-600" />Telefone (Opcional)</label>
-                  <Input {...register("telefone")} placeholder="Digite o telefone" className="focus-visible:ring-violet-500" />
+                  <label className="text-sm font-medium text-gray-700 flex items-center gap-2"><Phone className="w-4 h-4 text-teal-600" />Telefone (Opcional)</label>
+                  <Input {...register("telefone")} placeholder="Digite o telefone" className="focus-visible:ring-teal-500" />
                 </div>
 
                 <div className="flex justify-end gap-2 pt-4">
                   <Button type="button" variant="outline" onClick={() => setIsModalOpen(false)}>Cancelar</Button>
-                  <Button type="submit" className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700" disabled={createMutation.isPending}>
+                  <Button type="submit" className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700" disabled={createMutation.isPending}>
                     {createMutation.isPending ? "Cadastrando..." : "Cadastrar"}
                   </Button>
                 </div>
@@ -1468,7 +1468,7 @@ export const Clientes = () => {
       {isModalDividaOpen && selectedClient && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <Card className="w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-            <CardHeader className="bg-gradient-to-r from-violet-600 to-purple-600 text-white sticky top-0 z-10 rounded-t-xl">
+            <CardHeader className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white sticky top-0 z-10 rounded-t-xl">
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2"><Receipt className="w-5 h-5" />Dívidas de {selectedClient.name}</CardTitle>
                 <Button variant="ghost" size="sm" onClick={() => setIsModalDividaOpen(false)} className="text-white hover:bg-white/20"><X className="w-4 h-4" /></Button>
@@ -1476,7 +1476,7 @@ export const Clientes = () => {
             </CardHeader>
             <CardContent className="p-6">
               <div className="mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2"><User className="w-4 h-4 text-violet-600" />Informações do Cliente</h3>
+                <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2"><User className="w-4 h-4 text-teal-600" />Informações do Cliente</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div><p className="text-xs text-gray-500">Nome</p><p className="text-sm font-medium">{selectedClient.name}</p></div>
                   <div><p className="text-xs text-gray-500">NIF</p><p className="text-sm">{selectedClient.nif || "Não informado"}</p></div>
@@ -1485,7 +1485,7 @@ export const Clientes = () => {
                 </div>
               </div>
               {isLoadingDividas ? (
-                <div className="flex items-center justify-center py-8"><LoaderCircle className="h-8 w-8 animate-spin text-violet-600" /></div>
+                <div className="flex items-center justify-center py-8"><LoaderCircle className="h-8 w-8 animate-spin text-teal-600" /></div>
               ) : clientDividas.length === 0 ? (
                 <div className="text-center py-8"><div className="inline-flex p-4 bg-gray-100 rounded-full mb-4"><Receipt className="w-12 h-12 text-gray-400" /></div><h3 className="text-lg font-semibold text-gray-900 mb-2">Nenhuma dívida encontrada</h3><p className="text-sm text-gray-500">Este cliente não possui dívidas registradas</p></div>
               ) : (
@@ -1494,7 +1494,7 @@ export const Clientes = () => {
                     <div className="bg-red-50 rounded-lg p-3 border border-red-200"><p className="text-xs text-red-600">Total em Débito</p><p className="text-lg font-bold text-red-700">{new Intl.NumberFormat("pt-AO", { style: "currency", currency: "AOA" }).format(clientDividas.filter((inv) => inv.approval !== "PAGAS").reduce((sum, inv) => sum + (Number(inv.price) || 0), 0))}</p></div>
                     <div className="bg-green-50 rounded-lg p-3 border border-green-200"><p className="text-xs text-green-600">Total Pago</p><p className="text-lg font-bold text-green-700">{new Intl.NumberFormat("pt-AO", { style: "currency", currency: "AOA" }).format(clientDividas.filter((inv) => inv.approval === "PAGAS").reduce((sum, inv) => sum + (Number(inv.price) || 0), 0))}</p></div>
                     <div className="bg-blue-50 rounded-lg p-3 border border-blue-200"><p className="text-xs text-blue-600">Total Geral</p><p className="text-lg font-bold text-blue-700">{new Intl.NumberFormat("pt-AO", { style: "currency", currency: "AOA" }).format(clientDividas.reduce((sum, inv) => sum + (Number(inv.price) || 0), 0))}</p></div>
-                    <div className="bg-purple-50 rounded-lg p-3 border border-purple-200"><p className="text-xs text-purple-600">Quantidade</p><p className="text-lg font-bold text-purple-700">{clientDividas.length} dívida(s)</p></div>
+                    <div className="bg-cyan-50 rounded-lg p-3 border border-cyan-200"><p className="text-xs text-cyan-600">Quantidade</p><p className="text-lg font-bold text-cyan-700">{clientDividas.length} dívida(s)</p></div>
                   </div>
                   {clientDividas.map((divida: Divida) => (
                     <Card key={divida.id_divida} className={`border-l-4 ${divida.approval === "PAGAS" ? "border-l-green-500" : "border-l-red-500"} border border-gray-200 hover:shadow-md transition-shadow`}>
@@ -1544,7 +1544,7 @@ export const Clientes = () => {
       {selectedDivida && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <Card className="w-full max-w-lg">
-            <CardHeader className="bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-t-xl">
+            <CardHeader className="bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-t-xl">
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2"><FileText className="w-5 h-5" />Detalhes da Dívida</CardTitle>
                 <Button variant="ghost" size="sm" onClick={() => setSelectedDivida(null)} className="text-white hover:bg-white/20"><X className="w-4 h-4" /></Button>
@@ -1554,12 +1554,12 @@ export const Clientes = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div><p className="text-xs text-gray-500">ID</p><p className="text-sm font-mono">{selectedDivida.id_divida}</p></div>
                 <div><p className="text-xs text-gray-500">Status</p>{getStatusBadge(selectedDivida.approval)}</div>
-                <div><p className="text-xs text-gray-500">Valor</p><p className="text-xl font-bold text-violet-600">{new Intl.NumberFormat("pt-AO", { style: "currency", currency: "AOA" }).format(Number(selectedDivida.price) || 0)}</p></div>
+                <div><p className="text-xs text-gray-500">Valor</p><p className="text-xl font-bold text-teal-600">{new Intl.NumberFormat("pt-AO", { style: "currency", currency: "AOA" }).format(Number(selectedDivida.price) || 0)}</p></div>
                 <div><p className="text-xs text-gray-500">Data</p><p className="text-sm">{new Date(selectedDivida.date).toLocaleString("pt-PT")}</p></div>
               </div>
               <div className="flex justify-end gap-2 pt-4">
                 <Button variant="outline" onClick={() => setSelectedDivida(null)}>Fechar</Button>
-                <Button onClick={() => handlePrintDivida(selectedDivida)} className="bg-violet-600 hover:bg-violet-700"><Printer className="w-4 h-4 mr-2" />Imprimir</Button>
+                <Button onClick={() => handlePrintDivida(selectedDivida)} className="bg-teal-600 hover:bg-teal-700"><Printer className="w-4 h-4 mr-2" />Imprimir</Button>
               </div>
             </CardContent>
           </Card>

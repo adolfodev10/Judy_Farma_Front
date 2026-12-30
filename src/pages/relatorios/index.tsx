@@ -1,7 +1,13 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  format, parseISO, subDays, startOfDay, endOfDay, endOfMonth, eachDayOfInterval,
+  format,
+  parseISO,
+  subDays,
+  startOfDay,
+  endOfDay,
+  endOfMonth,
+  eachDayOfInterval,
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
@@ -10,10 +16,30 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Download, Printer, RefreshCw, FileText, TrendingUp, Calendar } from "lucide-react";
+import {
+  Download,
+  Printer,
+  RefreshCw,
+  FileText,
+  TrendingUp,
+  Calendar,
+} from "lucide-react";
 
 import { vendaRoutes } from "@/modules/services/api/vendas";
 import { useAuthStore } from "@/modules/services/store/auth-store";
@@ -36,16 +62,33 @@ interface Venda {
 type PeriodKey = "today" | "week" | "month" | "year" | "custom";
 
 const EMPRESA = {
-  nome: "EKO - COMÉRCIO GERAL (SU), LDA",
+  nome: "SysFarma — Sistema de Gestão Farmacêutica",
   endereco1: "Rua Bairro Tala Hady, Nº A",
   endereco2: "Município do Cazenga — LUANDA, ANGOLA",
   nif: "5003862524",
 };
 
-const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+const MONTHS = [
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
+];
 
 const money = (v: number) =>
-  Number(v || 0).toLocaleString("pt-PT", { style: "currency", currency: "AOA", maximumFractionDigits: 0 });
+  Number(v || 0).toLocaleString("pt-PT", {
+    style: "currency",
+    currency: "AOA",
+    maximumFractionDigits: 0,
+  });
 
 const num = (v: any) => parseFloat(String(v ?? 0)) || 0;
 
@@ -53,12 +96,24 @@ const operador = (v: Venda) =>
   v.user?.name || v.operador_nome || v.operador || "Sistema";
 
 const escapeXml = (s: unknown) =>
-  String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 
-function getRange(period: PeriodKey, mes: string, ano: string, inicio?: Date, fim?: Date) {
+function getRange(
+  period: PeriodKey,
+  mes: string,
+  ano: string,
+  inicio?: Date,
+  fim?: Date,
+) {
   const now = new Date();
   if (period === "today") return { start: startOfDay(now), end: endOfDay(now) };
-  if (period === "week") return { start: startOfDay(subDays(now, 6)), end: endOfDay(now) };
+  if (period === "week")
+    return { start: startOfDay(subDays(now, 6)), end: endOfDay(now) };
   if (period === "month") {
     const [y, m] = mes.split("-").map(Number);
     const s = new Date(y, m - 1, 1);
@@ -75,7 +130,10 @@ function getRange(period: PeriodKey, mes: string, ano: string, inicio?: Date, fi
 function describePeriod(period: PeriodKey, mes: string, ano: string) {
   if (period === "today") return `Hoje — ${format(new Date(), "dd/MM/yyyy")}`;
   if (period === "week") return "Últimos 7 dias";
-  if (period === "month") { const [y, m] = mes.split("-").map(Number); return `${MONTHS[m - 1]} de ${y}`; }
+  if (period === "month") {
+    const [y, m] = mes.split("-").map(Number);
+    return `${MONTHS[m - 1]} de ${y}`;
+  }
   if (period === "year") return `Ano ${ano}`;
   return "Período personalizado";
 }
@@ -83,8 +141,11 @@ function describePeriod(period: PeriodKey, mes: string, ano: string) {
 function buildSaftXml(faturas: any[], start: Date, end: Date): string {
   const total = faturas.reduce((a, f) => a + (f.totais?.totalPagar || 0), 0);
 
-  const invoices = faturas.map((f) => {
-    const lines = (f.itens || []).map((it: any, i: number) => `
+  const invoices = faturas
+    .map((f) => {
+      const lines = (f.itens || [])
+        .map(
+          (it: any, i: number) => `
       <Line>
         <LineNumber>${i + 1}</LineNumber>
         <ProductCode>${escapeXml(it.codigo ?? `P${i + 1}`)}</ProductCode>
@@ -93,9 +154,11 @@ function buildSaftXml(faturas: any[], start: Date, end: Date): string {
         <UnitPrice>${it.precoUnitario}</UnitPrice>
         <CreditAmount>${it.total}</CreditAmount>
         <Tax><TaxType>IVA</TaxType><TaxCountryRegion>AO</TaxCountryRegion><TaxCode>NOR</TaxCode><TaxPercentage>${it.taxaIVA ?? 14}</TaxPercentage></Tax>
-      </Line>`).join("");
+      </Line>`,
+        )
+        .join("");
 
-    return `
+      return `
     <Invoice No="${escapeXml(f.numero)}" Hash="${escapeXml(f.hashFiscal ?? "")}">
       <InvoiceNo>${escapeXml(f.numero)}</InvoiceNo>
       <DocumentStatus><InvoiceStatus>N</InvoiceStatus><InvoiceStatusDate>${new Date(f.dataEmissao).toISOString()}</InvoiceStatusDate></DocumentStatus>
@@ -111,7 +174,8 @@ function buildSaftXml(faturas: any[], start: Date, end: Date): string {
         <GrossTotal>${f.totais?.totalPagar ?? 0}</GrossTotal>
       </DocumentTotals>
     </Invoice>`;
-  }).join("");
+    })
+    .join("");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <AuditFile xmlns="urn:OECD:StandardAuditFile-Tax:AO_1.01_01">
@@ -126,7 +190,7 @@ function buildSaftXml(faturas: any[], start: Date, end: Date): string {
     <EndDate>${format(end, "yyyy-MM-dd")}</EndDate>
     <CurrencyCode>AOA</CurrencyCode>
     <DateCreated>${new Date().toISOString().slice(0, 10)}</DateCreated>
-    <ProductID>EKO</ProductID><ProductVersion>1.0.0</ProductVersion>
+    <ProductID>SysFarma</ProductID><ProductVersion>1.0.0</ProductVersion>
   </Header>
   <MasterFiles>
     <Customer><CustomerID>*</CustomerID><AccountID>Desconhecido</AccountID><CustomerTaxID>999999999</CustomerTaxID><CompanyName>Consumidor Final</CompanyName></Customer>
@@ -156,7 +220,10 @@ export function Relatorios() {
     queryFn: () => vendaRoutes.getAll(),
   });
 
-  const range = useMemo(() => getRange(period, mes, ano, inicio, fim), [period, mes, ano, inicio, fim]);
+  const range = useMemo(
+    () => getRange(period, mes, ano, inicio, fim),
+    [period, mes, ano, inicio, fim],
+  );
 
   const vendasPeriodo = useMemo<Venda[]>(() => {
     return ((vendas as Venda[]) ?? []).filter((v) => {
@@ -185,22 +252,30 @@ export function Relatorios() {
     });
   }, [vendasPeriodo, range]);
 
-  const totais = useMemo(() => ({
-    vendas: rows.reduce((a, r) => a + r.vendas, 0),
-    receita: rows.reduce((a, r) => a + r.receita, 0),
-  }), [rows]);
+  const totais = useMemo(
+    () => ({
+      vendas: rows.reduce((a, r) => a + r.vendas, 0),
+      receita: rows.reduce((a, r) => a + r.receita, 0),
+    }),
+    [rows],
+  );
 
   const faturas = useMemo(() => {
     try {
-      return JSON.parse(localStorage.getItem("invoices") || "[]").filter((f: any) => {
-        const d = new Date(f.dataEmissao);
-        return !isNaN(d.getTime()) && d >= range.start && d <= range.end;
-      });
-    } catch { return []; }
+      return JSON.parse(localStorage.getItem("invoices") || "[]").filter(
+        (f: any) => {
+          const d = new Date(f.dataEmissao);
+          return !isNaN(d.getTime()) && d >= range.start && d <= range.end;
+        },
+      );
+    } catch {
+      return [];
+    }
   }, [range]);
 
   const imprimir = () => {
-    if (vendasPeriodo.length === 0) return toast.error("Sem vendas para imprimir");
+    if (vendasPeriodo.length === 0)
+      return toast.error("Sem vendas para imprimir");
     try {
       const grouped: Record<string, Venda[]> = {};
       for (const v of vendasPeriodo) {
@@ -209,14 +284,23 @@ export function Relatorios() {
       }
       const html = buildVendasHtml({
         grouped,
-        totals: { vendas: totais.vendas, receita: totais.receita, itens: 0, ticketMedio: totais.vendas ? totais.receita / totais.vendas : 0 },
+        totals: {
+          vendas: totais.vendas,
+          receita: totais.receita,
+          itens: 0,
+          ticketMedio: totais.vendas ? totais.receita / totais.vendas : 0,
+        },
         periodLabel: describePeriod(period, mes, ano),
         operator: user?.user?.name || "Sistema",
         getOperadorNome: operador,
       });
       openPrintWindow(html);
     } catch (e: any) {
-      toast.error(e?.message === "POPUP_BLOCKED" ? "Permita pop-ups para imprimir" : "Erro ao gerar relatório");
+      toast.error(
+        e?.message === "POPUP_BLOCKED"
+          ? "Permita pop-ups para imprimir"
+          : "Erro ao gerar relatório",
+      );
     }
   };
 
@@ -229,7 +313,9 @@ export function Relatorios() {
       const a = document.createElement("a");
       a.href = url;
       a.download = `SAFT_${format(range.start, "yyyyMMdd")}_${format(range.end, "yyyyMMdd")}.xml`;
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
       toast.success(`SAF-T exportado (${faturas.length} faturas)`);
     } catch (e) {
@@ -239,15 +325,15 @@ export function Relatorios() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 p-3 sm:p-4 md:p-8">
+      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent flex items-center gap-2">
-              <FileText className="w-7 h-7 text-violet-600" />
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold bg-gradient-to-r from-teal-600 via-cyan-600 to-teal-600 bg-clip-text text-transparent flex items-center gap-2">
+              <FileText className="w-6 h-6 sm:w-7 sm:h-7 text-teal-600" />
               Relatórios
             </h1>
-            <p className="text-sm text-gray-500 mt-1 flex items-center gap-2">
+            <p className="text-xs sm:text-sm text-gray-500 mt-1 flex items-center gap-2">
               <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse" />
               Visualize vendas por período e exporte arquivos fiscais SAF-T
             </p>
@@ -256,76 +342,108 @@ export function Relatorios() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => { refetch(); toast.success("Dados atualizados"); }}
-              className="border-violet-200 hover:bg-violet-50"
+              onClick={() => {
+                refetch();
+                toast.success("Dados atualizados");
+              }}
+              className="border-teal-200 hover:bg-teal-50 text-xs sm:text-sm"
             >
-              <RefreshCw className="w-4 h-4 mr-2" /> Atualizar
+              <RefreshCw className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Atualizar</span>
             </Button>
             <Button
               size="sm"
               onClick={imprimir}
-              className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-lg shadow-violet-200"
+              className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white shadow-lg shadow-teal-200 text-xs sm:text-sm"
             >
-              <Printer className="w-4 h-4 mr-2" /> Imprimir
+              <Printer className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Imprimir</span>
             </Button>
             <Button
               size="sm"
               onClick={exportarSaft}
-              className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-lg shadow-emerald-200"
+              className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-lg shadow-emerald-200 text-xs sm:text-sm"
             >
-              <Download className="w-4 h-4 mr-2" /> Exportar SAF-T
+              <Download className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Exportar SAF-T</span>
             </Button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Card className="border-0 shadow-lg bg-gradient-to-br from-white to-violet-50/50">
-            <CardContent className="p-5 flex items-center justify-between">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          <Card className="border-0 shadow-lg bg-gradient-to-br from-white to-teal-50/50">
+            <CardContent className="p-4 sm:p-5 flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Total de Vendas</p>
-                <p className="text-2xl font-bold text-violet-700 mt-1">{totais.vendas}</p>
+                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                  Total de Vendas
+                </p>
+                <p className="text-xl sm:text-2xl font-bold text-teal-700 mt-1">
+                  {totais.vendas}
+                </p>
               </div>
-              <div className="p-3 bg-violet-100/70 rounded-xl">
-                <TrendingUp className="w-6 h-6 text-violet-600" />
+              <div className="p-2 sm:p-3 bg-teal-100/70 rounded-xl">
+                <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-teal-600" />
               </div>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-lg bg-gradient-to-br from-white to-emerald-50/50">
-            <CardContent className="p-5 flex items-center justify-between">
+            <CardContent className="p-4 sm:p-5 flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Receita Total</p>
-                <p className="text-2xl font-bold text-emerald-700 mt-1">{money(totais.receita)}</p>
+                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                  Receita Total
+                </p>
+                <p className="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">
+                  {money(totais.receita)}
+                </p>
               </div>
-              <div className="p-3 bg-emerald-100/70 rounded-xl">
-                <FileText className="w-6 h-6 text-emerald-600" />
+              <div className="p-2 sm:p-3 bg-emerald-100/70 rounded-xl">
+                <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600" />
               </div>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-lg bg-gradient-to-br from-white to-blue-50/50">
-            <CardContent className="p-5 flex items-center justify-between">
+            <CardContent className="p-4 sm:p-5 flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">Período</p>
-                <p className="text-sm font-bold text-blue-700 mt-1">{describePeriod(period, mes, ano)}</p>
+                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                  Período
+                </p>
+                <p className="text-xs sm:text-sm font-bold text-blue-700 mt-1">
+                  {describePeriod(period, mes, ano)}
+                </p>
               </div>
-              <div className="p-3 bg-blue-100/70 rounded-xl">
-                <Calendar className="w-6 h-6 text-blue-600" />
+              <div className="p-2 sm:p-3 bg-blue-100/70 rounded-xl">
+                <Calendar className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
               </div>
             </CardContent>
           </Card>
         </div>
 
         <Card className="border-0 shadow-lg">
-          <CardContent className="p-4 md:p-6">
+          <CardContent className="p-3 sm:p-4 md:p-6">
             <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-              <Tabs value={period} onValueChange={(v) => setPeriod(v as PeriodKey)} className="w-full lg:w-auto">
+              <Tabs
+                value={period}
+                onValueChange={(v) => setPeriod(v as PeriodKey)}
+                className="w-full lg:w-auto"
+              >
                 <TabsList className="grid grid-cols-5 w-full lg:w-auto bg-gray-100/80 p-1 rounded-xl">
-                  {(["today", "week", "month", "year", "custom"] as const).map((p) => (
+                  {(
+                    ["today", "week", "month", "year", "custom"] as const
+                  ).map((p) => (
                     <TabsTrigger
                       key={p}
                       value={p}
-                      className="text-xs rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-violet-700"
+                      className="text-[10px] sm:text-xs rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-teal-700"
                     >
-                      {{ today: "Hoje", week: "Semana", month: "Mês", year: "Ano", custom: "Personalizado" }[p]}
+                      {
+                        {
+                          today: "Hoje",
+                          week: "Semana",
+                          month: "Mês",
+                          year: "Ano",
+                          custom: "Personalizado",
+                        }[p]
+                      }
                     </TabsTrigger>
                   ))}
                 </TabsList>
@@ -334,12 +452,15 @@ export function Relatorios() {
               <div className="flex flex-1 flex-wrap items-center gap-2">
                 {period === "month" && (
                   <Select value={mes} onValueChange={setMes}>
-                    <SelectTrigger className="w-full lg:w-44 h-9 border-0 bg-gray-100/80 rounded-lg">
+                    <SelectTrigger className="w-full sm:w-44 h-9 border-0 bg-gray-100/80 rounded-lg">
                       <SelectValue placeholder="Mês" />
                     </SelectTrigger>
                     <SelectContent>
                       {MONTHS.map((m, i) => (
-                        <SelectItem key={m} value={`${new Date().getFullYear()}-${String(i + 1).padStart(2, "0")}`}>
+                        <SelectItem
+                          key={m}
+                          value={`${new Date().getFullYear()}-${String(i + 1).padStart(2, "0")}`}
+                        >
                           {m} {new Date().getFullYear()}
                         </SelectItem>
                       ))}
@@ -348,23 +469,36 @@ export function Relatorios() {
                 )}
                 {period === "year" && (
                   <Select value={ano} onValueChange={setAno}>
-                    <SelectTrigger className="w-full lg:w-32 h-9 border-0 bg-gray-100/80 rounded-lg">
+                    <SelectTrigger className="w-full sm:w-32 h-9 border-0 bg-gray-100/80 rounded-lg">
                       <SelectValue placeholder="Ano" />
                     </SelectTrigger>
                     <SelectContent>
-                      {Array.from({ length: 5 }, (_, i) => (new Date().getFullYear() - i).toString()).map((y) => (
-                        <SelectItem key={y} value={y}>{y}</SelectItem>
+                      {Array.from(
+                        { length: 5 },
+                        (_, i) => (new Date().getFullYear() - i).toString(),
+                      ).map((y) => (
+                        <SelectItem key={y} value={y}>
+                          {y}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 )}
                 {period === "custom" && (
-                  <>
-                    <DatePicker date={inicio} setDate={setInicio} placeholder="Data inicial" />
-                    <DatePicker date={fim} setDate={setFim} placeholder="Data final" />
-                  </>
+                  <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <DatePicker
+                      date={inicio}
+                      setDate={setInicio}
+                      placeholder="Data inicial"
+                    />
+                    <DatePicker
+                      date={fim}
+                      setDate={setFim}
+                      placeholder="Data final"
+                    />
+                  </div>
                 )}
-                <Badge className="ml-auto bg-violet-100 text-violet-700 border-0 px-4 py-2 text-sm">
+                <Badge className="ml-auto bg-teal-100 text-teal-700 border-0 px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm">
                   {totais.vendas} vendas • {money(totais.receita)}
                 </Badge>
               </div>
@@ -375,40 +509,79 @@ export function Relatorios() {
         <Card className="border-0 shadow-lg overflow-hidden">
           <div className="overflow-x-auto">
             <Table>
-              <TableHeader className="bg-gradient-to-r from-violet-50 to-purple-50">
+              <TableHeader className="bg-gradient-to-r from-teal-50 to-cyan-50">
                 <TableRow>
-                  <TableHead className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Dia</TableHead>
-                  <TableHead className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Data</TableHead>
-                  <TableHead className="text-xs font-semibold text-gray-600 uppercase tracking-wide text-center">Vendas</TableHead>
-                  <TableHead className="text-xs font-semibold text-gray-600 uppercase tracking-wide text-right">Receita</TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                    Dia
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                    Data
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600 uppercase tracking-wide text-center">
+                    Vendas
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600 uppercase tracking-wide text-right">
+                    Receita
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-12 text-gray-400">
+                    <TableCell
+                      colSpan={4}
+                      className="text-center py-12 text-gray-400"
+                    >
                       <div className="flex flex-col items-center gap-2">
                         <FileText className="w-8 h-8 text-gray-300" />
-                        <p className="font-medium">Sem vendas neste período</p>
+                        <p className="font-medium text-sm">
+                          Sem vendas neste período
+                        </p>
                       </div>
                     </TableCell>
                   </TableRow>
-                ) : rows.map((r) => (
-                  <TableRow key={r.dia} className="hover:bg-violet-50/40 transition-colors">
-                    <TableCell className="capitalize font-medium text-sm">{r.semana}</TableCell>
-                    <TableCell className="text-sm text-gray-500">{r.dia}</TableCell>
-                    <TableCell className="text-center">
-                      <Badge className={r.vendas > 0 ? "bg-emerald-100 text-emerald-700 border-0" : "bg-gray-100 text-gray-400 border-0"}>
-                        {r.vendas}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right font-medium text-sm">{money(r.receita)}</TableCell>
-                  </TableRow>
-                ))}
-                <TableRow className="bg-gradient-to-r from-violet-50 to-purple-50 font-bold border-t-2 border-violet-100">
-                  <TableCell colSpan={2} className="text-right text-sm uppercase tracking-wide">Total</TableCell>
-                  <TableCell className="text-center text-violet-700">{totais.vendas}</TableCell>
-                  <TableCell className="text-right text-violet-700">{money(totais.receita)}</TableCell>
+                ) : (
+                  rows.map((r) => (
+                    <TableRow
+                      key={r.dia}
+                      className="hover:bg-teal-50/40 transition-colors"
+                    >
+                      <TableCell className="capitalize font-medium text-sm">
+                        {r.semana}
+                      </TableCell>
+                      <TableCell className="text-sm text-gray-500">
+                        {r.dia}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Badge
+                          className={
+                            r.vendas > 0
+                              ? "bg-emerald-100 text-emerald-700 border-0"
+                              : "bg-gray-100 text-gray-400 border-0"
+                          }
+                        >
+                          {r.vendas}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right font-medium text-sm">
+                        {money(r.receita)}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+                <TableRow className="bg-gradient-to-r from-teal-50 to-cyan-50 font-bold border-t-2 border-teal-100">
+                  <TableCell
+                    colSpan={2}
+                    className="text-right text-sm uppercase tracking-wide"
+                  >
+                    Total
+                  </TableCell>
+                  <TableCell className="text-center text-teal-700">
+                    {totais.vendas}
+                  </TableCell>
+                  <TableCell className="text-right text-teal-700">
+                    {money(totais.receita)}
+                  </TableCell>
                 </TableRow>
               </TableBody>
             </Table>

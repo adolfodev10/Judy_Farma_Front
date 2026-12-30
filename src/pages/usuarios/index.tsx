@@ -148,7 +148,7 @@ export const Usuarios = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LoaderCircle className="h-8 w-8 animate-spin text-violet-600" />
+        <LoaderCircle className="h-8 w-8 animate-spin text-teal-600" />
       </div>
     );
   }
@@ -393,7 +393,7 @@ export const Usuarios = () => {
   const getRoleBadge = (role: string) => {
     if (role === "ADMINISTRADOR") {
       return (
-        <Badge className="bg-violet-100 text-violet-700 hover:bg-violet-100 border-0">
+        <Badge className="bg-teal-100 text-teal-700 hover:bg-teal-100 border-0">
           <Shield className="w-3 h-3 mr-1" />
           Admin
         </Badge>
@@ -426,13 +426,13 @@ export const Usuarios = () => {
   };
 
   const getRoleColor = (role: string) => {
-    if (role === "ADMINISTRADOR") return "from-violet-600 to-purple-600";
+    if (role === "ADMINISTRADOR") return "from-teal-600 to-cyan-600";
     if (role === "GERENTE") return "from-amber-500 to-orange-500";
     return "from-blue-500 to-cyan-500";
   };
 
   const getRoleBgColor = (role: string) => {
-    if (role === "ADMINISTRADOR") return "bg-violet-600";
+    if (role === "ADMINISTRADOR") return "bg-teal-600";
     if (role === "GERENTE") return "bg-amber-500";
     return "bg-blue-500";
   };
@@ -442,7 +442,7 @@ export const Usuarios = () => {
       {/* ---------- header ---------- */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
             Usuários
           </h1>
           <p className="text-sm text-gray-600 mt-1">
@@ -457,7 +457,7 @@ export const Usuarios = () => {
               onClick={() => setViewMode("card")}
               className={`h-8 px-3 ${
                 viewMode === "card"
-                  ? "bg-violet-600 text-white hover:bg-violet-700"
+                  ? "bg-teal-600 text-white hover:bg-teal-700"
                   : "hover:bg-gray-100 text-gray-600"
               }`}
             >
@@ -470,7 +470,7 @@ export const Usuarios = () => {
               onClick={() => setViewMode("table")}
               className={`h-8 px-3 ${
                 viewMode === "table"
-                  ? "bg-violet-600 text-white hover:bg-violet-700"
+                  ? "bg-teal-600 text-white hover:bg-teal-700"
                   : "hover:bg-gray-100 text-gray-600"
               }`}
             >
@@ -482,7 +482,7 @@ export const Usuarios = () => {
           {isAdmin && (
             <Button
               onClick={handleAddUser}
-              className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-lg shadow-violet-200"
+              className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white shadow-lg shadow-teal-200"
             >
               <UserPlus className="w-4 h-4 mr-2" />
               Novo Usuário
@@ -499,17 +499,17 @@ export const Usuarios = () => {
 
       {/* ---------- cards de estatística ---------- */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-violet-50">
+        <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-teal-50">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-gray-600">Total de Usuários</p>
-                <p className="text-2xl font-bold text-violet-700">
+                <p className="text-2xl font-bold text-teal-700">
                   {users?.length || 0}
                 </p>
               </div>
-              <div className="p-2 bg-violet-100 rounded-lg">
-                <UserCog className="w-5 h-5 text-violet-600" />
+              <div className="p-2 bg-teal-100 rounded-lg">
+                <UserCog className="w-5 h-5 text-teal-600" />
               </div>
             </div>
           </CardContent>
@@ -557,7 +557,7 @@ export const Usuarios = () => {
           placeholder="Pesquisar por nome, email ou telefone..."
           value={search}
           onChange={handleSearchChange}
-          className="pl-10 border-0 shadow-sm bg-white focus-visible:ring-violet-500"
+          className="pl-10 border-0 shadow-sm bg-white focus-visible:ring-teal-500"
         />
       </div>
 
@@ -622,7 +622,7 @@ export const Usuarios = () => {
                         <h3 className="font-semibold text-gray-900 text-sm truncate">
                           {user.name}
                           {self && (
-                            <span className="ml-1 text-[10px] text-violet-600 font-normal">
+                            <span className="ml-1 text-[10px] text-teal-600 font-normal">
                               (Você)
                             </span>
                           )}
@@ -676,11 +676,11 @@ export const Usuarios = () => {
                                 })
                               }
                               disabled={isResending === userId}
-                              className="h-7 w-7 bg-transparent hover:bg-violet-100 shadow-none p-0"
+                              className="h-7 w-7 bg-transparent hover:bg-teal-100 shadow-none p-0"
                               title="Reenviar convite"
                             >
                               <RefreshCw
-                                className={`w-3.5 h-3.5 text-violet-600 ${
+                                className={`w-3.5 h-3.5 text-teal-600 ${
                                   isResending === userId ? "animate-spin" : ""
                                 }`}
                               />
@@ -800,7 +800,7 @@ export const Usuarios = () => {
                               <p className="font-medium text-sm">
                                 {user.name}
                                 {self && (
-                                  <span className="ml-1 text-[10px] text-violet-600 font-normal">
+                                  <span className="ml-1 text-[10px] text-teal-600 font-normal">
                                     (Você)
                                   </span>
                                 )}
@@ -844,11 +844,11 @@ export const Usuarios = () => {
                                     })
                                   }
                                   disabled={isResending === userId}
-                                  className="h-8 w-8 bg-transparent hover:bg-violet-100 shadow-none p-0"
+                                  className="h-8 w-8 bg-transparent hover:bg-teal-100 shadow-none p-0"
                                   title="Reenviar convite"
                                 >
                                   <RefreshCw
-                                    className={`w-4 h-4 text-violet-600 ${
+                                    className={`w-4 h-4 text-teal-600 ${
                                       isResending === userId
                                         ? "animate-spin"
                                         : ""
@@ -974,7 +974,7 @@ export const Usuarios = () => {
               <Input
                 value={editedName}
                 onChange={(e) => setEditedName(e.target.value)}
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
             <div className="space-y-2">
@@ -983,7 +983,7 @@ export const Usuarios = () => {
                 type="email"
                 value={editedEmail}
                 onChange={(e) => setEditedEmail(e.target.value)}
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
             <div className="space-y-2">
@@ -991,7 +991,7 @@ export const Usuarios = () => {
               <Input
                 value={editedTelefone}
                 onChange={(e) => setEditedTelefone(e.target.value)}
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
             <div className="space-y-2">
@@ -1000,7 +1000,7 @@ export const Usuarios = () => {
                 type="date"
                 value={editedBorn}
                 onChange={(e) => setEditedBorn(e.target.value)}
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
             <div className="space-y-2">
@@ -1012,7 +1012,7 @@ export const Usuarios = () => {
                   !!userToEdit && isSelf(getUserId(userToEdit))
                 }
               >
-                <SelectTrigger className="focus:ring-violet-500">
+                <SelectTrigger className="focus:ring-teal-500">
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1035,7 +1035,7 @@ export const Usuarios = () => {
                 value={editedStatus}
                 onValueChange={(v) => setEditedStatus(v as UserStatus)}
               >
-                <SelectTrigger className="focus:ring-violet-500">
+                <SelectTrigger className="focus:ring-teal-500">
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1052,7 +1052,7 @@ export const Usuarios = () => {
             </AlertDialogCancel>
             <Button
               onClick={handleSaveEdit}
-              className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700"
+              className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700"
             >
               Salvar Alterações
             </Button>
@@ -1065,7 +1065,7 @@ export const Usuarios = () => {
         <AlertDialogContent className="max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-xl flex items-center gap-2">
-              <UserPlus className="w-5 h-5 text-violet-600" />
+              <UserPlus className="w-5 h-5 text-teal-600" />
               Adicionar Usuário
             </AlertDialogTitle>
             <AlertDialogDescription>
@@ -1081,7 +1081,7 @@ export const Usuarios = () => {
                 onChange={(e) =>
                   setNewUser({ ...newUser, name: e.target.value })
                 }
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
                 placeholder="Adolfo Monteiro"
               />
             </div>
@@ -1093,7 +1093,7 @@ export const Usuarios = () => {
                 onChange={(e) =>
                   setNewUser({ ...newUser, email: e.target.value })
                 }
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
                 placeholder="adolfo@email.com"
               />
             </div>
@@ -1104,7 +1104,7 @@ export const Usuarios = () => {
                 onChange={(e) =>
                   setNewUser({ ...newUser, telefone: e.target.value })
                 }
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
                 placeholder="912345678"
               />
               <p className="text-xs text-gray-500">Opcional</p>
@@ -1117,7 +1117,7 @@ export const Usuarios = () => {
                 onChange={(e) =>
                   setNewUser({ ...newUser, born: e.target.value })
                 }
-                className="focus-visible:ring-violet-500"
+                className="focus-visible:ring-teal-500"
               />
             </div>
             <div className="space-y-2 col-span-2">
@@ -1128,7 +1128,7 @@ export const Usuarios = () => {
                   setNewUser({ ...newUser, role: v as UserRole })
                 }
               >
-                <SelectTrigger className="focus:ring-violet-500">
+                <SelectTrigger className="focus:ring-teal-500">
                   <SelectValue placeholder="Selecione a função" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1144,8 +1144,8 @@ export const Usuarios = () => {
               </Select>
             </div>
           </div>
-          <div className="mt-4 p-3 bg-violet-50 rounded-lg border border-violet-100">
-            <div className="flex items-start gap-2 text-sm text-violet-700">
+          <div className="mt-4 p-3 bg-teal-50 rounded-lg border border-teal-100">
+            <div className="flex items-start gap-2 text-sm text-teal-700">
               <Mail className="w-4 h-4 mt-0.5 shrink-0" />
               <span>
                 Uma senha temporária será gerada e enviada para{" "}
@@ -1161,7 +1161,7 @@ export const Usuarios = () => {
             <Button
               onClick={handleSaveNewUser}
               disabled={isCreatingUser}
-              className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700"
+              className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700"
             >
               {isCreatingUser ? (
                 <>

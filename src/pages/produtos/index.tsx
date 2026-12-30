@@ -1,11 +1,7 @@
 import { ModalCreateProductEKO } from "@/components/modal-product";
 import { Pagination } from "@/components/pagination";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
@@ -70,7 +66,7 @@ import {
   RotateCcw,
   Hash,
   ArrowRightLeft,
-  Upload
+  Upload,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -148,10 +144,6 @@ const DetalhesProdutoModal = ({
     });
   };
 
-  const formatDate = (date: string | Date | undefined) => {
-    return formatDateBR(date);
-  };
-
   const getStatusInfo = () => {
     const today = new Date();
     const validateDate = parseDate(produto.date_validate);
@@ -196,10 +188,10 @@ const DetalhesProdutoModal = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px] max-h-[550px] overflow-y-auto">
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl">
-            <Package className="w-5 h-5 text-violet-600" />
+          <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
+            <Package className="w-5 h-5 text-teal-600" />
             Detalhes do Produto
           </DialogTitle>
           <DialogDescription>
@@ -207,8 +199,8 @@ const DetalhesProdutoModal = ({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-5 py-4">
-          <div className={`${status.bg} rounded-lg p-4 flex items-center gap-3`}>
+        <div className="space-y-4 sm:space-y-5 py-4">
+          <div className={`${status.bg} rounded-lg p-3 sm:p-4 flex items-center gap-3`}>
             <div className={`${status.color}`}>{status.icon}</div>
             <div>
               <p className={`text-sm font-semibold ${status.color}`}>
@@ -229,12 +221,12 @@ const DetalhesProdutoModal = ({
 
           <div className="space-y-3">
             <div className="flex items-start gap-3 pb-3 border-b">
-              <div className="p-2 bg-violet-100 rounded-lg">
-                <Tag className="w-4 h-4 text-violet-600" />
+              <div className="p-2 bg-teal-100 rounded-lg">
+                <Tag className="w-4 h-4 text-teal-600" />
               </div>
               <div className="flex-1">
                 <p className="text-xs text-gray-500">Nome do Produto</p>
-                <p className="font-medium text-gray-900">
+                <p className="font-medium text-gray-900 break-words">
                   {produto.name_product}
                 </p>
               </div>
@@ -275,8 +267,8 @@ const DetalhesProdutoModal = ({
             </div>
 
             <div className="flex items-start gap-3 pb-3 border-b">
-              <div className="p-2 bg-purple-100 rounded-lg">
-                <CreditCard className="w-4 h-4 text-purple-600" />
+              <div className="p-2 bg-cyan-100 rounded-lg">
+                <CreditCard className="w-4 h-4 text-cyan-600" />
               </div>
               <div className="flex-1">
                 <p className="text-xs text-gray-500">Valor Total em Estoque</p>
@@ -293,7 +285,7 @@ const DetalhesProdutoModal = ({
               <div className="flex-1">
                 <p className="text-xs text-gray-500">Data de Validade</p>
                 <p className="font-medium text-gray-900">
-                  {formatDate(produto.date_validate)}
+                  {formatDateBR(produto.date_validate)}
                 </p>
                 {daysLeft > 0 && daysLeft <= 30 && (
                   <p className="text-xs text-yellow-600 mt-1">
@@ -315,7 +307,7 @@ const DetalhesProdutoModal = ({
               <div className="flex-1">
                 <p className="text-xs text-gray-500">Data de Cadastro</p>
                 <p className="font-medium text-gray-900">
-                  {formatDate(produto.created_at)}
+                  {formatDateBR(produto.created_at)}
                 </p>
               </div>
             </div>
@@ -337,7 +329,7 @@ const DetalhesProdutoModal = ({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">
             Fechar
           </Button>
         </DialogFooter>
@@ -359,7 +351,7 @@ const VisualizarProdutosModal = ({
 }) => {
   const printRef = useRef<HTMLDivElement>(null);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
-  const [isPrinting, setIsPrinting] = useState(false);
+  const [isPrinting, ] = useState(false);
 
   const formatCurrency = (value: number | string) => {
     const numValue = typeof value === "string" ? parseFloat(value) : value;
@@ -436,43 +428,6 @@ const VisualizarProdutosModal = ({
     }
   };
 
-  const handlePrint = async () => {
-    setIsPrinting(true);
-
-    try {
-      const printContent = generatePrintContent();
-
-      const iframe = document.createElement("iframe");
-      iframe.style.position = "absolute";
-      iframe.style.width = "0px";
-      iframe.style.height = "0px";
-      iframe.style.border = "none";
-      document.body.appendChild(iframe);
-
-      const iframeDoc = iframe.contentWindow?.document;
-      if (iframeDoc) {
-        iframeDoc.open();
-        iframeDoc.write(printContent);
-        iframeDoc.close();
-
-        iframe.contentWindow?.focus();
-        iframe.contentWindow?.print();
-
-        setTimeout(() => {
-          document.body.removeChild(iframe);
-          setIsPrinting(false);
-          if (onPrintComplete) {
-            onPrintComplete();
-          }
-          toast.success("Lista enviada para impressão!");
-        }, 1000);
-      }
-    } catch (error) {
-      toast.error("Erro ao imprimir lista!");
-      setIsPrinting(false);
-    }
-  };
-
   const generatePrintContent = () => {
     const totalValue = produtos.reduce(
       (acc, p) => acc + parseFloat(p.price) * parseInt(p.quantity),
@@ -489,20 +444,20 @@ const VisualizarProdutosModal = ({
       <html>
         <head>
           <meta charset="UTF-8">
-          <title>Lista de Produtos - EKO</title>
+          <title>Lista de Produtos - SysFarma</title>
           <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
             body { font-family: 'Courier New', monospace; font-size: 11px; line-height: 1.4; padding: 20px; background: white; }
             .container { max-width: 280mm; margin: 0 auto; background: white; }
             .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 20px; }
-            .empresa-nome { font-size: 20px; font-weight: bold; margin-bottom: 5px; color: #4f46e5; }
+            .empresa-nome { font-size: 20px; font-weight: bold; margin-bottom: 5px; color: #0d9488; }
             .empresa-info { font-size: 10px; color: #555; margin-top: 5px; }
             .titulo-relatorio { font-size: 18px; font-weight: bold; text-align: center; margin: 20px 0; color: #1f2937; }
             .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; padding: 15px; background: #f8fafc; border-radius: 8px; }
             .info-card { text-align: center; padding: 10px; border-right: 1px solid #e2e8f0; }
             .info-card:last-child { border-right: none; }
             .info-card h4 { font-size: 11px; font-weight: bold; color: #64748b; margin-bottom: 5px; }
-            .info-card p { font-size: 16px; font-weight: bold; color: #4f46e5; }
+            .info-card p { font-size: 16px; font-weight: bold; color: #0d9488; }
             table { width: 100%; border-collapse: collapse; margin: 20px 0; }
             th { background: #f1f5f9; padding: 10px; text-align: left; font-weight: bold; font-size: 10px; border: 1px solid #e2e8f0; }
             td { padding: 8px; text-align: left; border: 1px solid #e2e8f0; font-size: 10px; }
@@ -516,7 +471,7 @@ const VisualizarProdutosModal = ({
         <body>
           <div class="container">
             <div class="header">
-              <div class="empresa-nome">EKO - COMÉRCIO GERAL (SU), LDA</div>
+              <div class="empresa-nome">SysFarma — Sistema de Gestão Farmacêutica</div>
               <div class="empresa-info">NIF: 5003862524 | Tel: +244 923 456 789</div>
               <div class="empresa-info">Rua Bairro Tala Hady, Nº A, Município do Cazenga - LUANDA, ANGOLA</div>
             </div>
@@ -532,14 +487,14 @@ const VisualizarProdutosModal = ({
               </thead>
               <tbody>
                 ${produtos
-        .map((p, index) => {
-          const status = getStatusBadge(
-            parseInt(p.quantity),
-            p.date_validate,
-          );
-          const totalProduto =
-            parseFloat(p.price) * parseInt(p.quantity);
-          return `
+                  .map((p, index) => {
+                    const status = getStatusBadge(
+                      parseInt(p.quantity),
+                      p.date_validate,
+                    );
+                    const totalProduto =
+                      parseFloat(p.price) * parseInt(p.quantity);
+                    return `
                     <tr>
                       <td class="text-center">${index + 1}</td>
                       <td>${p.name_product}</td>
@@ -548,31 +503,33 @@ const VisualizarProdutosModal = ({
                       <td class="text-right">${p.quantity}</td>
                       <td class="text-right">${formatCurrency(totalProduto)}</td>
                       <td class="text-center">${formatDateBR(p.date_validate)}</td>
-                      <td class="text-center"><span class="status-badge" style="background: ${status.bg === "bg-red-50"
-              ? "#fee2e2"
-              : status.bg === "bg-orange-50"
-                ? "#ffedd5"
-                : status.bg === "bg-yellow-50"
-                  ? "#fef9c3"
-                  : "#dcfce7"
-            }; color: ${status.color === "text-red-600"
-              ? "#dc2626"
-              : status.color === "text-orange-600"
-                ? "#ea580c"
-                : status.color === "text-yellow-600"
-                  ? "#ca8a04"
-                  : "#16a34a"
-            }">${status.text}</span></td>
+                      <td class="text-center"><span class="status-badge" style="background: ${
+                        status.bg === "bg-red-50"
+                          ? "#fee2e2"
+                          : status.bg === "bg-orange-50"
+                            ? "#ffedd5"
+                            : status.bg === "bg-yellow-50"
+                              ? "#fef9c3"
+                              : "#dcfce7"
+                      }; color: ${
+                        status.color === "text-red-600"
+                          ? "#dc2626"
+                          : status.color === "text-orange-600"
+                            ? "#ea580c"
+                            : status.color === "text-yellow-600"
+                              ? "#ca8a04"
+                              : "#16a34a"
+                      }">${status.text}</span></td>
                     </tr>
                   `;
-        })
-        .join("")}
+                  })
+                  .join("")}
               </tbody>
             </table>
             <div class="footer">
               <p>Documento gerado em ${formatDateTimeBR(new Date())}</p>
               <p>Este documento é válido para consulta de estoque e gestão de produtos</p>
-              <p>Sistema de Gestão EKO - Todos os direitos reservados</p>
+              <p>Sistema de Gestão SysFarma - Todos os direitos reservados</p>
             </div>
           </div>
         </body>
@@ -582,81 +539,110 @@ const VisualizarProdutosModal = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto p-0 bg-white">
-        <div className="sticky top-0 z-10 bg-white border-b px-6 py-4 flex justify-between items-center">
+      <DialogContent className="max-w-[95vw] sm:max-w-6xl max-h-[90vh] overflow-y-auto p-0 bg-white">
+        <div className="sticky top-0 z-10 bg-white border-b px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <DialogHeader className="p-0">
-            <DialogTitle className="flex items-center gap-2 text-xl">
-              <FileText className="w-5 h-5 text-violet-600" />
+            <DialogTitle className="flex items-center gap-2 text-base sm:text-xl">
+              <FileText className="w-5 h-5 text-teal-600" />
               Visualizar Lista de Produtos
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-xs sm:text-sm">
               Visualize e imprima o relatório completo de produtos
             </DialogDescription>
           </DialogHeader>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               onClick={generatePDF}
               disabled={isGeneratingPDF}
-              className="bg-green-600 hover:bg-green-700"
+              className="bg-green-600 hover:bg-green-700 text-xs sm:text-sm"
+              size="sm"
             >
               {isGeneratingPDF ? (
-                <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
+                <LoaderCircle className="w-4 h-4 mr-1 sm:mr-2 animate-spin" />
               ) : (
-                <Download className="w-4 h-4 mr-2" />
+                <Download className="w-4 h-4 mr-1 sm:mr-2" />
               )}
-              {isGeneratingPDF ? "Gerando..." : "Download PDF"}
+              <span className="hidden sm:inline">
+                {isGeneratingPDF ? "Gerando..." : "Download PDF"}
+              </span>
+              <span className="sm:hidden">PDF</span>
             </Button>
             <Button
-              onClick={handlePrint}
+              onClick={() => {
+                const printContent = generatePrintContent();
+                const iframe = document.createElement("iframe");
+                iframe.style.position = "absolute";
+                iframe.style.width = "0px";
+                iframe.style.height = "0px";
+                iframe.style.border = "none";
+                document.body.appendChild(iframe);
+                const iframeDoc = iframe.contentWindow?.document;
+                if (iframeDoc) {
+                  iframeDoc.open();
+                  iframeDoc.write(printContent);
+                  iframeDoc.close();
+                  iframe.contentWindow?.focus();
+                  iframe.contentWindow?.print();
+                  setTimeout(() => {
+                    document.body.removeChild(iframe);
+                    onPrintComplete?.();
+                    toast.success("Lista enviada para impressão!");
+                  }, 1000);
+                }
+              }}
               disabled={isPrinting}
-              className="bg-violet-600 hover:bg-violet-700"
+              className="bg-teal-600 hover:bg-teal-700 text-xs sm:text-sm"
+              size="sm"
             >
               {isPrinting ? (
-                <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
+                <LoaderCircle className="w-4 h-4 mr-1 sm:mr-2 animate-spin" />
               ) : (
-                <Printer className="w-4 h-4 mr-2" />
+                <Printer className="w-4 h-4 mr-1 sm:mr-2" />
               )}
-              {isPrinting ? "Imprimindo..." : "Imprimir"}
+              <span className="hidden sm:inline">
+                {isPrinting ? "Imprimindo..." : "Imprimir"}
+              </span>
+              <span className="sm:hidden">Imprimir</span>
             </Button>
-            <Button variant="outline" onClick={onClose}>
-              <X className="w-4 h-4 mr-2" />
+            <Button variant="outline" onClick={onClose} size="sm" className="text-xs sm:text-sm">
+              <X className="w-4 h-4 mr-1 sm:mr-2" />
               Fechar
             </Button>
           </div>
         </div>
 
-        <div ref={printRef} className="p-6 bg-white">
-          <div className="text-center border-b pb-6 mb-6">
-            <h1 className="text-2xl font-bold text-violet-600">
-              EKO - COMÉRCIO GERAL (SU), LDA
+        <div ref={printRef} className="p-3 sm:p-6 bg-white">
+          <div className="text-center border-b pb-4 sm:pb-6 mb-4 sm:mb-6">
+            <h1 className="text-lg sm:text-2xl font-bold text-teal-600">
+              SysFarma — Sistema de Gestão Farmacêutica
             </h1>
-            <p className="text-sm text-gray-600 mt-1">
+            <p className="text-xs sm:text-sm text-gray-600 mt-1">
               NIF: 5003862524 | Tel: +244 923 456 789
             </p>
-            <p className="text-sm text-gray-500">
+            <p className="text-xs sm:text-sm text-gray-500">
               Rua Bairro Tala Hady, Nº A, Município do Cazenga - LUANDA, ANGOLA
             </p>
           </div>
-          <h2 className="text-xl font-bold text-center text-gray-800 mb-6">
+          <h2 className="text-lg sm:text-xl font-bold text-center text-gray-800 mb-4 sm:mb-6">
             RELATÓRIO DE ESTOQUE - PRODUTOS
           </h2>
 
-          <div className="grid grid-cols-3 gap-4 mb-6">
-            <div className="bg-gradient-to-r from-violet-50 to-purple-50 rounded-lg p-4 text-center">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <div className="bg-gradient-to-r from-teal-50 to-cyan-50 rounded-lg p-3 sm:p-4 text-center">
               <p className="text-xs text-gray-600">Total de Produtos</p>
-              <p className="text-2xl font-bold text-violet-600">
+              <p className="text-xl sm:text-2xl font-bold text-teal-600">
                 {produtos.length}
               </p>
             </div>
-            <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-4 text-center">
+            <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-3 sm:p-4 text-center">
               <p className="text-xs text-gray-600">Quantidade em Estoque</p>
-              <p className="text-2xl font-bold text-green-600">
+              <p className="text-xl sm:text-2xl font-bold text-green-600">
                 {produtos.reduce((acc, p) => acc + parseInt(p.quantity), 0)} un.
               </p>
             </div>
-            <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-4 text-center">
+            <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-lg p-3 sm:p-4 text-center">
               <p className="text-xs text-gray-600">Valor Total do Estoque</p>
-              <p className="text-2xl font-bold text-blue-600">
+              <p className="text-xl sm:text-2xl font-bold text-blue-600">
                 {produtos
                   .reduce(
                     (acc, p) =>
@@ -725,7 +711,7 @@ const VisualizarProdutosModal = ({
                       <TableCell className="text-xs text-right font-medium">
                         {p.quantity}
                       </TableCell>
-                      <TableCell className="text-xs text-right font-medium text-violet-600">
+                      <TableCell className="text-xs text-right font-medium text-teal-600">
                         {formatCurrency(totalProduto)}
                       </TableCell>
                       <TableCell className="text-xs text-center">
@@ -752,7 +738,7 @@ const VisualizarProdutosModal = ({
               produtos
             </p>
             <p className="mt-1">
-              Sistema de Gestão EKO - Todos os direitos reservados
+              Sistema de Gestão SysFarma - Todos os direitos reservados
             </p>
           </div>
         </div>
@@ -760,7 +746,6 @@ const VisualizarProdutosModal = ({
     </Dialog>
   );
 };
-
 
 const DevolverEstoqueModal = ({
   open,
@@ -772,7 +757,7 @@ const DevolverEstoqueModal = ({
   setReason,
   onConfirm,
   isPending,
-  productExistsInEstoque
+  productExistsInEstoque,
 }: {
   open: boolean;
   onClose: () => void;
@@ -793,9 +778,9 @@ const DevolverEstoqueModal = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogContent className="sm:max-w-[480px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl">
+          <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
             <div className="p-2 bg-green-100 rounded-lg">
               <RotateCcw className="w-5 h-5 text-green-600" />
             </div>
@@ -806,11 +791,11 @@ const DevolverEstoqueModal = ({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-5 py-2">
-          <div className="bg-gray-50 rounded-lg p-4 space-y-2 border">
+        <div className="space-y-4 sm:space-y-5 py-2">
+          <div className="bg-gray-50 rounded-lg p-3 sm:p-4 space-y-2 border">
             <div className="flex items-center gap-2">
-              <Package className="w-4 h-4 text-violet-600" />
-              <span className="font-medium text-gray-900">
+              <Package className="w-4 h-4 text-teal-600" />
+              <span className="font-medium text-gray-900 break-words">
                 {produto.name_product}
               </span>
             </div>
@@ -829,29 +814,32 @@ const DevolverEstoqueModal = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 items-center">
-            <div className="text-center p-3 bg-gray-50 rounded-lg border">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 items-center">
+            <div className="text-center p-2 sm:p-3 bg-gray-50 rounded-lg border">
               <p className="text-[10px] text-gray-500 uppercase tracking-wide">
-                Quantidade Atual
+                Qtd Atual
               </p>
-              <p className="text-xl font-bold text-gray-700">{currentQty}</p>
+              <p className="text-lg sm:text-xl font-bold text-gray-700">
+                {currentQty}
+              </p>
             </div>
 
             <div className="flex items-center justify-center">
-              <ArrowRightLeft className="w-6 h-6 text-green-600" />
+              <ArrowRightLeft className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
             </div>
 
-            <div className="text-center p-3 bg-green-50 rounded-lg border border-green-200">
+            <div className="text-center p-2 sm:p-3 bg-green-50 rounded-lg border border-green-200">
               <p className="text-[10px] text-green-600 uppercase tracking-wide">
-                Quantidade Após Devolução
+                Após Devolução
               </p>
-              <p className="text-xl font-bold text-green-700">{newQty}</p>
+              <p className="text-lg sm:text-xl font-bold text-green-700">
+                {newQty}
+              </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div className="space-y-2">
-
               <Label className="text-sm font-medium flex items-center gap-2">
                 <Hash className="w-4 h-4 text-green-600" />
                 Quantidade a devolver
@@ -878,12 +866,11 @@ const DevolverEstoqueModal = ({
               <Input
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Ex: Devolução de cliente, reposição, erro de cadastro..."
+                placeholder="Ex: Devolução de cliente..."
                 className="focus-visible:ring-green-500"
               />
             </div>
           </div>
-
 
           <div className="flex gap-2 flex-wrap pt-1">
             {[1, 5, 10, 50, 100, 200, 1000].map((q) => (
@@ -895,7 +882,7 @@ const DevolverEstoqueModal = ({
                 onClick={() => setQuantity(q)}
                 className="h-7 text-xs border-green-200 text-green-700 hover:bg-green-50"
               >
-                -{q}
+                +{q}
               </Button>
             ))}
           </div>
@@ -917,25 +904,25 @@ const DevolverEstoqueModal = ({
             <AlertTriangle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
             <p className="text-xs text-blue-700">
               <strong>Info:</strong> Este produto já existe no estoque. As{" "}
-              {quantity} unidade(s) serão <strong>somadas</strong> ao total existente.
+              {quantity} unidade(s) serão <strong>somadas</strong> ao total
+              existente.
             </p>
           </div>
         )}
-
 
         <DialogFooter className="flex-col sm:flex-row gap-2">
           <Button
             variant="outline"
             onClick={onClose}
             disabled={isPending}
-            className="flex-1"
+            className="w-full sm:flex-1"
           >
             Cancelar
           </Button>
           <Button
             onClick={onConfirm}
             disabled={isPending || quantity <= 0}
-            className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+            className="w-full sm:flex-1 bg-green-600 hover:bg-green-700 text-white"
           >
             {isPending ? (
               <>
@@ -1012,9 +999,7 @@ export const Produtos = () => {
     },
   });
 
-  const handleRegisterProduct = () => {
-    setIsModalProductOpen(true);
-  };
+  const handleRegisterProduct = () => setIsModalProductOpen(true);
 
   const handleViewDetails = (product: Product) => {
     setSelectedProduct(product);
@@ -1028,7 +1013,6 @@ export const Produtos = () => {
 
   const handleConfirmDelete = async () => {
     if (!productToDelete) return;
-
     setIsDeleting(true);
     try {
       await productRoutes.deleteProduct(productToDelete.id_product);
@@ -1038,7 +1022,6 @@ export const Produtos = () => {
       queryClient.invalidateQueries({ queryKey: ["getAllProducts"] });
       setIsDeleteModalOpen(false);
       setProductToDelete(null);
-
       setSelectedIds((prev) => {
         const next = new Set(prev);
         next.delete(productToDelete.id_product);
@@ -1088,36 +1071,28 @@ export const Produtos = () => {
 
   const handleConfirmBulkDelete = async () => {
     if (selectedIds.size === 0) return;
-
     setIsBulkDeleting(true);
     const idsArray = Array.from(selectedIds);
-
     try {
       const results = await Promise.allSettled(
         idsArray.map((id) => productRoutes.deleteProduct(id)),
       );
-
       const succeeded = results.filter(
         (r) => r.status === "fulfilled",
       ).length;
       const failed = results.filter((r) => r.status === "rejected").length;
-
       if (succeeded > 0) {
         queryClient.invalidateQueries({ queryKey: ["getAllProducts"] });
       }
-
       if (failed === 0) {
         toast.success(`${succeeded} produto(s) eliminado(s) com sucesso!`);
       } else if (succeeded === 0) {
-        toast.error(
-          `Nenhum produto foi eliminado. ${failed} falha(s).`,
-        );
+        toast.error(`Nenhum produto foi eliminado. ${failed} falha(s).`);
       } else {
         toast.warning(
           `${succeeded} eliminado(s), ${failed} falha(s). Verifique o console.`,
         );
       }
-
       if (failed > 0) {
         const erros = results
           .map((r, i) =>
@@ -1128,7 +1103,6 @@ export const Produtos = () => {
           .filter(Boolean);
         console.error("[BulkDelete] Falhas:", erros);
       }
-
       setSelectedIds(new Set());
       setIsBulkDeleteModalOpen(false);
     } catch (error) {
@@ -1181,7 +1155,6 @@ export const Produtos = () => {
       toast.error("A quantidade a devolver deve ser maior que zero!");
       return;
     }
-
     setIsRestocking(true);
     try {
       await handleRestock.mutateAsync({
@@ -1197,7 +1170,6 @@ export const Produtos = () => {
   const handleSaveEdit = useMutation({
     mutationFn: async (p: Product) => {
       const { id_product, ...data } = p;
-
       let dateValidate: Date;
       if (data.date_validate) {
         const parsedDate = parseDate(data.date_validate);
@@ -1210,15 +1182,12 @@ export const Produtos = () => {
         dateValidate = new Date();
         dateValidate.setFullYear(dateValidate.getFullYear() + 1);
       }
-
       let createdAt: string;
-
       if (data.created_at) {
         createdAt = data.created_at;
       } else {
         createdAt = new Date().toISOString();
       }
-
       const updateData = {
         name_product: data.name_product,
         category: data.category,
@@ -1233,7 +1202,6 @@ export const Produtos = () => {
         updated_at: new Date().toISOString(),
         logo: data.logo || null,
       };
-
       return await productRoutes.updateProduct(id_product, updateData);
     },
     onSuccess: async () => {
@@ -1252,8 +1220,9 @@ export const Produtos = () => {
     queryFn: async () => {
       const response = await estoqueRoutes.getAll();
       return response;
-    }
-  })
+    },
+  });
+
   const handleRestock = useMutation({
     mutationFn: async ({
       product,
@@ -1267,55 +1236,47 @@ export const Produtos = () => {
       const currentProductQty = parseInt(product.quantity);
       if (quantity > currentProductQty) {
         throw new Error(
-          `Não pode transferir ${quantity} unidade(s). A loja só tem ${currentProductQty} unidade(s).`
+          `Não pode transferir ${quantity} unidade(s). A loja só tem ${currentProductQty} unidade(s).`,
         );
       }
-
       const existingInEstoque = estoqueData?.find(
         (e: any) =>
           e.name?.toLowerCase().trim() ===
           product.name_product?.toLowerCase().trim(),
       );
-
-      let categoriaId =
-        existingInEstoque?.categoriaId ||
-        product.categoriaId;
-
+      let categoriaId = existingInEstoque?.categoriaId || product.categoriaId;
       if (!categoriaId && categorias && product.category) {
-        const categoriaEncontrada = categorias.find((c: any) =>
-          c.nome?.toLowerCase().trim() === product.category?.toLowerCase().trim()
+        const categoriaEncontrada = categorias.find(
+          (c: any) =>
+            c.nome?.toLowerCase().trim() ===
+            product.category?.toLowerCase().trim(),
         );
         categoriaId = categoriaEncontrada?.id;
       }
-
       if (!categoriaId) {
         throw new Error(
-          `A categoria "${product.category}" não foi encontrada. Verifique se está registada.`
+          `A categoria "${product.category}" não foi encontrada. Verifique se está registada.`,
         );
       }
-
       let estoqueResult;
-
       if (existingInEstoque) {
         const newEstoqueQty = parseInt(existingInEstoque.quantity) + quantity;
-
         const updatePayload = {
           name: existingInEstoque.name,
           category: existingInEstoque.category || "Sem Categoria",
           categoriaId,
           price: String(existingInEstoque.price),
-          preco_compra: existingInEstoque.preco_compra || product.preco_compra || "0",
+          preco_compra:
+            existingInEstoque.preco_compra || product.preco_compra || "0",
           quantity: String(newEstoqueQty),
           date_validate: new Date(
             existingInEstoque.date_validate ?? new Date(),
           ).toISOString(),
         };
-
         estoqueResult = await estoqueRoutes.updateProduct(
           existingInEstoque.id_estoque,
           updatePayload as any,
         );
-
       } else {
         const createPayload = {
           name: product.name_product,
@@ -1324,15 +1285,14 @@ export const Produtos = () => {
           price: String(product.price),
           preco_compra: product.preco_compra || "0",
           quantity: String(quantity),
-          date_validate: new Date(product?.date_validate ?? new Date()).toISOString(),
+          date_validate: new Date(
+            product?.date_validate ?? new Date(),
+          ).toISOString(),
           user_id: user?.id_user || "",
         };
-
         estoqueResult = await estoqueRoutes.createProduct(createPayload as any);
       }
-
       const newProductQty = currentProductQty - quantity;
-
       if (newProductQty <= 0) {
         await productRoutes.deleteProduct(product.id_product);
       } else {
@@ -1343,14 +1303,15 @@ export const Produtos = () => {
           preco_compra: product.preco_compra || "0",
           price: product.price,
           quantity: String(newProductQty),
-          date_validate: product.date_validate ? new Date(product.date_validate) : new Date(),
+          date_validate: product.date_validate
+            ? new Date(product.date_validate)
+            : new Date(),
           estado: product.estado,
           created_at: product.created_at || new Date().toISOString(),
           updated_at: new Date().toISOString(),
           logo: null,
         });
       }
-
       return {
         mode: existingInEstoque ? ("updated" as const) : ("created" as const),
         estoqueResult,
@@ -1363,7 +1324,14 @@ export const Produtos = () => {
         reason,
       };
     },
-    onSuccess: async ({ mode, product, quantity, newProductQty, newEstoqueQty, reason }) => {
+    onSuccess: async ({
+      mode,
+      product,
+      quantity,
+      newProductQty,
+      newEstoqueQty,
+      reason,
+    }) => {
       if (mode === "created") {
         toast.success(
           `"${product.name_product}" adicionado ao estoque com ${quantity} unidade(s)!`,
@@ -1377,15 +1345,14 @@ export const Produtos = () => {
         toast.success(
           `+${quantity} unidade(s) de "${product.name_product}" adicionada(s) ao estoque!`,
           {
-            description: `Novo total: ${newProductQty}, Em estoque ${newEstoqueQty} un.${reason ? ` | Motivo: ${reason}` : ""
-              }`,
+            description: `Novo total: ${newProductQty}, Em estoque ${newEstoqueQty} un.${
+              reason ? ` | Motivo: ${reason}` : ""
+            }`,
           },
         );
       }
-
       await queryClient.invalidateQueries({ queryKey: ["getAllProducts"] });
       await queryClient.invalidateQueries({ queryKey: ["estoque"] });
-
       closeRestockModal();
     },
     onError: (error: any) => {
@@ -1471,81 +1438,87 @@ export const Produtos = () => {
     return !!estoqueData.find(
       (e: any) =>
         e.name?.toLowerCase().trim() ===
-        productToRestock.name_product?.toLowerCase().trim()
+        productToRestock.name_product?.toLowerCase().trim(),
     );
   }, [productToRestock, estoqueData]);
 
   return (
-    <div className="space-y-6 p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div className="space-y-4 sm:space-y-6 p-3 sm:p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
+          <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
             Produtos
-            {isLoading && <LoaderCircle className="w-4 h-4 animate-spin ml-2" />}
+            {isLoading && (
+              <LoaderCircle className="w-4 h-4 animate-spin ml-2 inline" />
+            )}
           </h1>
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-xs sm:text-sm text-gray-600 mt-1">
             Gerencie o estoque e produtos do sistema
           </p>
         </div>
         {role === "ADMINISTRADOR" && (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
               onClick={() => setIsImportModalOpen(true)}
-              className="border-0 shadow-sm bg-white hover:bg-gray-50"
+              className="border-0 shadow-sm bg-white hover:bg-gray-50 text-xs sm:text-sm"
+              size="sm"
             >
-              <Upload className="w-4 h-4 mr-2" />
-              Importar
+              <Upload className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Importar</span>
             </Button>
             <Button
               variant="outline"
               onClick={() => setIsExportModalOpen(true)}
-              className="border-0 shadow-sm bg-white hover:bg-gray-50"
+              className="border-0 shadow-sm bg-white hover:bg-gray-50 text-xs sm:text-sm"
+              size="sm"
             >
-              <Download className="w-4 h-4 mr-2" />
-              Exportar
+              <Download className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Exportar</span>
             </Button>
             <Button
               variant="outline"
               onClick={() => setPrintModalOpen(true)}
-              className="border-0 shadow-sm bg-white hover:bg-gray-50"
+              className="border-0 shadow-sm bg-white hover:bg-gray-50 text-xs sm:text-sm"
+              size="sm"
             >
-              <Printer className="w-4 h-4 mr-2" />
-              Imprimir
+              <Printer className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Imprimir</span>
             </Button>
             <Button
               onClick={handleRegisterProduct}
-              className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-lg shadow-violet-200"
+              className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white shadow-lg shadow-teal-200 text-xs sm:text-sm"
+              size="sm"
             >
-              <PlusCircle className="w-4 h-4 mr-2" />
-              Novo Produto
+              <PlusCircle className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Novo Produto</span>
             </Button>
           </div>
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-violet-50">
-          <CardContent className="p-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-teal-50">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-gray-600">Total de Produtos</p>
-                <p className="text-2xl font-bold text-violet-700">
+                <p className="text-lg sm:text-2xl font-bold text-teal-700">
                   {totalProducts}
                 </p>
               </div>
-              <div className="p-2 bg-violet-100 rounded-lg">
-                <Package className="w-5 h-5 text-violet-600" />
+              <div className="p-1.5 sm:p-2 bg-teal-100 rounded-lg">
+                <Package className="w-4 h-4 sm:w-5 sm:h-5 text-teal-600" />
               </div>
             </div>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-green-50">
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-gray-600">Valor em Estoque</p>
-                <p className="text-2xl font-bold text-green-700">
+                <p className="text-lg sm:text-2xl font-bold text-green-700">
                   {totalValue.toLocaleString("pt-PT", {
                     style: "currency",
                     currency: "AOA",
@@ -1553,38 +1526,38 @@ export const Produtos = () => {
                   })}
                 </p>
               </div>
-              <div className="p-2 bg-green-100 rounded-lg">
-                <DollarSign className="w-5 h-5 text-green-600" />
+              <div className="p-1.5 sm:p-2 bg-green-100 rounded-lg">
+                <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
               </div>
             </div>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-red-50">
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-gray-600">Produtos Expirados</p>
-                <p className="text-2xl font-bold text-red-700">
+                <p className="text-lg sm:text-2xl font-bold text-red-700">
                   {expiredProducts}
                 </p>
               </div>
-              <div className="p-2 bg-red-100 rounded-lg">
-                <AlertTriangle className="w-5 h-5 text-red-600" />
+              <div className="p-1.5 sm:p-2 bg-red-100 rounded-lg">
+                <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-red-600" />
               </div>
             </div>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-yellow-50">
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-gray-600">Estoque Baixo</p>
-                <p className="text-2xl font-bold text-yellow-700">
+                <p className="text-lg sm:text-2xl font-bold text-yellow-700">
                   {lowStockProducts}
                 </p>
               </div>
-              <div className="p-2 bg-yellow-100 rounded-lg">
-                <TrendingDown className="w-5 h-5 text-yellow-600" />
+              <div className="p-1.5 sm:p-2 bg-yellow-100 rounded-lg">
+                <TrendingDown className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-600" />
               </div>
             </div>
           </CardContent>
@@ -1592,34 +1565,34 @@ export const Produtos = () => {
       </div>
 
       {selectedIds.size > 0 && (
-        <div className="flex items-center justify-between gap-3 bg-violet-50 border-2 border-violet-200 rounded-lg p-3 shadow-sm">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-teal-50 border-2 border-teal-200 rounded-lg p-3 shadow-sm">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-violet-600 text-white flex items-center justify-center text-sm font-bold">
+            <div className="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-bold">
               {selectedIds.size}
             </div>
-            <span className="text-sm font-medium text-violet-900">
+            <span className="text-sm font-medium text-teal-900">
               {selectedIds.size === 1
                 ? "produto selecionado"
                 : "produtos selecionados"}
             </span>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 w-full sm:w-auto">
             <Button
               variant="outline"
               size="sm"
               onClick={clearSelection}
-              className="border-violet-300 text-violet-700 hover:bg-violet-100"
+              className="flex-1 sm:flex-none border-teal-300 text-teal-700 hover:bg-teal-100 text-xs"
             >
               <X className="w-4 h-4 mr-1" />
-              Limpar seleção
+              Limpar
             </Button>
             <Button
               size="sm"
               onClick={handleBulkDeleteClick}
-              className="bg-red-600 hover:bg-red-700 text-white"
+              className="flex-1 sm:flex-none bg-red-600 hover:bg-red-700 text-white text-xs"
             >
               <Trash2 className="w-4 h-4 mr-1" />
-              Eliminar {selectedIds.size} selecionado(s)
+              Eliminar {selectedIds.size}
             </Button>
           </div>
         </div>
@@ -1631,189 +1604,203 @@ export const Produtos = () => {
           placeholder="Pesquisar produtos por nome ou categoria..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-10 border-0 shadow-sm bg-white focus-visible:ring-violet-500"
+          className="pl-10 border-0 shadow-sm bg-white focus-visible:ring-teal-500 text-sm"
         />
       </div>
 
       <Card className="border-0 shadow-lg overflow-hidden">
         <CardContent className="p-0">
-          <Table>
-            <TableHeader className="bg-gray-50">
-              <TableRow>
-                {role === "ADMINISTRADOR" && (
-                  <TableHead className="w-12">
-                    <Checkbox
-                      checked={allOnPageSelected}
-                      onCheckedChange={() => toggleSelectAll(currentPageIds)}
-                      aria-label="Selecionar todos os produtos da página"
-                    />
-                  </TableHead>
-                )}
-                <TableHead className="text-xs font-semibold text-gray-600 w-16">
-                  Nº
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-gray-600">
-                  Nome
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-gray-600">
-                  Categoria
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-gray-600">
-                  Compra
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-gray-600">
-                  Venda
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-gray-600">
-                  Quantidade
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-gray-600">
-                  Expiração
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-gray-600">
-                  Criação
-                </TableHead>
-                {role === "ADMINISTRADOR" && (
-                  <TableHead className="text-xs font-semibold text-gray-600 text-right">
-                    Ações
-                  </TableHead>
-                )}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {currentPageProducts.length === 0 ? (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader className="bg-gray-50">
                 <TableRow>
-                  <TableCell
-                    colSpan={role === "ADMINISTRADOR" ? 9 : 7}
-                    className="text-center py-12"
-                  >
-                    <div className="flex flex-col items-center text-gray-500">
-                      <p className="text-sm">Nenhum produto encontrado</p>
-                    </div>
-                  </TableCell>
+                  {role === "ADMINISTRADOR" && (
+                    <TableHead className="w-12">
+                      <Checkbox
+                        checked={allOnPageSelected}
+                        onCheckedChange={() => toggleSelectAll(currentPageIds)}
+                        aria-label="Selecionar todos os produtos da página"
+                      />
+                    </TableHead>
+                  )}
+                  <TableHead className="text-xs font-semibold text-gray-600 w-12">
+                    Nº
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600">
+                    Nome
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600">
+                    Categoria
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600">
+                    Compra
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600">
+                    Venda
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600">
+                    Qtd
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600">
+                    Expiração
+                  </TableHead>
+                  <TableHead className="text-xs font-semibold text-gray-600 hidden sm:table-cell">
+                    Criação
+                  </TableHead>
+                  {role === "ADMINISTRADOR" && (
+                    <TableHead className="text-xs font-semibold text-gray-600 text-right">
+                      Ações
+                    </TableHead>
+                  )}
                 </TableRow>
-              ) : (
-                currentPageProducts.map((p: Product, index: number) => {
-                  const isSelected = selectedIds.has(p.id_product);
-                  const purchasePrice = Number.parseFloat(p.preco_compra ?? "0");
-                  const salePrice = Number.parseFloat(p.price ?? "0");
-                  const quantity = Number.parseInt(p.quantity ?? "0", 10);
-
-                  return (
-                    <TableRow
-                      key={p.id_product}
-                      className={`transition-colors group ${isSelected
-                        ? "bg-violet-50 hover:bg-violet-100"
-                        : "hover:bg-gray-50"
-                        }`}
+              </TableHeader>
+              <TableBody>
+                {currentPageProducts.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={role === "ADMINISTRADOR" ? 9 : 7}
+                      className="text-center py-12"
                     >
-                      {role === "ADMINISTRADOR" && (
-                        <TableCell>
-                          <Checkbox
-                            checked={isSelected}
-                            onCheckedChange={() => toggleSelect(p.id_product)}
-                            aria-label={`Selecionar ${p.name_product}`}
-                          />
-                        </TableCell>
-                      )}
-                      <TableCell className="font-medium text-gray-500">
-                        {(currentPage - 1) * itemsPerPage + index + 1}
-                      </TableCell>
-                      <TableCell>
-                        <span className="font-medium">{p.name_product}</span>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="bg-gray-50">
-                          {p.category}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        {purchasePrice.toLocaleString("pt-PT", {
-                          style: "currency",
-                          currency: "AOA",
-                        })}
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        {salePrice.toLocaleString("pt-PT", {
-                          style: "currency",
-                          currency: "AOA",
-                        })}
-                      </TableCell>
-                      <TableCell>
-                        {quantity === 0 ? (
-                          <Badge className="bg-red-100 text-red-700 border-0 hover:bg-red-100">
-                            Esgotado
-                          </Badge>
-                        ) : quantity < 10 ? (
-                          <Badge className="bg-yellow-100 text-yellow-700 border-0 hover:bg-yellow-100">
-                            {p.quantity ?? 0} un.
-                          </Badge>
-                        ) : (
-                          <span className="font-medium">{p.quantity ?? 0}</span>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {isDateExpired(p.date_validate) ? (
-                          <div className="flex items-center gap-1 text-sm text-red-500">
-                            <Calendar className="w-3 h-3" />
-                            {formatDateBR(p.date_validate)} (Expirado)
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-1 text-sm text-gray-600">
-                            <Calendar className="w-3 h-3" />
-                            {formatDateBR(p.date_validate)}
-                          </div>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-1 text-sm text-gray-500">
-                          <Clock className="w-3 h-3" />
-                          {formatDateBR(p.created_at)}
-                        </div>
-                      </TableCell>
-                      {role === "ADMINISTRADOR" && (
-                        <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
-                            <Button
-                              onClick={() => handleViewDetails(p)}
-                              title={`Ver detalhes de ${p.name_product}`}
-                              className="h-8 w-8 bg-transparent hover:bg-violet-100 shadow-none p-0"
-                            >
-                              <Eye className="w-4 h-4 text-violet-600" />
-                            </Button>
-                            <Button
-                              onClick={() => handleEdit(p)}
-                              title={`Editar ${p.name_product}`}
-                              className="h-8 w-8 bg-transparent hover:bg-yellow-100 shadow-none p-0"
-                            >
-                              <PencilIcon className="w-4 h-4 text-yellow-600" />
-                            </Button>
-                            <Button
-                              onClick={() => handleRestockClick(p)}
-                              title={`Devolver ${p.name_product} ao estoque`}
-                              className="h-8 w-8 bg-transparent hover:bg-green-100 shadow-none p-0"
-                            >
-                              <RotateCcw className="w-4 h-4 text-green-600" />
-                            </Button>
+                      <div className="flex flex-col items-center text-gray-500">
+                        <p className="text-sm">Nenhum produto encontrado</p>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  currentPageProducts.map((p: Product, index: number) => {
+                    const isSelected = selectedIds.has(p.id_product);
+                    const purchasePrice = Number.parseFloat(
+                      p.preco_compra ?? "0",
+                    );
+                    const salePrice = Number.parseFloat(p.price ?? "0");
+                    const quantity = Number.parseInt(p.quantity ?? "0", 10);
 
-                            <Button
-                              onClick={() => handleDeleteClick(p)}
-                              title={`Eliminar ${p.name_product}`}
-                              className="h-8 w-8 bg-transparent hover:bg-red-100 shadow-none p-0"
-                            >
-                              <Trash2 className="w-4 h-4 text-red-600" />
-                            </Button>
+                    return (
+                      <TableRow
+                        key={p.id_product}
+                        className={`transition-colors group ${
+                          isSelected
+                            ? "bg-teal-50 hover:bg-teal-100"
+                            : "hover:bg-gray-50"
+                        }`}
+                      >
+                        {role === "ADMINISTRADOR" && (
+                          <TableCell>
+                            <Checkbox
+                              checked={isSelected}
+                              onCheckedChange={() => toggleSelect(p.id_product)}
+                              aria-label={`Selecionar ${p.name_product}`}
+                            />
+                          </TableCell>
+                        )}
+                        <TableCell className="font-medium text-gray-500 text-sm">
+                          {(currentPage - 1) * itemsPerPage + index + 1}
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          <span className="font-medium">
+                            {p.name_product}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant="outline"
+                            className="bg-gray-50 text-xs"
+                          >
+                            {p.category}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="font-medium text-sm">
+                          {purchasePrice.toLocaleString("pt-PT", {
+                            style: "currency",
+                            currency: "AOA",
+                          })}
+                        </TableCell>
+                        <TableCell className="font-medium text-sm">
+                          {salePrice.toLocaleString("pt-PT", {
+                            style: "currency",
+                            currency: "AOA",
+                          })}
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {quantity === 0 ? (
+                            <Badge className="bg-red-100 text-red-700 border-0 hover:bg-red-100 text-[10px]">
+                              Esgotado
+                            </Badge>
+                          ) : quantity < 10 ? (
+                            <Badge className="bg-yellow-100 text-yellow-700 border-0 hover:bg-yellow-100 text-[10px]">
+                              {p.quantity ?? 0} un.
+                            </Badge>
+                          ) : (
+                            <span className="font-medium">
+                              {p.quantity ?? 0}
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {isDateExpired(p.date_validate) ? (
+                            <div className="flex items-center gap-1 text-xs text-red-500">
+                              <Calendar className="w-3 h-3" />
+                              <span className="hidden sm:inline">
+                                {formatDateBR(p.date_validate)}
+                              </span>
+                              <span className="sm:hidden">Expirado</span>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-1 text-xs text-gray-600">
+                              <Calendar className="w-3 h-3" />
+                              {formatDateBR(p.date_validate)}
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-sm hidden sm:table-cell">
+                          <div className="flex items-center gap-1 text-xs text-gray-500">
+                            <Clock className="w-3 h-3" />
+                            {formatDateBR(p.created_at)}
                           </div>
                         </TableCell>
-                      )}
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
+                        {role === "ADMINISTRADOR" && (
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
+                              <Button
+                                onClick={() => handleViewDetails(p)}
+                                title={`Ver detalhes de ${p.name_product}`}
+                                className="h-8 w-8 bg-transparent hover:bg-teal-100 shadow-none p-0"
+                              >
+                                <Eye className="w-4 h-4 text-teal-600" />
+                              </Button>
+                              <Button
+                                onClick={() => handleEdit(p)}
+                                title={`Editar ${p.name_product}`}
+                                className="h-8 w-8 bg-transparent hover:bg-yellow-100 shadow-none p-0"
+                              >
+                                <PencilIcon className="w-4 h-4 text-yellow-600" />
+                              </Button>
+                              <Button
+                                onClick={() => handleRestockClick(p)}
+                                title={`Devolver ${p.name_product} ao estoque`}
+                                className="h-8 w-8 bg-transparent hover:bg-green-100 shadow-none p-0"
+                              >
+                                <RotateCcw className="w-4 h-4 text-green-600" />
+                              </Button>
+                              <Button
+                                onClick={() => handleDeleteClick(p)}
+                                title={`Eliminar ${p.name_product}`}
+                                className="h-8 w-8 bg-transparent hover:bg-red-100 shadow-none p-0"
+                              >
+                                <Trash2 className="w-4 h-4 text-red-600" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        )}
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
-        <CardFooter className="border-t bg-gray-50 px-6 py-3">
+        <CardFooter className="border-t bg-gray-50 px-4 sm:px-6 py-3 flex justify-center sm:justify-end">
           <Pagination
             currentPage={currentPage}
             totalPages={Math.ceil(visibleProducts.length / itemsPerPage)}
@@ -1846,17 +1833,17 @@ export const Produtos = () => {
       />
 
       <AlertDialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
-        <AlertDialogContent className="max-w-md">
+        <AlertDialogContent className="max-w-[90vw] sm:max-w-md">
           <AlertDialogHeader>
             <div className="flex items-center justify-center mb-4">
               <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
                 <AlertTriangle className="w-6 h-6 text-red-600" />
               </div>
             </div>
-            <AlertDialogTitle className="text-xl text-center">
+            <AlertDialogTitle className="text-lg sm:text-xl text-center">
               Eliminar Produto
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-center">
+            <AlertDialogDescription className="text-center text-sm">
               Tem certeza que deseja eliminar o produto{" "}
               <strong className="text-red-600">
                 {productToDelete?.name_product}
@@ -1870,13 +1857,16 @@ export const Produtos = () => {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex flex-col sm:flex-row gap-2 mt-4">
-            <AlertDialogCancel className="flex-1" disabled={isDeleting}>
+            <AlertDialogCancel
+              className="w-full sm:flex-1"
+              disabled={isDeleting}
+            >
               Cancelar
             </AlertDialogCancel>
             <Button
               onClick={handleConfirmDelete}
               disabled={isDeleting}
-              className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+              className="w-full sm:flex-1 bg-red-600 hover:bg-red-700 text-white"
             >
               {isDeleting ? (
                 <>
@@ -1898,17 +1888,17 @@ export const Produtos = () => {
         open={isBulkDeleteModalOpen}
         onOpenChange={setIsBulkDeleteModalOpen}
       >
-        <AlertDialogContent className="max-w-md">
+        <AlertDialogContent className="max-w-[90vw] sm:max-w-md">
           <AlertDialogHeader>
             <div className="flex items-center justify-center mb-4">
               <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
                 <AlertTriangle className="w-6 h-6 text-red-600" />
               </div>
             </div>
-            <AlertDialogTitle className="text-xl text-center">
+            <AlertDialogTitle className="text-lg sm:text-xl text-center">
               Eliminar {selectedIds.size} produto(s)
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-center">
+            <AlertDialogDescription className="text-center text-sm">
               Tem certeza que deseja eliminar{" "}
               <strong className="text-red-600">
                 {selectedIds.size} produto(s)
@@ -1940,9 +1930,7 @@ export const Produtos = () => {
                       className="text-xs text-gray-700 flex items-center gap-2"
                     >
                       <Trash2 className="w-3 h-3 text-red-500 flex-shrink-0" />
-                      <span className="truncate">
-                        {product.name_product}
-                      </span>
+                      <span className="truncate">{product.name_product}</span>
                     </li>
                   );
                 })}
@@ -1955,13 +1943,16 @@ export const Produtos = () => {
           </div>
 
           <AlertDialogFooter className="flex flex-col sm:flex-row gap-2 mt-4">
-            <AlertDialogCancel className="flex-1" disabled={isBulkDeleting}>
+            <AlertDialogCancel
+              className="w-full sm:flex-1"
+              disabled={isBulkDeleting}
+            >
               Cancelar
             </AlertDialogCancel>
             <Button
               onClick={handleConfirmBulkDelete}
               disabled={isBulkDeleting}
-              className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+              className="w-full sm:flex-1 bg-red-600 hover:bg-red-700 text-white"
             >
               {isBulkDeleting ? (
                 <>
@@ -1993,14 +1984,14 @@ export const Produtos = () => {
       />
 
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-        <DialogContent className="sm:max-w-[600px] p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
-          <div className="bg-gradient-to-r from-yellow-500 to-orange-500 px-6 py-5 sticky top-0 z-10">
+        <DialogContent className="w-[95vw] sm:max-w-[600px] p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
+          <div className="bg-gradient-to-r from-yellow-500 to-orange-500 px-4 sm:px-6 py-4 sm:py-5 sticky top-0 z-10">
             <DialogHeader className="p-0">
-              <DialogTitle className="flex items-center gap-2 text-white text-xl">
+              <DialogTitle className="flex items-center gap-2 text-white text-lg sm:text-xl">
                 <PencilIcon className="w-5 h-5" />
                 Editar Produto da Loja
               </DialogTitle>
-              <DialogDescription className="text-white/80 text-sm mt-1">
+              <DialogDescription className="text-white/80 text-xs sm:text-sm mt-1">
                 Atualize os dados do produto na loja
               </DialogDescription>
             </DialogHeader>
@@ -2008,19 +1999,19 @@ export const Produtos = () => {
 
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="px-6 py-5 space-y-4"
+            className="px-4 sm:px-6 py-4 sm:py-5 space-y-4"
           >
             <input type="hidden" {...register("id_product")} />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2 sm:col-span-2">
                 <Label className="text-sm font-medium text-gray-700 flex items-center gap-2">
-                  <Package className="w-4 h-4 text-violet-500" />
+                  <Package className="w-4 h-4 text-teal-500" />
                   Nome do Produto
                 </Label>
                 <Input
                   {...register("name")}
-                  placeholder="Ex: Arroz Integral 1kg"
+                  placeholder="Ex: Paracetamol 500mg"
                   className={`h-11 ${errors.name ? "border-red-500" : ""}`}
                 />
                 {errors.name && (
@@ -2142,8 +2133,8 @@ export const Produtos = () => {
                 <AlertTriangle className="w-3 h-3 flex-shrink-0" />
                 <span>
                   <strong>Atenção:</strong> Certifique-se que a data de validade
-                  está correta. Alterações no preço de compra afetam o cálculo de
-                  lucro.
+                  está correta. Alterações no preço de compra afetam o cálculo
+                  de lucro.
                 </span>
               </p>
             </div>
@@ -2161,7 +2152,7 @@ export const Produtos = () => {
               <Button
                 type="submit"
                 disabled={handleSaveEdit.isPending}
-                className="w-full sm:w-auto bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
+                className="w-full sm:w-auto bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white shadow-md hover:shadow-lg transition-all duration-200"
               >
                 {handleSaveEdit.isPending ? (
                   <>

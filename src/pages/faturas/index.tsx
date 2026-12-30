@@ -111,6 +111,13 @@ export interface FaturaData {
   faturaOriginal?: string;
 }
 
+const EMPRESA_INFO = {
+  nome: "SysFarma — Sistema de Gestão Farmacêutica",
+  nif: "5003862524",
+  endereco: "Rua Bairro Tala Hady, Nº A, Município do Cazenga - LUANDA, ANGOLA",
+  telefone: "+244 923 456 789",
+};
+
 const ConfirmModal = ({
   open,
   onClose,
@@ -148,9 +155,9 @@ const ConfirmModal = ({
         };
       default:
         return {
-          button: "bg-violet-600 hover:bg-violet-700",
-          icon: <AlertCircle className="w-6 h-6 text-violet-600" />,
-          bg: "bg-violet-50",
+          button: "bg-teal-600 hover:bg-teal-700",
+          icon: <AlertCircle className="w-6 h-6 text-teal-600" />,
+          bg: "bg-teal-50",
         };
     }
   };
@@ -159,20 +166,27 @@ const ConfirmModal = ({
 
   return (
     <Dialog open={open} onOpenChange={isLoading ? undefined : onClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="w-[95vw] sm:max-w-md">
         <DialogHeader>
           <div
             className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${styles.bg} mb-4`}
           >
             {styles.icon}
           </div>
-          <DialogTitle className="text-center text-xl">{title}</DialogTitle>
-          <DialogDescription className="text-center pt-2">
+          <DialogTitle className="text-center text-lg sm:text-xl">
+            {title}
+          </DialogTitle>
+          <DialogDescription className="text-center pt-2 text-sm">
             {description}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex flex-col sm:flex-row gap-2 mt-4">
-          <Button variant="outline" disabled={isLoading} onClick={onClose} className="flex-1">
+          <Button
+            variant="outline"
+            disabled={isLoading}
+            onClick={onClose}
+            className="w-full sm:flex-1"
+          >
             {cancelText}
           </Button>
           <Button
@@ -180,9 +194,11 @@ const ConfirmModal = ({
               onConfirm();
             }}
             disabled={isLoading}
-            className={`flex-1 ${styles.button}`}
+            className={`w-full sm:flex-1 ${styles.button}`}
           >
-            {isLoading && <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />}
+            {isLoading && (
+              <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
+            )}
             {confirmText}
           </Button>
         </DialogFooter>
@@ -190,7 +206,6 @@ const ConfirmModal = ({
     </Dialog>
   );
 };
-
 
 const VisualizarFaturaModal = ({
   open,
@@ -321,12 +336,14 @@ const VisualizarFaturaModal = ({
       </div>`
       : "";
 
-    const itensHtml = fatura.itens.map((item) => {
-      const descricao = item.descricao.length > 20
-        ? item.descricao.substring(0, 18) + ".."
-        : item.descricao;
+    const itensHtml = fatura.itens
+      .map((item) => {
+        const descricao =
+          item.descricao.length > 20
+            ? item.descricao.substring(0, 18) + ".."
+            : item.descricao;
 
-      return `
+        return `
       <tr>
         <td style="text-align:left; font-size:10px;">${descricao}</td>
         <td style="text-align:center; font-size:10px;">${item.quantidade}</td>
@@ -334,8 +351,8 @@ const VisualizarFaturaModal = ({
         <td style="text-align:right; font-size:10px;">${formatCurrency(item.total)}</td>
       </tr>
     `;
-    }).join("");
-
+      })
+      .join("");
 
     const formaPagamentoLabel =
       fatura.formaPagamento === "CACHE"
@@ -352,137 +369,28 @@ const VisualizarFaturaModal = ({
   <meta charset="UTF-8">
   <title>Fatura - ${fatura.numero}</title>
   <style>
-    @page {
-      size: 80mm auto;
-      margin: 0;
-    }
-    
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    
-    body {
-      font-family: 'Courier New', 'Consolas', monospace;
-      font-size: 10pt;
-      width: 80mm;
-      padding: 2mm 3mm 4mm;
-      background: white;
-      color: #000;
-    }
-    
-    .header {
-      text-align: center;
-      margin-bottom: 5mm;
-      border-bottom: 1px dashed #000;
-      padding-bottom: 3mm;
-    }
-    
-    .company-name {
-      font-size: 12px;
-      font-weight: bold;
-      text-transform: uppercase;
-    }
-    
-    .company-info {
-      font-size: 8px;
-      line-height: 1.3;
-    }
-    
-    .divider {
-      border-top: 1px dashed #000;
-      margin: 3mm 0;
-    }
-    
-    .divider-double {
-      border-top: 2px solid #000;
-      margin: 3mm 0;
-    }
-    
-    .section-title {
-      font-weight: bold;
-      font-size: 10px;
-      text-align: center;
-      margin: 3mm 0;
-    }
-    
-    .info-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9px;
-      margin: 1mm 0;
-    }
-    
-    .label {
-      font-weight: bold;
-    }
-    
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 3mm 0;
-    }
-    
-    th {
-      font-size: 8px;
-      font-weight: bold;
-      border-bottom: 1px solid #000;
-      padding: 1mm 0;
-      text-align: left;
-    }
-    
-    td {
-      font-size: 9px;
-      padding: 1mm 0;
-      border-bottom: 1px dotted #ccc;
-    }
-    
-    .totals {
-      margin: 3mm 0;
-    }
-    
-    .total-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      margin: 1mm 0;
-    }
-    
-    .total-final {
-      font-size: 14px;
-      font-weight: bold;
-      margin-top: 2mm;
-    }
-    
-    .footer {
-      text-align: center;
-      font-size: 8px;
-      margin-top: 5mm;
-      border-top: 1px dashed #000;
-      padding-top: 3mm;
-    }
-    
-    .agt-info {
-      text-align: center;
-      font-size: 7px;
-      margin: 3mm 0;
-      padding: 2mm;
-      border: 1px solid #ccc;
-    }
-    
-    @media print {
-      body {
-        width: 80mm;
-        padding: 2mm;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-    }
+    @page { size: 80mm auto; margin: 0; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Courier New', 'Consolas', monospace; font-size: 10pt; width: 80mm; padding: 2mm 3mm 4mm; background: white; color: #000; }
+    .header { text-align: center; margin-bottom: 5mm; border-bottom: 1px dashed #000; padding-bottom: 3mm; }
+    .company-name { font-size: 12px; font-weight: bold; text-transform: uppercase; }
+    .company-info { font-size: 8px; line-height: 1.3; }
+    .divider { border-top: 1px dashed #000; margin: 3mm 0; }
+    .divider-double { border-top: 2px solid #000; margin: 3mm 0; }
+    .section-title { font-weight: bold; font-size: 10px; text-align: center; margin: 3mm 0; }
+    .info-row { display: flex; justify-content: space-between; font-size: 9px; margin: 1mm 0; }
+    .label { font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; margin: 3mm 0; }
+    th { font-size: 8px; font-weight: bold; border-bottom: 1px solid #000; padding: 1mm 0; text-align: left; }
+    td { font-size: 9px; padding: 1mm 0; border-bottom: 1px dotted #ccc; }
+    .totals { margin: 3mm 0; }
+    .total-row { display: flex; justify-content: space-between; font-size: 10px; margin: 1mm 0; }
+    .total-final { font-size: 14px; font-weight: bold; margin-top: 2mm; }
+    .footer { text-align: center; font-size: 8px; margin-top: 5mm; border-top: 1px dashed #000; padding-top: 3mm; }
+    @media print { body { width: 80mm; padding: 2mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
   </style>
 </head>
 <body>
-  <!-- CABEÇALHO -->
   <div class="header">
     <div class="company-name">${fatura.empresa.nome}</div>
     <div class="company-info">
@@ -492,12 +400,9 @@ const VisualizarFaturaModal = ({
     </div>
   </div>
 
-  <!-- TIPO DE DOCUMENTO -->
   <div class="section-title">FACTURA RECIBO</div>
-  
   <div class="divider-double"></div>
 
-  <!-- DADOS DA FATURA -->
   <div class="info-row">
     <span class="label">Fatura nº:</span>
     <span>${fatura.numero}</span>
@@ -506,24 +411,16 @@ const VisualizarFaturaModal = ({
     <span class="label">Data:</span>
     <span>${formatDate(fatura.dataEmissao)}</span>
   </div>
-  
   <div class="divider"></div>
 
-  <!-- DADOS DO CLIENTE -->
   <div class="info-row">
     <span class="label">Cliente:</span>
     <span>${fatura.cliente.nome}</span>
   </div>
-  ${fatura.cliente.nif ? `
-  <div class="info-row">
-    <span class="label">NIF:</span>
-    <span>${fatura.cliente.nif}</span>
-  </div>
-  ` : ''}
+  ${fatura.cliente.nif ? `<div class="info-row"><span class="label">NIF:</span><span>${fatura.cliente.nif}</span></div>` : ""}
 
   <div class="divider-double"></div>
 
-  <!-- ITENS -->
   <table>
     <thead>
       <tr>
@@ -533,14 +430,11 @@ const VisualizarFaturaModal = ({
         <th style="width:25%;text-align:right;">Total</th>
       </tr>
     </thead>
-    <tbody>
-      ${itensHtml}
-    </tbody>
+    <tbody>${itensHtml}</tbody>
   </table>
 
   <div class="divider-double"></div>
 
-  <!-- TOTAIS -->
   <div class="totals">
     <div class="total-row">
       <span>Subtotal (sem IVA):</span>
@@ -558,7 +452,6 @@ const VisualizarFaturaModal = ({
 
   <div class="divider"></div>
 
-  <!-- PAGAMENTO -->
   <div class="info-row">
     <span class="label">Pagamento:</span>
     <span>${formaPagamentoLabel}</span>
@@ -569,15 +462,8 @@ const VisualizarFaturaModal = ({
   </div>
 
   ${hashFiscalHtml}
+  ${qrCodeUrl ? `<div class="divider"></div><div style="text-align:center;">${qrCodeHtml}</div>` : ""}
 
-  ${qrCodeUrl ? `
-  <div class="divider"></div>
-  <div style="text-align:center;">
-    ${qrCodeHtml}
-  </div>
-  ` : ''}
-
-  <!-- RODAPÉ -->
   <div class="footer">
     <div>Obrigado pela preferência!</div>
     <div>Volte sempre</div>
@@ -586,8 +472,6 @@ const VisualizarFaturaModal = ({
       Válido para efeitos fiscais
     </div>
   </div>
-
-  <!-- ESPAÇO PARA CORTE -->
   <div style="height: 10mm;"></div>
 </body>
 </html>`;
@@ -595,10 +479,8 @@ const VisualizarFaturaModal = ({
 
   const handlePrint = async () => {
     setIsPrinting(true);
-
     try {
       const printContent = generateThermalPrintContent();
-
       const iframe = document.createElement("iframe");
       iframe.style.position = "absolute";
       iframe.style.width = "0px";
@@ -611,7 +493,6 @@ const VisualizarFaturaModal = ({
         iframeDoc.open();
         iframeDoc.write(printContent);
         iframeDoc.close();
-
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
 
@@ -732,8 +613,8 @@ const VisualizarFaturaModal = ({
         <div className="footer-legal-preview">
           Documento processado por computador — Válido para efeitos fiscais.
           <br />
-          Certificado nº {fatura.empresa.codigoEstabelecimento ?? "001"} —
-          NIF {fatura.empresa.nif}
+          Certificado nº {fatura.empresa.codigoEstabelecimento ?? "001"} — NIF{" "}
+          {fatura.empresa.nif}
           <br />
           Não aceitamos devolução / troca após a emissão.
         </div>
@@ -754,30 +635,13 @@ const VisualizarFaturaModal = ({
 .header-preview { text-align: center; margin-bottom: 2mm; }
 .company-name-preview { font-size: 12pt; font-weight: 700; margin-bottom: 1mm; text-transform: uppercase; }
 .company-line-preview { font-size: 8pt; line-height: 1.35; }
-
-.doc-header-preview {
-  display: flex; justify-content: space-between; align-items: center;
-  font-size: 11pt; font-weight: 700;
-  border-top: 1px dashed #000; border-bottom: 1px dashed #000;
-  padding: 1mm 0; margin: 2mm 0 1mm;
-}
+.doc-header-preview { display: flex; justify-content: space-between; align-items: center; font-size: 11pt; font-weight: 700; border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 1mm 0; margin: 2mm 0 1mm; }
 .doc-num-preview { font-size: 10pt; }
 .doc-title-preview { font-size: 11pt; }
 .doc-date-preview { text-align: center; font-size: 8pt; margin-bottom: 2mm; }
-
-.cliente-box-preview {
-  border: 1px dashed #000; padding: 1.5mm 2mm;
-  margin-bottom: 2mm; font-size: 9pt; line-height: 1.35;
-}
-
-table.items-preview {
-  width: 100%; border-collapse: collapse;
-  margin: 1.5mm 0; font-size: 8pt;
-}
-table.items-preview thead th {
-  font-weight: 700; text-align: center; padding: 1mm 0.3mm;
-  border-top: 1px solid #000; border-bottom: 1px solid #000;
-}
+.cliente-box-preview { border: 1px dashed #000; padding: 1.5mm 2mm; margin-bottom: 2mm; font-size: 9pt; line-height: 1.35; }
+table.items-preview { width: 100%; border-collapse: collapse; margin: 1.5mm 0; font-size: 8pt; }
+table.items-preview thead th { font-weight: 700; text-align: center; padding: 1mm 0.3mm; border-top: 1px solid #000; border-bottom: 1px solid #000; }
 .col-desc-preview { width: 40%; text-align: left; padding-left: 1mm; }
 .col-qtd-preview  { width: 10%; }
 .col-preco-preview{ width: 20%; }
@@ -789,81 +653,81 @@ table.items-preview tbody td { padding: 0.8mm 0.3mm; font-size: 8pt; vertical-al
 .preco-preview{ text-align: right; }
 .iva-preview  { text-align: center; }
 .total-preview{ text-align: right; font-weight: 700; }
-
-.totais-box-preview {
-  border-top: 1px solid #000; border-bottom: 1px solid #000;
-  padding: 1.5mm 0; margin: 2mm 0; font-size: 9pt;
-}
+.totais-box-preview { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 1.5mm 0; margin: 2mm 0; font-size: 9pt; }
 .totais-row-preview { display: flex; justify-content: space-between; padding: 0.4mm 0; }
-.totais-row-preview.total-preview {
-  font-weight: 700; font-size: 12pt; margin-top: 1mm; padding-top: 1mm;
-  border-top: 1px dashed #000;
-}
-
+.totais-row-preview.total-preview { font-weight: 700; font-size: 12pt; margin-top: 1mm; padding-top: 1mm; border-top: 1px dashed #000; }
 .pgto-box-preview { font-size: 9pt; padding: 1mm 0; margin: 1mm 0; }
 .pgto-box-preview div { padding: 0.3mm 0; }
-
-.footer-legal-preview {
-  font-size: 7.5pt; text-align: center; margin-top: 2mm; line-height: 1.4;
-}
-
+.footer-legal-preview { font-size: 7.5pt; text-align: center; margin-top: 2mm; line-height: 1.4; }
 .qr-box-preview { text-align: center; margin-top: 3mm; }
 .qr-img-preview { width: 28mm; height: 28mm; image-rendering: pixelated; }
 .qr-label-preview { font-size: 6.5pt; margin-top: 1mm; color: #333; }
 `;
 
-
   return (
     <>
       <style>{previewStyles}</style>
       <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 bg-gray-100">
-          <div className="sticky top-0 z-10 bg-white border-b px-6 py-4 flex justify-between items-center shadow-sm">
+        <DialogContent className="max-w-[95vw] sm:max-w-4xl max-h-[90vh] overflow-y-auto p-0 bg-gray-100">
+          <div className="sticky top-0 z-10 bg-white border-b px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-sm">
             <DialogHeader className="p-0">
-              <DialogTitle className="flex items-center gap-2 text-xl">
-                <FileText className="w-5 h-5 text-violet-600" />
+              <DialogTitle className="flex items-center gap-2 text-base sm:text-xl">
+                <FileText className="w-5 h-5 text-teal-600" />
                 Fatura - {fatura.numero}
               </DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="text-xs sm:text-sm">
                 Documento fiscal válido conforme legislação angolana
               </DialogDescription>
             </DialogHeader>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 onClick={generatePDF}
                 disabled={isGeneratingPDF}
-                className="bg-green-600 hover:bg-green-700"
+                className="bg-green-600 hover:bg-green-700 text-xs sm:text-sm"
+                size="sm"
               >
                 {isGeneratingPDF ? (
-                  <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
+                  <LoaderCircle className="w-4 h-4 sm:mr-2 animate-spin" />
                 ) : (
-                  <Download className="w-4 h-4 mr-2" />
+                  <Download className="w-4 h-4 sm:mr-2" />
                 )}
-                PDF
+                <span className="hidden sm:inline">
+                  {isGeneratingPDF ? "Gerando..." : "PDF"}
+                </span>
+                <span className="sm:hidden">PDF</span>
               </Button>
               <Button
                 onClick={handlePrint}
                 disabled={isPrinting}
-                className="bg-violet-600 hover:bg-violet-700"
+                className="bg-teal-600 hover:bg-teal-700 text-xs sm:text-sm"
+                size="sm"
               >
                 {isPrinting ? (
-                  <LoaderCircle className="w-4 h-4 mr-2 animate-spin" />
+                  <LoaderCircle className="w-4 h-4 sm:mr-2 animate-spin" />
                 ) : (
-                  <Printer className="w-4 h-4 mr-2" />
+                  <Printer className="w-4 h-4 sm:mr-2" />
                 )}
-                Imprimir
+                <span className="hidden sm:inline">
+                  {isPrinting ? "Imprimindo..." : "Imprimir"}
+                </span>
+                <span className="sm:hidden">Imprimir</span>
               </Button>
-              <Button variant="outline" onClick={onClose}>
-                <X className="w-4 h-4 mr-2" />
-                Fechar
+              <Button
+                variant="outline"
+                onClick={onClose}
+                size="sm"
+                className="text-xs sm:text-sm"
+              >
+                <X className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Fechar</span>
               </Button>
             </div>
           </div>
 
-          <div className="flex justify-center p-6">
+          <div className="flex justify-center p-3 sm:p-6">
             <div
               ref={faturaRef}
-              className="bg-white shadow-xl"
+              className="bg-white shadow-xl overflow-x-auto"
               style={{
                 width: "80mm",
                 padding: "2mm 3mm 4mm",
@@ -881,7 +745,6 @@ table.items-preview tbody td { padding: 0.8mm 0.3mm; font-size: 8pt; vertical-al
     </>
   );
 };
-
 
 const DetalhesFaturaModal = ({
   open,
@@ -910,18 +773,20 @@ const DetalhesFaturaModal = ({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="w-[95vw] sm:max-w-3xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl">
+          <DialogTitle className="flex items-center gap-2 text-base sm:text-xl">
             {isNotaCredito ? (
-              <FileMinusIcon className="w-5 h-5 text-violet-600" />
+              <FileMinusIcon className="w-5 h-5 text-teal-600" />
             ) : (
-              <FileText className="w-5 h-5 text-violet-600" />
+              <FileText className="w-5 h-5 text-teal-600" />
             )}
-            {isNotaCredito ? "Nota de Crédito" : "Detalhes da Fatura"} -{" "}
-            {fatura.numero}
+            <span className="truncate">
+              {isNotaCredito ? "Nota de Crédito" : "Detalhes da Fatura"} -{" "}
+              {fatura.numero}
+            </span>
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-xs sm:text-sm">
             {isNotaCredito
               ? "Documento de anulação/correção fiscal"
               : "Visualização completa dos detalhes da fatura eletrônica"}
@@ -936,18 +801,19 @@ const DetalhesFaturaModal = ({
               </p>
             </div>
           )}
-          <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50 rounded-lg">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 p-3 sm:p-4 bg-gray-50 rounded-lg">
             <div>
               <p className="text-xs text-gray-500">Status</p>
               <Badge
-                className={`mt-1 ${isNotaCredito
-                  ? "bg-orange-100 text-orange-700"
-                  : fatura.status === "EMITIDA"
-                    ? "bg-blue-100 text-blue-700"
-                    : fatura.status === "PAGA"
-                      ? "bg-green-100 text-green-700"
-                      : "bg-red-100 text-red-700"
-                  } border-0`}
+                className={`mt-1 ${
+                  isNotaCredito
+                    ? "bg-orange-100 text-orange-700"
+                    : fatura.status === "EMITIDA"
+                      ? "bg-blue-100 text-blue-700"
+                      : fatura.status === "PAGA"
+                        ? "bg-green-100 text-green-700"
+                        : "bg-red-100 text-red-700"
+                } border-0`}
               >
                 {isNotaCredito
                   ? "Nota de Crédito"
@@ -958,7 +824,7 @@ const DetalhesFaturaModal = ({
                       : "Cancelada"}
               </Badge>
             </div>
-            <div className="text-right">
+            <div className="sm:text-right">
               <p className="text-xs text-gray-500">Data de Emissão</p>
               <p className="text-sm font-medium">
                 {formatDate(fatura.dataEmissao)}
@@ -966,14 +832,16 @@ const DetalhesFaturaModal = ({
             </div>
           </div>
 
-          <div className="border rounded-lg p-4">
-            <h3 className="font-semibold flex items-center gap-2 mb-3">
-              <User className="w-4 h-4 text-violet-600" />
+          <div className="border rounded-lg p-3 sm:p-4">
+            <h3 className="font-semibold flex items-center gap-2 mb-3 text-sm sm:text-base">
+              <User className="w-4 h-4 text-teal-600" />
               Dados do Cliente
             </h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
-                <p className="text-sm font-medium">{fatura.cliente.nome}</p>
+                <p className="text-sm font-medium break-words">
+                  {fatura.cliente.nome}
+                </p>
                 {fatura.cliente.nif && (
                   <p className="text-xs text-gray-500">
                     NIF: {fatura.cliente.nif}
@@ -997,7 +865,7 @@ const DetalhesFaturaModal = ({
             </div>
           </div>
 
-          <div className="border rounded-lg overflow-hidden">
+          <div className="border rounded-lg overflow-x-auto">
             <Table>
               <TableHeader className="bg-gray-50">
                 <TableRow>
@@ -1029,7 +897,9 @@ const DetalhesFaturaModal = ({
           </div>
 
           <div
-            className={`border rounded-lg p-4 ${isNotaCredito ? "bg-orange-50" : "bg-gray-50"}`}
+            className={`border rounded-lg p-3 sm:p-4 ${
+              isNotaCredito ? "bg-orange-50" : "bg-gray-50"
+            }`}
           >
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
@@ -1057,11 +927,11 @@ const DetalhesFaturaModal = ({
                 </span>
               </div>
               <div className="border-t pt-2 mt-2">
-                <div className="flex justify-between font-bold text-lg">
+                <div className="flex justify-between font-bold text-base sm:text-lg">
                   <span>Total</span>
                   <span
                     className={
-                      isNotaCredito ? "text-red-600" : "text-violet-600"
+                      isNotaCredito ? "text-red-600" : "text-teal-600"
                     }
                   >
                     {formatCurrency(fatura.totais.totalPagar)}
@@ -1072,7 +942,7 @@ const DetalhesFaturaModal = ({
           </div>
 
           <div className="flex justify-end gap-2 pt-4">
-            <Button variant="outline" onClick={onClose}>
+            <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">
               Fechar
             </Button>
           </div>
@@ -1081,7 +951,6 @@ const DetalhesFaturaModal = ({
     </Dialog>
   );
 };
-
 
 export const Faturas = () => {
   const { user } = useAuthStore();
@@ -1104,8 +973,11 @@ export const Faturas = () => {
   const isOperator = userRole === "OPERADOR" || userRole === "OPERADOR_CAIXA";
   const hasAccess = isAdmin || isOperator;
 
-
-  const { data: faturas = [], isLoading, refetch } = useQuery<FaturaData[]>({
+  const {
+    data: faturas = [],
+    isLoading,
+    refetch,
+  } = useQuery<FaturaData[]>({
     queryKey: ["faturas"],
     queryFn: async () => {
       const response = await api.get("/fatura/getAll");
@@ -1131,10 +1003,10 @@ export const Faturas = () => {
         },
 
         empresa: {
-          nome: f.empresaNome ?? "EKO - COMÉRCIO GERAL (SU), LDA",
-          nif: f.empresaNIF ?? "5003862524",
-          endereco: f.empresaEndereco ?? "",
-          telefone: f.empresaTelefone ?? "",
+          nome: f.empresaNome ?? EMPRESA_INFO.nome,
+          nif: f.empresaNIF ?? EMPRESA_INFO.nif,
+          endereco: f.empresaEndereco ?? EMPRESA_INFO.endereco,
+          telefone: f.empresaTelefone ?? EMPRESA_INFO.telefone,
           email: f.empresaEmail,
         },
 
@@ -1157,7 +1029,10 @@ export const Faturas = () => {
           totalPagar: f.totalPagar ?? 0,
         },
 
-        formaPagamento: (f.formaPagamento ?? "CACHE") as "MISTO" | "TPA" | "CACHE",
+        formaPagamento: (f.formaPagamento ?? "CACHE") as
+          | "MISTO"
+          | "TPA"
+          | "CACHE",
         operador: f.operador,
         operadorId: f.operadorId,
         hashFiscal: f.hashFiscal,
@@ -1168,13 +1043,17 @@ export const Faturas = () => {
     },
     staleTime: 1000 * 30,
   });
+
   const getFaturasVisiveis = (): FaturaData[] => {
     if (isAdmin) return faturas;
     const userId = user?.id_user;
     if (!userId) return [];
 
-    return faturas.filter((f) => (f.operadorId && f.operadorId === userId)
-      || (!f.operadorId && f.operador === user?.name));
+    return faturas.filter(
+      (f) =>
+        (f.operadorId && f.operadorId === userId) ||
+        (!f.operadorId && f.operador === user?.name),
+    );
   };
 
   const cancelarFaturaMutation = useMutation({
@@ -1186,7 +1065,9 @@ export const Faturas = () => {
       return response.data;
     },
     onSuccess: (data) => {
-      toast.success(`Fatura cancelada. Nota de Crédito ${data.numero} emitida.`);
+      toast.success(
+        `Fatura cancelada. Nota de Crédito ${data.numero} emitida.`,
+      );
       queryClient.invalidateQueries({ queryKey: ["faturas"] });
       queryClient.invalidateQueries({ queryKey: ["produtos-vendidos"] });
       setFaturaParaCancelar(null);
@@ -1240,7 +1121,7 @@ export const Faturas = () => {
   const getStatusBadge = (fatura: FaturaData) => {
     if (fatura.numero.startsWith("NC ")) {
       return (
-        <Badge className="bg-yellow-100 text-yellow-700 border-0">
+        <Badge className="bg-yellow-100 text-yellow-700 border-0 text-xs">
           <FileMinus className="w-3 h-3 mr-1" />
           Nota de Crédito
         </Badge>
@@ -1250,19 +1131,25 @@ export const Faturas = () => {
     switch (fatura.status) {
       case "EMITIDA":
         return (
-          <Badge className="bg-blue-100 text-blue-700 border-0">Emitida</Badge>
+          <Badge className="bg-blue-100 text-blue-700 border-0 text-xs">
+            Emitida
+          </Badge>
         );
       case "PAGA":
         return (
-          <Badge className="bg-green-100 text-green-700 border-0">Paga</Badge>
+          <Badge className="bg-green-100 text-green-700 border-0 text-xs">
+            Paga
+          </Badge>
         );
       case "CANCELADA":
         return (
-          <Badge className="bg-red-100 text-red-700 border-0">Cancelada</Badge>
+          <Badge className="bg-red-100 text-red-700 border-0 text-xs">
+            Cancelada
+          </Badge>
         );
       default:
         return (
-          <Badge className="bg-gray-100 text-gray-700 border-0">
+          <Badge className="bg-gray-100 text-gray-700 border-0 text-xs">
             {fatura.status}
           </Badge>
         );
@@ -1272,7 +1159,6 @@ export const Faturas = () => {
   const faturasVisiveis = getFaturasVisiveis();
 
   const filteredFaturas = faturasVisiveis.filter((fatura) => {
-
     const matchesSearch =
       fatura.numero.toLowerCase().includes(searchTerm.toLowerCase()) ||
       fatura.cliente.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -1308,9 +1194,9 @@ export const Faturas = () => {
 
   if (!hasAccess) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-200px)]">
+      <div className="flex items-center justify-center h-[calc(100vh-200px)] p-4">
         <Card className="max-w-md w-full">
-          <CardContent className="p-8 text-center">
+          <CardContent className="p-6 sm:p-8 text-center">
             <div className="inline-flex p-4 bg-red-100 rounded-full mb-4">
               <ShieldAlert className="w-12 h-12 text-red-600" />
             </div>
@@ -1333,26 +1219,26 @@ export const Faturas = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <LoaderCircle className="h-8 w-8 animate-spin text-violet-600" />
+        <LoaderCircle className="h-8 w-8 animate-spin text-teal-600" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div className="space-y-4 sm:space-y-6 p-3 sm:p-6 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
+          <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
             {isAdmin ? "Gestão de Faturas" : "Minhas Faturas"}
           </h1>
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-xs sm:text-sm text-gray-600 mt-1">
             {isAdmin
               ? "Gerencie, visualize e imprima todas as faturas emitidas"
               : "Visualize e imprima as faturas do seu turno"}
           </p>
           {isOperator && (
             <div className="mt-2">
-              <Badge className="bg-violet-100 text-violet-700 border-0">
+              <Badge className="bg-teal-100 text-teal-700 border-0 text-xs">
                 <User className="w-3 h-3 mr-1" />
                 Operador: {user?.name || user?.email}
               </Badge>
@@ -1362,33 +1248,34 @@ export const Faturas = () => {
         <Button
           onClick={() => refetch()}
           variant="outline"
-          className="border-violet-200 text-violet-600 hover:bg-violet-50"
+          className="border-teal-200 text-teal-600 hover:bg-teal-50 text-xs sm:text-sm"
+          size="sm"
         >
-          <RefreshCw className="w-4 h-4 mr-2" />
-          Atualizar
+          <RefreshCw className="w-4 h-4 sm:mr-2" />
+          <span className="hidden sm:inline">Atualizar</span>
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
         <Card className="border-0 shadow-lg bg-gradient-to-r from-blue-500 to-blue-600 text-white">
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-white/80">
+                <p className="text-xs sm:text-sm text-white/80">
                   {isAdmin ? "Total de Faturas" : "Minhas Faturas"}
                 </p>
-                <p className="text-2xl font-bold">{totalFaturas}</p>
+                <p className="text-lg sm:text-2xl font-bold">{totalFaturas}</p>
               </div>
-              <FileText className="w-8 h-8 text-white/60" />
+              <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-white/60" />
             </div>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-lg bg-gradient-to-r from-green-500 to-green-600 text-white">
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-white/80">Valor Total</p>
-                <p className="text-2xl font-bold">
+                <p className="text-xs sm:text-sm text-white/80">Valor Total</p>
+                <p className="text-lg sm:text-2xl font-bold">
                   {totalValor.toLocaleString("pt-PT", {
                     style: "currency",
                     currency: "AOA",
@@ -1396,59 +1283,63 @@ export const Faturas = () => {
                   })}
                 </p>
               </div>
-              <DollarSign className="w-8 h-8 text-white/60" />
+              <DollarSign className="w-6 h-6 sm:w-8 sm:h-8 text-white/60" />
             </div>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-lg bg-gradient-to-r from-blue-400 to-blue-500 text-white">
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-white/80">Emitidas</p>
-                <p className="text-2xl font-bold">{totalEmitidas}</p>
+                <p className="text-xs sm:text-sm text-white/80">Emitidas</p>
+                <p className="text-lg sm:text-2xl font-bold">{totalEmitidas}</p>
               </div>
-              <FileText className="w-8 h-8 text-white/60" />
+              <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-white/60" />
             </div>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-lg bg-gradient-to-r from-orange-400 to-orange-500 text-white">
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-white/80">Notas de Crédito</p>
-                <p className="text-2xl font-bold">{totalNotasCredito}</p>
+                <p className="text-xs sm:text-sm text-white/80">
+                  Notas de Crédito
+                </p>
+                <p className="text-lg sm:text-2xl font-bold">
+                  {totalNotasCredito}
+                </p>
               </div>
-              <FileMinus className="w-8 h-8 text-white/60" />
+              <FileMinus className="w-6 h-6 sm:w-8 sm:h-8 text-white/60" />
             </div>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-lg bg-gradient-to-r from-green-400 to-green-500 text-white">
-          <CardContent className="p-4">
+          <CardContent className="p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-white/80">Pagas</p>
-                <p className="text-2xl font-bold">{totalPagas}</p>
+                <p className="text-xs sm:text-sm text-white/80">Pagas</p>
+                <p className="text-lg sm:text-2xl font-bold">{totalPagas}</p>
               </div>
-              <CheckCircle2 className="w-8 h-8 text-white/60" />
+              <CheckCircle2 className="w-6 h-6 sm:w-8 sm:h-8 text-white/60" />
             </div>
           </CardContent>
         </Card>
       </div>
 
       <Card className="border-0 shadow-lg">
-        <CardContent className="p-4">
-          <div className="flex flex-col md:flex-row gap-4">
+        <CardContent className="p-3 sm:p-4">
+          <div className="flex flex-col md:flex-row gap-3 sm:gap-4">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
               <Input
                 placeholder="Pesquisar por número, cliente ou NIF..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+                className="pl-10 text-sm"
               />
             </div>
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full md:w-[180px]">
                 <Filter className="w-4 h-4 mr-2" />
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
@@ -1464,17 +1355,18 @@ export const Faturas = () => {
               type="date"
               value={filterDate}
               onChange={(e) => setFilterDate(e.target.value)}
-              className="w-[200px]"
+              className="w-full md:w-[200px] text-sm"
               placeholder="Data de emissão"
             />
             {filterDate && (
               <Button
                 variant="ghost"
                 onClick={() => setFilterDate("")}
-                className="text-gray-500"
+                className="text-gray-500 text-xs sm:text-sm"
+                size="sm"
               >
-                <X className="w-4 h-4 mr-2" />
-                Limpar data
+                <X className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Limpar data</span>
               </Button>
             )}
           </div>
@@ -1490,23 +1382,23 @@ export const Faturas = () => {
                   <TableHead className="text-xs font-semibold text-gray-600">
                     Nº Fatura
                   </TableHead>
-                  <TableHead className="text-xs font-semibold text-gray-600">
+                  <TableHead className="text-xs font-semibold text-gray-600 hidden md:table-cell">
                     Data
                   </TableHead>
                   <TableHead className="text-xs font-semibold text-gray-600">
                     Cliente
                   </TableHead>
-                  <TableHead className="text-xs font-semibold text-gray-600">
+                  <TableHead className="text-xs font-semibold text-gray-600 hidden sm:table-cell">
                     NIF
                   </TableHead>
                   <TableHead className="text-xs font-semibold text-gray-600 text-right">
                     Total
                   </TableHead>
-                  <TableHead className="text-xs font-semibold text-gray-600">
+                  <TableHead className="text-xs font-semibold text-gray-600 hidden lg:table-cell">
                     Forma Pagamento
                   </TableHead>
                   {isAdmin && (
-                    <TableHead className="text-xs font-semibold text-gray-600">
+                    <TableHead className="text-xs font-semibold text-gray-600 hidden lg:table-cell">
                       Operador
                     </TableHead>
                   )}
@@ -1527,12 +1419,12 @@ export const Faturas = () => {
                     >
                       <div className="flex flex-col items-center gap-2">
                         <FileText className="w-12 h-12 text-gray-300" />
-                        <p className="text-gray-500">
+                        <p className="text-gray-500 text-sm">
                           {isOperator
                             ? "Nenhuma fatura encontrada no seu turno"
                             : "Nenhuma fatura encontrada"}
                         </p>
-                        <p className="text-sm text-gray-400">
+                        <p className="text-xs text-gray-400">
                           Tente ajustar os filtros de pesquisa
                         </p>
                       </div>
@@ -1541,23 +1433,26 @@ export const Faturas = () => {
                 ) : (
                   filteredFaturas.map((fatura) => {
                     const isNotaCredito = fatura.numero.startsWith("NC ");
-                    const formaPagamentoLabel = {
-                      CACHE: "Dinheiro",
-                      TPA: "Cartão",
-                      MISTO: "Misto",
-                    }[fatura.formaPagamento] ?? fatura.formaPagamento;
+                    const formaPagamentoLabel =
+                      {
+                        CACHE: "Dinheiro",
+                        TPA: "Cartão",
+                        MISTO: "Misto",
+                      }[fatura.formaPagamento] ?? fatura.formaPagamento;
 
                     return (
                       <TableRow
                         key={fatura.id || fatura.numero}
-                        className={`hover:bg-gray-50 ${isNotaCredito ? "bg-orange-50/30" : ""}`}
+                        className={`hover:bg-gray-50 ${
+                          isNotaCredito ? "bg-orange-50/30" : ""
+                        }`}
                       >
                         <TableCell className="font-mono font-medium text-sm">
                           <div className="flex items-center gap-1">
                             {isNotaCredito && (
                               <FileMinus className="w-3 h-3 text-orange-500" />
                             )}
-                            {fatura.numero}
+                            <span className="truncate">{fatura.numero}</span>
                           </div>
                           {fatura.faturaOriginal && (
                             <div className="text-[10px] text-gray-400 mt-0.5">
@@ -1565,7 +1460,7 @@ export const Faturas = () => {
                             </div>
                           )}
                         </TableCell>
-                        <TableCell className="text-sm whitespace-nowrap">
+                        <TableCell className="text-sm whitespace-nowrap hidden md:table-cell">
                           <div className="flex items-center gap-1">
                             <Calendar className="w-3 h-3 text-gray-400" />
                             {formatDate(fatura.dataEmissao)}
@@ -1574,23 +1469,24 @@ export const Faturas = () => {
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <User className="w-3 h-3 text-gray-400" />
-                            <span className="text-sm">
+                            <span className="text-sm truncate max-w-[120px] sm:max-w-[200px]">
                               {fatura.cliente.nome}
                             </span>
                           </div>
                         </TableCell>
-                        <TableCell className="font-mono text-sm">
+                        <TableCell className="font-mono text-sm hidden sm:table-cell">
                           {fatura.cliente.nif || "---"}
                         </TableCell>
                         <TableCell
-                          className={`text-right font-semibold ${isNotaCredito && fatura.totais.totalPagar < 0
-                            ? "text-red-600"
-                            : "text-violet-600"
-                            }`}
+                          className={`text-right font-semibold text-sm ${
+                            isNotaCredito && fatura.totais.totalPagar < 0
+                              ? "text-red-600"
+                              : "text-teal-600"
+                          }`}
                         >
                           {formatCurrency(fatura.totais.totalPagar)}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden lg:table-cell">
                           <div className="flex items-center gap-1">
                             <CreditCard className="w-3 h-3 text-gray-400" />
                             <span className="text-sm">
@@ -1599,13 +1495,13 @@ export const Faturas = () => {
                           </div>
                         </TableCell>
                         {isAdmin && (
-                          <TableCell className="text-sm">
+                          <TableCell className="text-sm hidden lg:table-cell">
                             {fatura.operador}
                           </TableCell>
                         )}
                         <TableCell>{getStatusBadge(fatura)}</TableCell>
                         <TableCell className="text-right">
-                          <div className="flex justify-end gap-2">
+                          <div className="flex justify-end gap-1">
                             <Button
                               variant="outline"
                               size="sm"
@@ -1613,10 +1509,10 @@ export const Faturas = () => {
                                 setSelectedFatura(fatura);
                                 setDetalhesOpen(true);
                               }}
-                              className="h-8"
+                              className="h-8 w-8 p-0"
                               title="Ver detalhes"
                             >
-                              <Eye className="w-3 h-3 mr-1" />
+                              <Eye className="w-4 h-4" />
                             </Button>
                             <Button
                               variant="outline"
@@ -1625,10 +1521,10 @@ export const Faturas = () => {
                                 setSelectedFatura(fatura);
                                 setVisualizerOpen(true);
                               }}
-                              className="h-8 bg-violet-50 hover:bg-violet-100 border-violet-200"
+                              className="h-8 w-8 p-0 bg-teal-50 hover:bg-teal-100 border-teal-200"
                               title="Visualizar/Imprimir fatura"
                             >
-                              <Printer className="w-3 h-3 mr-1" />
+                              <Printer className="w-4 h-4" />
                             </Button>
                             {isAdmin &&
                               fatura.status !== "CANCELADA" &&
@@ -1637,10 +1533,10 @@ export const Faturas = () => {
                                   variant="outline"
                                   size="sm"
                                   onClick={() => handleCancelarFatura(fatura)}
-                                  className="h-8 bg-red-50 hover:bg-red-100 border-red-200"
+                                  className="h-8 w-8 p-0 bg-red-50 hover:bg-red-100 border-red-200"
                                   title="Cancelar Fatura"
                                 >
-                                  <XCircle className="w-3 h-3 mr-1 text-red-600" />
+                                  <XCircle className="w-4 h-4 text-red-600" />
                                 </Button>
                               )}
                           </div>
