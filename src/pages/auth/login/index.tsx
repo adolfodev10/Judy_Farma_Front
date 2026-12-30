@@ -23,12 +23,15 @@ import {
   LoaderCircle,
   ArrowRight,
   AlertCircle,
+  ShieldCheck,
+  Pill,
+  Clock,
 } from "lucide-react";
 import { AlertDialogErrorMessage } from "@/components/alert-dialog";
 import { mapUser } from "@/lib/mapUser";
 
 const EMPRESA = {
-  nome: "EKO — Comércio Geral (SU), Lda",
+  nome: "SysFarma — Sistema de Gestão Farmacêutica",
   nif: "5003862524",
 };
 
@@ -109,22 +112,30 @@ export const Login = () => {
 
   return (
     <div
-      className={`w-full max-w-[400px] transition-all duration-700 motion-reduce:transition-none ${mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
-        }`}
+      className={`w-full max-w-[420px] transition-all duration-700 motion-reduce:transition-none ${
+        mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
+      }`}
     >
+      {/* Cabeçalho */}
       <div className="flex flex-col items-center mb-8">
         <Logo size="lg" />
-        <h1 className="mt-6 text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight text-center">
+        <div className="mt-5 flex items-center gap-2 rounded-full bg-teal-50 border border-teal-100 px-3 py-1">
+          <Pill className="w-3.5 h-3.5 text-teal-600" />
+          <span className="text-[11px] font-medium text-teal-700 tracking-wide">
+            Gestão Farmacêutica
+          </span>
+        </div>
+        <h1 className="mt-4 text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight text-center">
           Entrar na conta
         </h1>
         <p className="mt-1.5 text-sm text-slate-500 text-center">
           Bem-vindo de volta. Introduz os teus dados.
         </p>
         <p className="mt-3 text-[11px] uppercase tracking-wider text-slate-400 text-center">
-          {EMPRESA.nome} • NIF {EMPRESA.nif}
+          {EMPRESA.nome}
         </p>
         <p className="text-[10px] text-slate-400 text-center">
-          Software certificado AGT
+          Software certificado AGT • NIF {EMPRESA.nif}
         </p>
       </div>
 
@@ -145,8 +156,8 @@ export const Login = () => {
                 <FormControl>
                   <Input
                     type="email"
-                    placeholder="nome@empresa.com"
-                    className="h-11 rounded-lg border-slate-200 bg-white text-slate-900 placeholder:text-slate-500 focus-visible:border-slate-900 focus-visible:ring-0 focus-visible:ring-offset-0 transition-colors duration-200"
+                    placeholder="nome@farmacia.ao"
+                    className="h-11 rounded-lg border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-teal-600 focus-visible:ring-0 focus-visible:ring-offset-0 transition-colors duration-200"
                     {...field}
                     autoComplete="email"
                     disabled={isLoading}
@@ -168,7 +179,7 @@ export const Login = () => {
                   </FormLabel>
                   <Link
                     to="/auth/forgot-password"
-                    className="text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+                    className="text-xs font-medium text-slate-500 hover:text-teal-700 transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
                   >
                     Esqueceu?
                   </Link>
@@ -178,14 +189,14 @@ export const Login = () => {
                     <Input
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
-                      className="h-11 pr-11 rounded-lg border-slate-200 bg-white text-slate-900 placeholder:text-slate-500 focus-visible:border-slate-900 focus-visible:ring-0 focus-visible:ring-offset-0 transition-colors duration-200"
+                      className="h-11 pr-11 rounded-lg border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus-visible:border-teal-600 focus-visible:ring-0 focus-visible:ring-offset-0 transition-colors duration-200"
                       {...field}
                       autoComplete="current-password"
                       disabled={isLoading}
                     />
                     <button
                       type="button"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors duration-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
                       onClick={() => setShowPassword(!showPassword)}
                       tabIndex={-1}
                       aria-label={
@@ -224,7 +235,7 @@ export const Login = () => {
 
           <Button
             type="submit"
-            className="group w-full h-11 rounded-lg bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white font-medium text-sm shadow-lg shadow-violet-200 transition-all duration-200 motion-reduce:transition-none active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2"
+            className="group w-full h-11 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white font-medium text-sm shadow-lg shadow-teal-200 transition-all duration-200 motion-reduce:transition-none active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
             disabled={isLoading}
           >
             {isLoading ? (
@@ -243,23 +254,36 @@ export const Login = () => {
       </Form>
 
       {/* Rodapé legal */}
-      <p className="mt-6 text-center text-[11px] text-slate-400">
-        Ao entrar, concordas com os{" "}
-        <Link
-          to="/termos"
-          className="underline hover:text-slate-600 transition-colors"
-        >
-          Termos de Uso
-        </Link>{" "}
-        e a{" "}
-        <Link
-          to="/privacidade"
-          className="underline hover:text-slate-600 transition-colors"
-        >
-          Política de Privacidade
-        </Link>
-        .
-      </p>
+      <div className="mt-6 space-y-3">
+        <div className="flex items-center justify-center gap-4 text-[11px] text-slate-400">
+          <span className="flex items-center gap-1">
+            <ShieldCheck className="w-3 h-3" />
+            Dados protegidos
+          </span>
+          <span className="flex items-center gap-1">
+            <Clock className="w-3 h-3" />
+            Acesso 24/7
+          </span>
+        </div>
+
+        <p className="text-center text-[11px] text-slate-400">
+          Ao entrar, concordas com os{" "}
+          <Link
+            to="/termos"
+            className="underline hover:text-slate-600 transition-colors"
+          >
+            Termos de Uso
+          </Link>{" "}
+          e a{" "}
+          <Link
+            to="/privacidade"
+            className="underline hover:text-slate-600 transition-colors"
+          >
+            Política de Privacidade
+          </Link>
+          .
+        </p>
+      </div>
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { Link } from "react-router-dom";
 import { SidebarContext } from "@/components/ui/sidebar";
-import { Factory } from "lucide-react";
+import { Pill } from "lucide-react";
 
 type LogoProps = {
   collapsed?: boolean;
@@ -27,10 +27,10 @@ export const Logo = ({ collapsed, variant = "default", size = "md" }: LogoProps)
     return (
       <Link
         to="/home"
-        aria-label="EKO — Página inicial"
+        aria-label="SysFarma — Página inicial"
         className="flex items-center justify-center p-2 rounded-lg hover:bg-slate-100 transition-colors"
       >
-        <Factory className={`${sizeClasses.mark} text-violet-600`} aria-hidden="true" />
+        <Pill className={`${sizeClasses.mark} text-teal-600`} aria-hidden="true" />
       </Link>
     );
   }
@@ -39,20 +39,20 @@ export const Logo = ({ collapsed, variant = "default", size = "md" }: LogoProps)
   return (
     <Link
       to="/home"
-      aria-label="EKO — Página inicial"
+      aria-label="SysFarma — Página inicial"
       className={`flex flex-col items-center gap-1.5 group ${
         isSidebar ? "" : "py-2"
       }`}
     >
       <div className="flex items-center gap-2">
-        <Factory className={`${sizeClasses.mark} text-violet-600`} aria-hidden="true" />
+        <Pill className={`${sizeClasses.mark} text-teal-600`} aria-hidden="true" />
         <span className={`${sizeClasses.text} font-bold tracking-tight text-slate-900`}>
-          EKO
+          SysFarma
         </span>
       </div>
       {showSubtitle && (
         <p className="text-xs text-slate-500 text-center leading-tight">
-          Sistema de Manufaturação
+          Sistema de Gestão Farmacêutica
         </p>
       )}
     </Link>
