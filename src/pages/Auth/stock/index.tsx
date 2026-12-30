@@ -1,8 +1,8 @@
 import { funcaoRoutes } from "@/api/routes/funcao";
-import { ModalCreateProduct } from "@/components/modal-create-product";
-import { Pagination } from "@/components/pagination";
-import { Button } from "@/components/shadcn/ui/button";
-import { Input } from "@/components/shadcn/ui/input";
+import { ModalCreateProduct } from "@/components/input-icon";
+import { Pagination } from "@/components/modal-product";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -10,7 +10,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/shadcn/ui/table";
+} from "@/components/ui/table";
 
 import { addProductRoutes } from "@/modules/services/api/routes/product/add";
 import { stockRoutes } from "@/modules/services/api/routes/stock";

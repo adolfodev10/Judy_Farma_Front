@@ -1,6 +1,6 @@
-import { Button } from "@/components/shadcn/ui/button";
-import { Input } from "@/components/shadcn/ui/input";
-import { Switch } from "@/components/shadcn/ui/switch";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { clientRoutes } from "@/modules/services/api/routes/client";
 import { invoiceRoutes } from "@/modules/services/api/routes/invoices";
 import { zodResolver } from "@hookform/resolvers/zod";

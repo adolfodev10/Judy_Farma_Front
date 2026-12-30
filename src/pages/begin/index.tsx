@@ -1,13 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { productRoutes } from "@/modules/services/api/routes/product";
-import { Button } from "@/components/shadcn/ui/button";
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { stockRoutes } from "@/modules/services/api/routes/stock";
 import { toast } from "sonner";
-import { Table } from "@/components/shadcn/ui/table";
+import { Table } from "@/components/ui/table";
 import { useNavigate } from "react-router-dom";
-import { Label } from "@/components/shadcn/ui/label";
-import { Input } from "@/components/shadcn/ui/input";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { format } from "date-fns";
 

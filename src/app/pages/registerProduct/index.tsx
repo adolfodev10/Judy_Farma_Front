@@ -5,21 +5,21 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/shadcn/ui/table";
+} from "@/components/ui/table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { productRoutes } from "@/modules/services/api/routes/product";
 import { useRef, useState } from "react";
-import { Pagination } from "@/components/pagination";
-import { Button } from "@/components/shadcn/ui/button";
+import { Pagination } from "@/components/modal-product";
+import { Button } from "@/components/ui/button";
 import { Eye, PencilIcon, PlusCircle, Printer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Card } from "@/components/shadcn/ui/card";
-import { Select, SelectItem } from "@/components/shadcn/ui/select";
-import { Label } from "@/components/shadcn/ui/label";
-import { Input } from "@/components/shadcn/ui/input";
+import { Card } from "@/components/ui/card";
+import { Select, SelectItem } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { useAuthStore } from "@/modules/services/store/auth-store";
 import { funcaoRoutes } from "@/api/routes/funcao";
-import { ModalCreateProductFarma } from "@/components/modal-product";
+import { ModalCreateProductFarma } from "@/components/modal-estoque";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";

@@ -9,8 +9,8 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/shadcn";
-import { Button } from "@/components/shadcn/ui/button";
-import { DatePicker } from "@/components/shadcn/ui/date-picker";
+import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
   Table,
   TableBody,
@@ -18,7 +18,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/shadcn/ui/table";
+} from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/shadcn";
 import { vendaRoutes } from "@/modules/services/api/routes/vendas";
 import { useQuery } from "@tanstack/react-query";

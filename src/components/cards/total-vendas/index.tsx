@@ -13,7 +13,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/shadcn/ui/card";
+} from "@/components/ui/card";
 import { ChartConfig, ChartContainer } from "@/components/ui/chart";
 import { useQuery } from "@tanstack/react-query";
 import { productRoutes } from "@/modules/services/api/routes/product";

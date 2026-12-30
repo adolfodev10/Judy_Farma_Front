@@ -10,14 +10,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/shadcn/ui/alert-dialog";
+} from "@/components/ui/alert-dialog";
 import { CircleCheck } from "lucide-react";
-import { Input } from "../shadcn/ui/input";
-import { Textarea } from "../shadcn/ui/textarea";
-import { Button } from "../shadcn/ui/button";
+import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
+import { Button } from "../ui/button";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { userRoutes } from "@/modules/services/api/routes/user";
-import { useToast } from "../shadcn/ui/use-toast";
+import { useToast } from "../ui/use-toast";
 import { useAuthStore } from "@/modules/services/store/auth-store";
 import { Link } from "react-router-dom";
 

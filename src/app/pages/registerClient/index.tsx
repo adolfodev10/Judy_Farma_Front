@@ -46,7 +46,7 @@ import {
 } from "@/components/shadcn";
 import { productRoutes } from "@/modules/services/api/routes/product";
 import { invoiceRoutes } from "@/modules/services/api/routes/invoices";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/shadcn/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -54,7 +54,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/shadcn/ui/table";
+} from "@/components/ui/table";
 import {
   Command,
   CommandEmpty,
@@ -62,7 +62,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/shadcn/ui/command";
+} from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 
 interface ClientForm {

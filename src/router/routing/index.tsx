@@ -1,16 +1,12 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Fragment, Suspense } from "react";
-
-import RouteWrapper from "../wrapper";
-import { IRouteProps } from "@/utils/types/router";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { WrapperRouter } from "../wrapperRouter";
+import RouteWrapper from "../wrapper";
 
 const Routing = () => {
   const routes = WrapperRouter();
   return (
-    <BrowserRouter
-      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-    >
+    <BrowserRouter>
       <Suspense fallback={<p>Carregando...</p>}>
         <Routes>
           {routes.map((path) => (

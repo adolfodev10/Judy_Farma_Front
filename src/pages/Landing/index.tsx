@@ -15,15 +15,15 @@ import {
   SelectValue,
   Badge,
 } from "@/components/shadcn";
-import { Skeleton } from "@/components/shadcn/ui/skeleton";
-import { ScrollArea } from "@/components/shadcn/ui/scroll-area";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
   CardDescription,
-} from "@/components/shadcn/ui/card";
+} from "@/components/ui/card";
 import { clientRoutes } from "@/modules/services/api/routes/client";
 import { invoiceRoutes } from "@/modules/services/api/routes/invoices";
 import { userRoutes } from "@/modules/services/api/routes/user";
@@ -79,12 +79,12 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/shadcn/ui/table";
-import { Progress } from "@/components/shadcn/ui/progress";
-import { Avatar, AvatarFallback } from "@/components/shadcn/ui/avatar";
-import { Input } from "@/components/shadcn/ui/input";
+} from "@/components/ui/table";
+import { Progress } from "@/components/ui/progress";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/shadcn/ui/tootip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tootip";
 
 // ============================================
 // COMPONENTES DE GRÁFICOS PERSONALIZADOS
