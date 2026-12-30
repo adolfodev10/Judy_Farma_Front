@@ -38,18 +38,20 @@ const StatCard = ({
   icon,
   trend,
   trendValue,
-  color = "#B032E7",
-  loading
+  color = "#0d9488",
+  loading,
 }: StatCardProps) => {
   const colorClasses = {
-    "#B032E7": "from-violet-500 to-purple-500",
+    "#0d9488": "from-teal-500 to-cyan-500",
     "#10b981": "from-green-500 to-emerald-500",
     "#f59e0b": "from-orange-500 to-amber-500",
     "#ef4444": "from-red-500 to-rose-500",
     "#3b82f6": "from-blue-500 to-cyan-500",
   };
 
-  const bgGradient = colorClasses[color as keyof typeof colorClasses] || "from-violet-500 to-purple-500";
+  const bgGradient =
+    colorClasses[color as keyof typeof colorClasses] ||
+    "from-teal-500 to-cyan-500";
 
   return (
     <Card className="border-0 shadow-lg overflow-hidden group hover:shadow-xl transition-all duration-300">
@@ -62,7 +64,9 @@ const StatCard = ({
           </div>
         ) : (
           <>
-            <div className={`bg-gradient-to-r ${bgGradient} px-6 py-3 flex items-center justify-between`}>
+            <div
+              className={`bg-gradient-to-r ${bgGradient} px-6 py-3 flex items-center justify-between`}
+            >
               <h2 className="text-sm font-medium text-white/90">{title}</h2>
               <div className="p-1.5 bg-white/20 rounded-lg backdrop-blur-sm">
                 {icon}
@@ -78,9 +82,17 @@ const StatCard = ({
                   {trend && (
                     <Badge
                       variant="outline"
-                      className={`ml-2 ${trend === "up" ? "bg-green-50 text-green-700 border-green-200" : "bg-red-50 text-red-700 border-red-200"}`}
+                      className={`ml-2 ${
+                        trend === "up"
+                          ? "bg-green-50 text-green-700 border-green-200"
+                          : "bg-red-50 text-red-700 border-red-200"
+                      }`}
                     >
-                      {trend === "up" ? <TrendingUp className="w-3 h-3 mr-1" /> : <TrendingDown className="w-3 h-3 mr-1" />}
+                      {trend === "up" ? (
+                        <TrendingUp className="w-3 h-3 mr-1" />
+                      ) : (
+                        <TrendingDown className="w-3 h-3 mr-1" />
+                      )}
                       {trendValue}
                     </Badge>
                   )}
@@ -150,10 +162,10 @@ export const Home = () => {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
       <div className="mb-8">
         <div className="flex items-center gap-2 mb-2">
-          <div className="p-2 bg-gradient-to-r from-violet-500 to-purple-500 rounded-lg">
+          <div className="p-2 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-lg">
             <Sparkles className="w-5 h-5 text-white" />
           </div>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">
             Dashboard
           </h1>
         </div>
@@ -170,7 +182,7 @@ export const Home = () => {
           icon={<Users className="w-5 h-5 text-white" />}
           trend="up"
           trendValue="+12%"
-          color="#B032E7"
+          color="#0d9488"
           loading={loadingClientes}
         />
 
@@ -209,15 +221,15 @@ export const Home = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
-        <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-violet-50">
+        <Card className="border-0 shadow-sm bg-gradient-to-br from-white to-teal-50">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-gray-600">Taxa de Conversão</p>
                 <p className="text-lg font-semibold text-gray-900">68%</p>
               </div>
-              <div className="p-2 bg-violet-100 rounded-lg">
-                <Target className="w-4 h-4 text-violet-600" />
+              <div className="p-2 bg-teal-100 rounded-lg">
+                <Target className="w-4 h-4 text-teal-600" />
               </div>
             </div>
           </CardContent>
@@ -268,7 +280,8 @@ export const Home = () => {
 
       <div className="mt-8 text-center">
         <p className="text-xs text-gray-400">
-          Última atualização: {new Date().toLocaleDateString("pt-AO")} às {new Date().toLocaleTimeString("pt-AO")}
+          Última atualização: {new Date().toLocaleDateString("pt-AO")} às{" "}
+          {new Date().toLocaleTimeString("pt-AO")}
         </p>
       </div>
     </div>

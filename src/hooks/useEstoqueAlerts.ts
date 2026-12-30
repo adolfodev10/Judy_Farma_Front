@@ -1,14 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
-import { api } from "@/modules/services/api/axios";
-
-export const useEstoqueAlerts = (enabled = true) => {
-  return useQuery({
-    queryKey: ["estoque-alerts"],
-    queryFn: async () => {
-      const response = await api.get("/notifications/estoque-alerts");
-      return response.data?.alerts || { produtos: [], materiasPrimas: [], total: 0 };
+export const useEstoqueAlerts = (_enabled?: boolean) => {
+  return {
+    data: {
+      total: 0,
+      produtos: [],
+      materiasPrimas: [],
     },
-    refetchInterval: 60000,
-    enabled,
-  });
+    isLoading: false,
+    error: null,
+  };
 };

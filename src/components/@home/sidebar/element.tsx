@@ -27,6 +27,7 @@ export const elementOperador = [
   { icon: Banknote, name: "Caixa", path: "/home/caixa" },
   { icon: ShoppingCart, name: "Produtos", path: "/home/produtos" },
   { icon: Building2, name: "Clientes", path: "/home/clientes" },
+  { icon: FileText, name: "Logs do Sistema", path: "/home/logs" },
 ];
 
 export const elementAdmin = [

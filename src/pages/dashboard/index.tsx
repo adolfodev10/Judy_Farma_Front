@@ -22,7 +22,6 @@ import { useAuthStore } from "@/modules/services/store/auth-store";
 import { clientRoutes } from "@/modules/services/api/clients";
 import { dividaRoutes } from "@/modules/services/api/dividas";
 import { vendaRoutes } from "@/modules/services/api/vendas";
-import { api } from "@/modules/services/api/axios";
 
 import {
   Activity, DollarSign, Factory, Package, PieChart as PieIcon,
@@ -422,11 +421,8 @@ export default function Dashboard() {
   const userRole = (user?.role as UserRole) || "OPERADOR";
   const isAdmin = userRole === "ADMINISTRADOR";
 
-  const { data: producoes, isLoading: producoesLoading } = useQuery({
-    queryKey: ["producoes"],
-    queryFn: async () => (await api.get("/producao/getAll")).data?.producoes || [],
-    enabled: userRole !== "OPERADOR",
-  });
+ const producoes: any[] = [];
+const producoesLoading = false;
 
   const { data: clients } = useQuery({
     queryKey: ["clients"],

@@ -6,7 +6,12 @@ import RouteWrapper from "./wrapper";
 const Routing = () => {
   const routes = WrapperRouter();
   return (
-    <BrowserRouter>
+    <BrowserRouter
+      future={{
+        v7_startTransition: true,
+        v7_relativeSplatPath: true
+      }}
+    >
       <Suspense fallback={<p>Carregando...</p>}>
         <Routes>
           {routes.map((path) => (
