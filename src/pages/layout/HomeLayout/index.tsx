@@ -16,7 +16,6 @@ export const HomeLayout = () => {
   const getUserInfo = useQuery({
     queryKey: ["user"],
     queryFn: async () => await userRoutes.getUserById(userId),
-    refetchInterval: 30,
   });
 
   return (

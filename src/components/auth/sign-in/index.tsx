@@ -88,10 +88,10 @@ export function SignInForm() {
   };
 
   return (
-    <section className="flex flex-col m-auto items-center justify-center min-h-screen w-full p-4 sm:p-6 md:p-8 bg-gradient-to-br from-slate-50 to-slate-100/50 dark:from-gray-900 dark:to-gray-950">
-      <div className="flex flex-col items-center w-full max-w-md">
+    <section className="flex overflow-hidden flex-col m-auto items-center justify-center min-h-screen w-full p-4 sm:p-6 md:p-8 bg-gradient-to-br from-slate-50 to-slate-100/50 dark:from-gray-900 dark:to-gray-950">
+      <div className="flex flex-col items-center w-full max-w-md overflow-hidden">
 
-        <div className="py-6 text-center">
+        <div className="py-6 text-center overflow-hidden">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
             Bem-vindo de volta!
           </h1>
