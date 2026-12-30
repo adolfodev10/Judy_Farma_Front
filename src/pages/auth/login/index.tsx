@@ -112,16 +112,16 @@ export const Login = () => {
 
   return (
     <div
-      className={`w-full max-w-[420px] transition-all duration-700 motion-reduce:transition-none ${
+      className={`w-full max-w-[420px] md:max-w-[460px] px-4 sm:px-0 transition-all duration-700 motion-reduce:transition-none ${
         mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
       }`}
     >
       {/* Cabeçalho */}
       <div className="flex flex-col items-center mb-8">
         <Logo size="lg" />
-        <div className="mt-5 flex items-center gap-2 rounded-full bg-teal-50 border border-teal-100 px-3 py-1">
-          <Pill className="w-3.5 h-3.5 text-teal-600" />
-          <span className="text-[11px] font-medium text-teal-700 tracking-wide">
+        <div className="mt-5 flex items-center gap-2 rounded-full bg-teal-50 border border-teal-100 px-3 py-1 max-w-full">
+          <Pill className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+          <span className="text-[11px] font-medium text-teal-700 tracking-wide truncate">
             Gestão Farmacêutica
           </span>
         </div>
@@ -131,10 +131,10 @@ export const Login = () => {
         <p className="mt-1.5 text-sm text-slate-500 text-center">
           Bem-vindo de volta. Introduz os teus dados.
         </p>
-        <p className="mt-3 text-[11px] uppercase tracking-wider text-slate-400 text-center">
+        <p className="mt-3 text-[11px] sm:text-xs uppercase tracking-wider text-slate-400 text-center">
           {EMPRESA.nome}
         </p>
-        <p className="text-[10px] text-slate-400 text-center">
+        <p className="text-[10px] sm:text-[11px] text-slate-400 text-center">
           Software certificado AGT • NIF {EMPRESA.nif}
         </p>
       </div>
@@ -255,7 +255,7 @@ export const Login = () => {
 
       {/* Rodapé legal */}
       <div className="mt-6 space-y-3">
-        <div className="flex items-center justify-center gap-4 text-[11px] text-slate-400">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] text-slate-400">
           <span className="flex items-center gap-1">
             <ShieldCheck className="w-3 h-3" />
             Dados protegidos
@@ -266,7 +266,7 @@ export const Login = () => {
           </span>
         </div>
 
-        <p className="text-center text-[11px] text-slate-400">
+        <p className="text-center text-[11px] sm:text-xs text-slate-400">
           Ao entrar, concordas com os{" "}
           <Link
             to="/termos"
