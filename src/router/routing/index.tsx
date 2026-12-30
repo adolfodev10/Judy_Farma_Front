@@ -1,7 +1,7 @@
 import { Fragment, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { WrapperRouter } from "../wrapperRouter";
-import RouteWrapper from "../wrapper";
+import RouteWrapper from "./wrapper";
 
 const Routing = () => {
   const routes = WrapperRouter();

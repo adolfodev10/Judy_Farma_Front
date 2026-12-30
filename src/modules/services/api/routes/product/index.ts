@@ -1,18 +1,6 @@
+import { IProduct, IProducts } from "@/interfaces/routes/product";
 import { api } from "@/modules/axios";
 
-interface IProducts {
-    name_product?: string;
-    description: string;
-    price: string;
-    quantity: string;
-    date_validate: Date;
-    date_venda?: Date;
-    logo: string | null;
-    status: "NAO_VENDIDO" | "VENDIDO" | "EXPIRADO" | "VENDENDO";
-    created_at: string;
-    updated_at: string;
-
-}
 class ProductRoutes {
     async createProduct(p: IProduct) {
         const response = await api.post<IProduct>("/product/create", p);

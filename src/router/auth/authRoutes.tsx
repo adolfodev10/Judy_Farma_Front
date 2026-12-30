@@ -1,10 +1,10 @@
-import { IRouteProps } from "../../utils/types/router";
-import { AuthLayout } from "../../components/layout/AuthLayout";
-import { Politic } from "../../pages/Auth/politic";
-import List from "@/pages/Auth/list";
-import SignUp from "@/app/auth/sign-up";
-import SignIn from "@/app/auth/sign-in";
-import { Clientes } from "@/app/pages/registerClient";
+import { AuthLayout } from "@/pages/layout/AuthLayout";
+import { Register } from "@/pages/auth/register";
+import { Login } from "@/pages/auth/login";
+import { NotFound } from "@/pages/notFound";
+import { ChangePassword } from "@/pages/auth/change-password";
+import { ForgotPassword } from "@/pages/auth/forgot-password";
+import { ResetPassword } from "@/pages/auth/reset-password";
 
 export const AuthRoutes: IRouteProps = {
   path: "/auth",
@@ -12,28 +12,33 @@ export const AuthRoutes: IRouteProps = {
   visibility: "auth",
   children: [
     {
-      path: "/auth/sign-in",
-      element: SignIn,
+      path: "/auth/login",
+      element: Login,
       visibility: "auth",
     },
     {
-      path: "/auth/sign-up",
-      element: SignUp,
+      path: "/auth/register",
+      element: Register,
+      visibility: "auth",
+    },
+     {
+      path: "/auth/forgot-password",
+      element: ForgotPassword,
       visibility: "auth",
     },
     {
-      path: "/auth/politic",
-      element: Politic,
+      path: "/auth/reset-password",
+      element: ResetPassword,
       visibility: "auth",
     },
     {
-      path: "/auth/clientes",
-      element: Clientes,
+      path: "/auth/change-password",
+      element: ChangePassword,
       visibility: "auth",
     },
     {
-      path: "/auth/list",
-      element: List,
+      path: "*",
+      element: NotFound,
       visibility: "auth",
     },
   ],

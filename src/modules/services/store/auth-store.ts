@@ -1,50 +1,82 @@
+import { queryClient } from "@/query-provider";
 import { create } from "zustand";
+import { api } from "../api/axios";
 import Cookies from "js-cookie";
+import type { User } from "@/lib/types";
 
-interface User {
-  id_user: string;
-  name: string;
-  email: string;
-  phone_number: string;
-  avatar: string | null;
-  born: string;
-  id_funcao: string;
-}
+const TOKEN_COOKIE = "authJudy-token";
+const USER_COOKIE = "authJudy-user";
+const COOKIES_EXPIRE_DAYS = 1;
 
-interface AuthState {
+
+type AuthState = {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
   login: (user: User, token: string) => void;
   logout: () => void;
-}
+  updateAvatar: (avatar: string | null) => void;
+  setAvatar: (avatar: string | null) => Promise<void>;
+};
 
-export const useAuthStore = create<AuthState>()(
-  (set) => ({
-    user: Cookies.get("authJudy-user") ? JSON.parse(Cookies.get("authJudy-user")!) : null,
-    token: Cookies.get("authJudy-token") || null,
-    isAuthenticated: !!Cookies.get("authJudy-token"),
-    login: (user, token) => {
-      const expirationDate = new Date();
-      expirationDate.setDate(expirationDate.getDate() + 1);
 
-      Cookies.set("authJudy-token", token, { expires: expirationDate }); // Expira em 1 hora
-      Cookies.set("authJudy-user", JSON.stringify(user), { expires: expirationDate },);
-      set({
-        user,
-        token,
-        isAuthenticated: true,
-      });
-    },
-    logout: () => {
-      Cookies.remove("judy-role");
-      Cookies.remove("authJudy-token");
-      Cookies.remove("authJudy-user");
-      set({
-        user: null,
-        token: null,
-        isAuthenticated: false,
-      });
-    },
-  })
-);
+const readCookieUser = (): User | null => {
+  try {
+    const raw = Cookies.get(USER_COOKIE);
+    return raw ? (JSON.parse(raw) as User) : null;
+  } catch {
+    return null;
+  }
+};
+
+
+const setUserCookie = (user: User | null) => {
+  if (!user) {
+    Cookies.remove(USER_COOKIE);
+    return;
+  }
+  const { avatar, ...userWithoutAvatar } = user;
+
+  Cookies.set(USER_COOKIE, JSON.stringify(userWithoutAvatar), {
+    expires: COOKIES_EXPIRE_DAYS,
+    sameSite: "lax",
+  });
+};
+
+export const useAuthStore = create<AuthState>()((set, get) => ({
+  user: readCookieUser(),
+  token: Cookies.get(TOKEN_COOKIE) || null,
+  isAuthenticated: !!Cookies.get(TOKEN_COOKIE),
+
+  login: (user, token) => {
+    Cookies.set(TOKEN_COOKIE, token, {
+      expires: COOKIES_EXPIRE_DAYS,
+      sameSite: "lax",
+    });
+    setUserCookie(user);
+    set({ user, token, isAuthenticated: true });
+  },
+
+  logout: () => {
+    Cookies.remove(TOKEN_COOKIE);
+    Cookies.remove(USER_COOKIE);
+    Cookies.remove("authJudy-token");
+    Cookies.remove("authJudy-role");
+    setUserCookie(null);
+    set({ user: null, token: null, isAuthenticated: false });
+    queryClient.clear();
+  },
+  updateAvatar: (avatar) => {
+    const current = get().user;
+    if (!current) return;
+    const updated = { ...current, avatar };
+    setUserCookie(updated);
+    set({ user: updated });
+  },
+
+  setAvatar: async (avatar) => {
+    await api.patch("/auth/avatar", { avatar });
+    get().updateAvatar(avatar);
+    queryClient.invalidateQueries({ queryKey: ["user-info"] });
+  },
+}));

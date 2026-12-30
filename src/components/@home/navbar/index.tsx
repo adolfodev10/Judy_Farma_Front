@@ -21,8 +21,8 @@ import {
 } from "@/components/ui/dialog";
 import { useState } from "react";
 import { NotificationBadge } from "@/components/notificationBadge";
-import { useUserAvatar } from "@/modules/services/hooks/use-user-avatar";
 import { Button } from "@/components/ui/button";
+import { useUserAvatar } from "@/modules/services/hooks/use-user-avatar";
 
 export const Navbar = () => {
   const { user, logout } = useAuthStore();

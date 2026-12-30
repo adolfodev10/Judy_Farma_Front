@@ -1,6 +1,6 @@
 import { AuthRoutes } from "./auth/authRoutes";
+import { HomesRoutes } from "./auth/homeRoutes";
 import { DashRoutes } from "./dash";
-import { HomesRoutes } from "./home";
 import { RootRoute } from "./rootRoutes";
 
 export const WrapperRouter = () => {
